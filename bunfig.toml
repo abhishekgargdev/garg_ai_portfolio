@@ -1,0 +1,3 @@
+[install]
+# Conservative concurrency so cold-boot installs succeed reliably without exhausting sandbox sockets or memory.
+networkConcurrency = 4
