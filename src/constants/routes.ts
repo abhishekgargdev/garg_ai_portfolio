@@ -1,0 +1,312 @@
+export const PUBLIC_ROUTES = {
+  HOME: '/',
+  CONTACT: '/#contact',
+  ARTICLES: '/articles',
+  PROJECTS: '/projects',
+  RESUME: '/resume',
+  ACTIVITY: '/activity',
+  PROJECT_DETAIL: (slug: string) => `/projects/${encodeURIComponent(slug)}`,
+  ARTICLE_DETAIL: (slug: string) => `/articles/${encodeURIComponent(slug)}`,
+  ADMIN_LOGIN: '/admin/login',
+  LOGIN: '/admin/login',
+  PREVIEW: (section: string, token: string) =>
+    `/preview/${encodeURIComponent(section)}?token=${encodeURIComponent(token)}`,
+  RSS: '/rss.xml',
+  OFFLINE: '/offline',
+} as const;
+
+export const ADMIN_ROUTES = {
+  DASHBOARD: '/admin',
+  LOGIN: '/admin/login',
+  PROFILE: '/admin/profile',
+  JOURNEY: '/admin/journey',
+  BEYOND: '/admin/beyond',
+  EXPERIENCE: '/admin/experience',
+  EDUCATION: '/admin/education',
+  PROJECTS: '/admin/projects',
+  SKILLS: '/admin/skills',
+  ACHIEVEMENTS: '/admin/achievements',
+  CERTIFICATIONS: '/admin/certifications',
+  TESTIMONIALS: '/admin/testimonials',
+  ARTICLES: '/admin/articles',
+  INBOX: '/admin/queries',
+  QUERIES: '/admin/queries',
+  QUERY_DETAIL: (id: string) => `/admin/queries/${encodeURIComponent(id)}`,
+  EMAILS: '/admin/emails',
+  AI_USAGE: '/admin/ai',
+  AI: '/admin/ai',
+  MEDIA: '/admin/media',
+  SEO: '/admin/seo',
+  ANALYTICS: '/admin/analytics',
+  BACKUP: '/admin/backup',
+  AUDIT: '/admin/audit',
+  SETTINGS: '/admin/settings',
+  SECTION: (section: string) => `/admin/sections/${encodeURIComponent(section)}`,
+  LINKEDIN: '/admin/linkedin',
+  LINKEDIN_PLAN: '/admin/linkedin/plan',
+  LINKEDIN_REVIEW: '/admin/linkedin/review',
+  LINKEDIN_IMAGES: '/admin/linkedin/images',
+  LINKEDIN_NEWS: '/admin/linkedin/news',
+  LINKEDIN_PROFILE: '/admin/linkedin/profile',
+  TARGETS: '/admin/targets',
+  MAILBOXES: '/admin/mailboxes',
+  CONNECTIONS: '/admin/connections',
+  RESUME: '/admin/resume',
+  LEARNING: '/admin/learning',
+  LEARNING_TOPIC: (id: string) => `/admin/learning/${encodeURIComponent(id)}`,
+  CHATS: '/admin/chats',
+  CHATS_KNOWLEDGE: '/admin/chats/knowledge',
+  CHATS_SETTINGS: '/admin/chats/settings',
+  CALENDAR: '/admin/calendar',
+  CALENDAR_CELEBRATIONS: '/admin/calendar/celebrations',
+} as const;
+
+export const API_ROUTES = {
+  HEALTH: '/api/health',
+  AUTH_LOGIN: '/api/auth/login',
+  ADMIN_LOGIN: '/api/admin/auth/login',
+  ADMIN_LOGOUT: '/api/admin/auth/logout',
+  ADMIN_SESSION: '/api/admin/auth/session',
+  ADMIN_ANALYTICS: (range?: string) =>
+    range ? `/api/admin/analytics?range=${encodeURIComponent(range)}` : '/api/admin/analytics',
+  ADMIN_ANALYTICS_DETAILED: '/api/admin/analytics/detailed',
+  ADMIN_ANALYTICS_EXPORT: '/api/admin/analytics/export',
+  ADMIN_AI: '/api/admin/ai',
+  ADMIN_AI_TEST_KEY: '/api/admin/ai/test-key',
+  ADMIN_AI_RESET_COOLDOWN: '/api/admin/ai/reset-cooldown',
+  ADMIN_AI_ROUTING: '/api/admin/ai/routing',
+  ADMIN_AI_PROMPTS: '/api/admin/ai/prompts',
+  ADMIN_AI_PLAYGROUND: '/api/admin/ai/playground',
+  ADMIN_MEDIA: '/api/admin/media',
+  ADMIN_MEDIA_ITEM: (id: string) => `/api/admin/media/${encodeURIComponent(id)}`,
+  ADMIN_MEDIA_REPLACE: (id: string) => `/api/admin/media/${encodeURIComponent(id)}/replace`,
+  ADMIN_SEO: '/api/admin/seo',
+  ADMIN_BACKUP_EXPORT: '/api/admin/backup/export',
+  ADMIN_BACKUP_IMPORT: '/api/admin/backup/import',
+  ADMIN_BACKUP_HISTORY: '/api/admin/backup/history',
+  ADMIN_BACKUP_SEED: '/api/admin/backup/seed',
+  ADMIN_AUDIT: '/api/admin/audit',
+  ADMIN_SETTINGS: '/api/admin/settings',
+  ADMIN_SETTINGS_2FA: '/api/admin/settings/2fa',
+  ADMIN_SETTINGS_SESSIONS: '/api/admin/settings/sessions',
+  ADMIN_SETTINGS_TEST_SMTP: '/api/admin/settings/test-smtp',
+  ADMIN_SETTINGS_DANGER: '/api/admin/settings/danger',
+  ADMIN_DASHBOARD_SUMMARY: '/api/admin/dashboard/summary',
+  ADMIN_NOTIFICATIONS: '/api/admin/notifications',
+  ADMIN_PROFILE: '/api/admin/profile',
+  ADMIN_PREVIEW_TOKEN: '/api/admin/preview-token',
+  ADMIN_UPLOAD: '/api/admin/upload',
+  ADMIN_SECTION: (section: string) => `/api/admin/${encodeURIComponent(section)}`,
+  ADMIN_SECTION_ITEM: (section: string, id: string) =>
+    `/api/admin/${encodeURIComponent(section)}/${encodeURIComponent(id)}`,
+  ADMIN_SECTION_PUBLISH: (section: string, id: string) =>
+    `/api/admin/${encodeURIComponent(section)}/${encodeURIComponent(id)}/publish`,
+  ADMIN_SECTION_DUPLICATE: (section: string, id: string) =>
+    `/api/admin/${encodeURIComponent(section)}/${encodeURIComponent(id)}/duplicate`,
+  ADMIN_SECTION_REORDER: (section: string) => `/api/admin/${encodeURIComponent(section)}/reorder`,
+  ADMIN_SECTION_IMPORT: (section: string) => `/api/admin/${encodeURIComponent(section)}/import`,
+  ADMIN_SECTION_EXPORT: (section: string) => `/api/admin/${encodeURIComponent(section)}/export`,
+  ADMIN_SECTION_SAMPLE: (section: string) => `/api/admin/${encodeURIComponent(section)}/sample`,
+  ADMIN_SECTION_CHECK_SLUG: (section: string, slug?: string, excludeId?: string) => {
+    const base = `/api/admin/${encodeURIComponent(section)}/check-slug`;
+    if (!slug) return base;
+    const params = new URLSearchParams({ slug });
+    if (excludeId) params.set('excludeId', excludeId);
+    return `${base}?${params.toString()}`;
+  },
+  ADMIN_SECTION_AI_SUGGEST: (section: string) =>
+    `/api/admin/${encodeURIComponent(section)}/ai-suggest`,
+  ADMIN_QUERIES: '/api/admin/queries',
+  ADMIN_QUERY_ITEM: (id: string) => `/api/admin/queries/${encodeURIComponent(id)}`,
+  ADMIN_QUERY_REPLY: (id: string) => `/api/admin/queries/${encodeURIComponent(id)}/reply`,
+  ADMIN_QUERY_AI_DRAFT: (id: string) => `/api/admin/queries/${encodeURIComponent(id)}/ai-draft`,
+  ADMIN_QUERIES_BULK: '/api/admin/queries/bulk',
+  ADMIN_QUERIES_EXPORT: '/api/admin/queries/export',
+  ADMIN_QUERY_TEMPLATES: '/api/admin/queries/templates',
+  ADMIN_QUERY_TEMPLATE_ITEM: (id: string) =>
+    `/api/admin/queries/templates/${encodeURIComponent(id)}`,
+  ADMIN_LINKEDIN_CONNECT: '/api/admin/linkedin/connect',
+  ADMIN_LINKEDIN_CALLBACK: '/api/admin/linkedin/callback',
+  ADMIN_LINKEDIN_STATUS: '/api/admin/linkedin/status',
+  ADMIN_LINKEDIN_DISCONNECT: '/api/admin/linkedin/disconnect',
+  ADMIN_LINKEDIN_IDEAS: '/api/admin/linkedin/ideas',
+  ADMIN_LINKEDIN_GENERATE: '/api/admin/linkedin/generate',
+  ADMIN_LINKEDIN_POSTS: '/api/admin/linkedin/posts',
+  ADMIN_LINKEDIN_POSTS_BULK: '/api/admin/linkedin/posts/bulk',
+  ADMIN_LINKEDIN_POST_ITEM: (id: string) =>
+    `/api/admin/linkedin/posts/${encodeURIComponent(id)}`,
+  ADMIN_LINKEDIN_POST_PUBLISH: (id: string) =>
+    `/api/admin/linkedin/posts/${encodeURIComponent(id)}/publish`,
+  ADMIN_LINKEDIN_POST_POST_NOW: (id: string) =>
+    `/api/admin/linkedin/posts/${encodeURIComponent(id)}/post-now`,
+  ADMIN_LINKEDIN_POST_SCHEDULE: (id: string) =>
+    `/api/admin/linkedin/posts/${encodeURIComponent(id)}/schedule`,
+  ADMIN_LINKEDIN_POST_RESCHEDULE: (id: string) =>
+    `/api/admin/linkedin/posts/${encodeURIComponent(id)}/reschedule`,
+  ADMIN_LINKEDIN_POST_APPROVE: (id: string) =>
+    `/api/admin/linkedin/posts/${encodeURIComponent(id)}/approve`,
+  ADMIN_LINKEDIN_POST_REJECT: (id: string) =>
+    `/api/admin/linkedin/posts/${encodeURIComponent(id)}/reject`,
+  ADMIN_LINKEDIN_POST_UNDO: (id: string) =>
+    `/api/admin/linkedin/posts/${encodeURIComponent(id)}/undo`,
+  ADMIN_LINKEDIN_POST_DUPLICATE: (id: string) =>
+    `/api/admin/linkedin/posts/${encodeURIComponent(id)}/duplicate`,
+  ADMIN_LINKEDIN_PLAN: '/api/admin/linkedin/plan',
+  ADMIN_LINKEDIN_PLAN_ITEM: (id: string) =>
+    `/api/admin/linkedin/plan/${encodeURIComponent(id)}`,
+  ADMIN_LINKEDIN_PLAN_PREVIEW: '/api/admin/linkedin/plan/preview',
+  ADMIN_LINKEDIN_PLAN_GENERATE: '/api/admin/linkedin/plan/generate',
+  ADMIN_LINKEDIN_SETTINGS: '/api/admin/linkedin/settings',
+  ADMIN_LINKEDIN_REVIEW: '/api/admin/linkedin/review',
+  ADMIN_LINKEDIN_ARTICLES: '/api/admin/linkedin/articles',
+  ADMIN_LINKEDIN_ARTICLE_ITEM: (id: string) =>
+    `/api/admin/linkedin/articles/${encodeURIComponent(id)}`,
+  ADMIN_LINKEDIN_PROFILE_SYNC: '/api/admin/linkedin/profile-sync',
+  ADMIN_LINKEDIN_NEWS: '/api/admin/linkedin/news',
+  ADMIN_LINKEDIN_NEWS_REFRESH: '/api/admin/linkedin/news/refresh',
+  ADMIN_LINKEDIN_NEWS_ITEM: (id: string) =>
+    `/api/admin/linkedin/news/${encodeURIComponent(id)}`,
+  ADMIN_LINKEDIN_POST_IMAGE_PROMPTS: (id: string) =>
+    `/api/admin/linkedin/posts/${encodeURIComponent(id)}/image-prompts`,
+  ADMIN_LINKEDIN_POST_IMAGE: (id: string) =>
+    `/api/admin/linkedin/posts/${encodeURIComponent(id)}/image`,
+  ADMIN_LINKEDIN_IMAGES: '/api/admin/linkedin/images',
+  ADMIN_LINKEDIN_IMAGE_STYLE: '/api/admin/linkedin/image-style',
+  ADMIN_CELEBRATIONS: '/api/admin/celebrations',
+  ADMIN_CELEBRATION_ITEM: (key: string) =>
+    `/api/admin/celebrations/${encodeURIComponent(key)}`,
+  ADMIN_CELEBRATION_OCCURRENCES: (key: string) =>
+    `/api/admin/celebrations/${encodeURIComponent(key)}/occurrences`,
+  ADMIN_CELEBRATION_VERIFY: (key: string) =>
+    `/api/admin/celebrations/${encodeURIComponent(key)}/verify`,
+  ADMIN_CELEBRATION_OCCURRENCE_OVERRIDE: (id: string) =>
+    `/api/admin/celebrations/occurrences/${encodeURIComponent(id)}/override`,
+  ADMIN_CELEBRATIONS_REVIEW: '/api/admin/celebrations/review',
+  ADMIN_PUSH: '/api/admin/push',
+  ADMIN_PUSH_SUBSCRIBE: '/api/admin/push/subscribe',
+  ADMIN_PUSH_ITEM: (id: string) => `/api/admin/push/${encodeURIComponent(id)}`,
+  ADMIN_PUSH_TEST: '/api/admin/push/test',
+  ADMIN_TARGETS: '/api/admin/targets',
+  ADMIN_TARGET_ITEM: (id: string) => `/api/admin/targets/${encodeURIComponent(id)}`,
+  ADMIN_TARGET_NEWS: (id: string) => `/api/admin/targets/${encodeURIComponent(id)}/news`,
+  ADMIN_TARGET_OUTREACH: (id: string) => `/api/admin/targets/${encodeURIComponent(id)}/outreach`,
+  ADMIN_TARGET_POST_IDEA: (id: string) =>
+    `/api/admin/targets/${encodeURIComponent(id)}/post-idea`,
+  ADMIN_MAILBOXES: '/api/admin/mailboxes',
+  ADMIN_MAILBOX_ACCOUNT: (id: string) => `/api/admin/mailboxes/accounts/${encodeURIComponent(id)}`,
+  ADMIN_MAILBOX_MESSAGES: '/api/admin/mailboxes/messages',
+  ADMIN_MAILBOX_MESSAGE_DETAIL: (accountId: string, messageId: string) =>
+    `/api/admin/mailboxes/messages/${encodeURIComponent(messageId)}?accountId=${encodeURIComponent(accountId)}`,
+  ADMIN_MAILBOX_MESSAGES_BULK: '/api/admin/mailboxes/messages/bulk',
+  ADMIN_MAILBOX_RULES: '/api/admin/mailboxes/rules',
+  ADMIN_MAILBOX_RULE_ITEM: (id: string) => `/api/admin/mailboxes/rules/${encodeURIComponent(id)}`,
+  ADMIN_MAILBOX_RULE_TEST: (id: string) => `/api/admin/mailboxes/rules/${encodeURIComponent(id)}/test`,
+  ADMIN_MAILBOX_RULE_RUN: (id: string) => `/api/admin/mailboxes/rules/${encodeURIComponent(id)}/run`,
+  ADMIN_MAILBOX_RUNS: '/api/admin/mailboxes/runs',
+  ADMIN_MAILBOX_RUN_UNDO: (id: string) => `/api/admin/mailboxes/runs/${encodeURIComponent(id)}/undo`,
+  ADMIN_MAILBOX_SETTINGS: '/api/admin/mailboxes/settings',
+  ADMIN_CONNECTIONS: '/api/admin/connections',
+  ADMIN_CONNECTION_ITEM: (id: string) => `/api/admin/connections/${encodeURIComponent(id)}`,
+  ADMIN_CONNECTION_REFRESH: (id: string) =>
+    `/api/admin/connections/${encodeURIComponent(id)}/refresh`,
+  ADMIN_CONNECTION_TEST: (id: string) =>
+    `/api/admin/connections/${encodeURIComponent(id)}/test`,
+  ADMIN_CONNECTION_DISCONNECT: (id: string) =>
+    `/api/admin/connections/${encodeURIComponent(id)}/disconnect`,
+  ADMIN_CONNECTIONS_OAUTH_GOOGLE: '/api/admin/connections/oauth/google',
+  ADMIN_CONNECTIONS_OAUTH_GOOGLE_CALLBACK: '/api/admin/connections/oauth/google/callback',
+  ADMIN_CONNECTIONS_OAUTH_LINKEDIN: '/api/admin/connections/oauth/linkedin',
+  ADMIN_CONNECTIONS_RUN_DAILY: '/api/admin/connections/run-daily',
+  ADMIN_RESUME_ANALYZE_JD: '/api/admin/resume/analyze-jd',
+  ADMIN_RESUME_GENERATE_CONTENT: '/api/admin/resume/generate-content',
+  ADMIN_RESUME_RENDER: '/api/admin/resume/render',
+  ADMIN_RESUME_VERSIONS: '/api/admin/resume/versions',
+  ADMIN_RESUME_VERSION_ITEM: (id: string) =>
+    `/api/admin/resume/versions/${encodeURIComponent(id)}`,
+  ADMIN_RESUME_SET_DEFAULT: '/api/admin/resume/set-default',
+  ADMIN_RESUME_COVER_LETTER: '/api/admin/resume/cover-letter',
+  ADMIN_LEARNING: '/api/admin/learning',
+  ADMIN_LEARNING_GAP_ANALYSIS: '/api/admin/learning/gap-analysis',
+  ADMIN_LEARNING_SETTINGS: '/api/admin/learning/settings',
+  ADMIN_LEARNING_TOPICS: '/api/admin/learning/topics',
+  ADMIN_LEARNING_TOPIC_ITEM: (id: string) =>
+    `/api/admin/learning/topics/${encodeURIComponent(id)}`,
+  ADMIN_LEARNING_TOPIC_LESSON: (id: string) =>
+    `/api/admin/learning/topics/${encodeURIComponent(id)}/lesson`,
+  ADMIN_LEARNING_TOPIC_EXPLAIN: (id: string) =>
+    `/api/admin/learning/topics/${encodeURIComponent(id)}/explain`,
+  ADMIN_LEARNING_TOPIC_GRADE: (id: string) =>
+    `/api/admin/learning/topics/${encodeURIComponent(id)}/grade`,
+  ADMIN_LEARNING_TOPIC_CHAT: (id: string) =>
+    `/api/admin/learning/topics/${encodeURIComponent(id)}/chat`,
+  ADMIN_LEARNING_SYSTEM_DESIGN: '/api/admin/learning/system-design',
+  ADMIN_LEARNING_SKILLS_DRAFT: '/api/admin/learning/skills-draft',
+  ADMIN_LEARNING_DIGEST: '/api/admin/learning/digest',
+  ADMIN_CHATS: '/api/admin/chats',
+  ADMIN_CHAT_ITEM: (id: string) => `/api/admin/chats/${encodeURIComponent(id)}`,
+  ADMIN_CHAT_SUMMARY: (id: string) => `/api/admin/chats/${encodeURIComponent(id)}/summary`,
+  ADMIN_CHAT_CONVERT_QUERY: (id: string) =>
+    `/api/admin/chats/${encodeURIComponent(id)}/convert-to-query`,
+  ADMIN_CHAT_PDF: (id: string) => `/api/admin/chats/${encodeURIComponent(id)}/pdf`,
+  ADMIN_CHATS_BULK: '/api/admin/chats/bulk',
+  ADMIN_CHATS_EXPORT: '/api/admin/chats/export',
+  ADMIN_CHATS_INSIGHTS: '/api/admin/chats/insights',
+  ADMIN_CHATS_PLAYGROUND: '/api/admin/chats/playground',
+  ADMIN_CHATS_SETTINGS: '/api/admin/chats/settings',
+  ADMIN_CHATS_PRIVACY: '/api/admin/chats/privacy',
+  ADMIN_CHATS_BLOCKED: '/api/admin/chats/blocked',
+  ADMIN_CHATS_IMPROVEMENTS: '/api/admin/chats/improvements',
+  ADMIN_CHATS_COVERAGE: '/api/admin/chats/coverage',
+  ADMIN_CALENDAR: '/api/admin/calendar',
+  ADMIN_CALENDAR_SUMMARY: '/api/admin/calendar/summary',
+  ADMIN_CALENDAR_EVENTS: '/api/admin/calendar/events',
+  ADMIN_CALENDAR_EVENT_ITEM: (id: string) =>
+    `/api/admin/calendar/events/${encodeURIComponent(id)}`,
+  ADMIN_CALENDAR_RESCHEDULE: '/api/admin/calendar/reschedule',
+  ADMIN_CALENDAR_PRESETS: '/api/admin/calendar/presets',
+  ADMIN_CALENDAR_SETTINGS: '/api/admin/calendar/settings',
+  ADMIN_CALENDAR_ICS: '/api/admin/calendar/ics',
+  ADMIN_CALENDAR_EXPORT: '/api/admin/calendar/export',
+  ADMIN_CALENDAR_GENERATE_DAY_POST: '/api/admin/calendar/generate-day-post',
+  CRON_DAILY: '/api/cron/daily',
+  CRON_LINKEDIN_IDEAS: '/api/cron/linkedin-ideas',
+  CRON_MAILBOX_CLEANUP: '/api/cron/mailbox-cleanup',
+  CRON_LEARNING_DAILY: '/api/cron/learning-daily',
+  CRON_BACKUP_WEEKLY: '/api/cron/backup-weekly',
+  PUBLIC_PROFILE: '/api/public/profile',
+  PUBLIC_ABOUT: '/api/public/about',
+  PUBLIC_JOURNEY: '/api/public/journey',
+  PUBLIC_BEYOND: '/api/public/beyond',
+  PUBLIC_EXPERIENCE: '/api/public/experience',
+  PUBLIC_EDUCATION: '/api/public/education',
+  PUBLIC_SKILLS: '/api/public/skills',
+  PUBLIC_ACHIEVEMENTS: '/api/public/achievements',
+  PUBLIC_CERTIFICATIONS: '/api/public/certifications',
+  PUBLIC_TESTIMONIALS: '/api/public/testimonials',
+  PUBLIC_ARTICLES: '/api/public/articles',
+  PUBLIC_CAREER_CLOCK: '/api/public/career-clock',
+  PUBLIC_SETTINGS: '/api/public/settings',
+  PUBLIC_TRACK: '/api/public/track',
+  PUBLIC_CONTACT: '/api/public/contact',
+  PUBLIC_RESUME_DOWNLOAD: '/api/public/resume/download',
+  PUBLIC_RESUME_VERSION: (id: string) => `/api/public/resume/version/${encodeURIComponent(id)}`,
+  PUBLIC_CHAT_SESSION: '/api/public/chat/session',
+  PUBLIC_CHAT_MESSAGE: '/api/public/chat/message',
+  PUBLIC_CHAT_HISTORY: (conversationId: string) =>
+    `/api/public/chat/history?conversationId=${encodeURIComponent(conversationId)}`,
+  PUBLIC_CHAT_FEEDBACK: '/api/public/chat/feedback',
+  PUBLIC_CHAT_RATE: '/api/public/chat/rate',
+  PUBLIC_CHAT_CONVERSATION: '/api/public/chat/conversation',
+  PUBLIC_CALENDAR: '/api/public/calendar',
+  PUBLIC_CALENDAR_SUMMARY: '/api/public/calendar/summary',
+  PUBLIC_CELEBRATIONS: '/api/public/celebrations',
+  PUBLIC_NAVIGATION_INDEX: '/api/public/navigation-index',
+} as const;
+
+export const AUTH_COOKIE_NAME = 'ag_admin_session';
+export const THEME_STORAGE_KEY = 'ag_portfolio_theme';
+export const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 7;
+export const SESSION_REMEMBER_MAX_AGE_SECONDS = 60 * 60 * 24 * 30;
+export const LOGIN_MAX_ATTEMPTS = 5;
+export const LOGIN_WINDOW_SECONDS = 60 * 15;
+export const VERSION_HISTORY_LIMIT = 15;
