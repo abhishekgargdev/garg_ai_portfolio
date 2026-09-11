@@ -1,0 +1,157 @@
+{
+  "navStyle": "island",
+  "maxPrimaryItems": 5,
+  "ctaLabel": "Contact",
+  "ctaTarget": "#contact",
+  "showDotRail": true,
+  "showCommandPalette": true,
+  "showProgressRing": true,
+  "navItems": [
+    {
+      "key": "about",
+      "label": "About",
+      "sectionId": "about",
+      "icon": "user",
+      "group": "story",
+      "description": "Background, engineering philosophy, and core focus.",
+      "priority": 1,
+      "visible": true,
+      "showInDock": true
+    },
+    {
+      "key": "projects",
+      "label": "Projects",
+      "sectionId": "projects",
+      "icon": "folder",
+      "group": "work",
+      "description": "Production AI systems and full-stack case studies.",
+      "priority": 2,
+      "visible": true,
+      "showInDock": true
+    },
+    {
+      "key": "experience",
+      "label": "Experience",
+      "sectionId": "experience",
+      "icon": "briefcase",
+      "group": "work",
+      "description": "Roles, technical leadership, and shipped impact.",
+      "priority": 3,
+      "visible": true,
+      "showInDock": true
+    },
+    {
+      "key": "skills",
+      "label": "Skills",
+      "sectionId": "skills",
+      "icon": "wrench",
+      "group": "work",
+      "description": "Languages, frameworks, cloud, and LLM stack.",
+      "priority": 4,
+      "visible": true,
+      "showInDock": false
+    },
+    {
+      "key": "activity",
+      "label": "Activity",
+      "sectionId": "activity",
+      "route": "/activity",
+      "icon": "calendar",
+      "group": "story",
+      "description": "Public shipping log, posts, and milestones.",
+      "priority": 5,
+      "visible": true,
+      "showInDock": false
+    },
+    {
+      "key": "articles",
+      "label": "Articles",
+      "sectionId": "articles",
+      "route": "/articles",
+      "icon": "file-text",
+      "group": "writing",
+      "description": "Deep dives on Next.js, TypeScript, and AI systems.",
+      "priority": 6,
+      "visible": true,
+      "showInDock": false
+    },
+    {
+      "key": "journey",
+      "label": "Journey",
+      "sectionId": "journey",
+      "icon": "compass",
+      "group": "story",
+      "description": "Career timeline and engineering inflection points.",
+      "priority": 7,
+      "visible": true,
+      "showInDock": false
+    },
+    {
+      "key": "beyond-the-code",
+      "label": "Beyond the Code",
+      "sectionId": "beyond-the-code",
+      "icon": "sparkles",
+      "group": "story",
+      "description": "Creative pursuits and perspectives outside code.",
+      "priority": 8,
+      "visible": true,
+      "showInDock": false
+    },
+    {
+      "key": "testimonials",
+      "label": "Testimonials",
+      "sectionId": "testimonials",
+      "icon": "quote",
+      "group": "work",
+      "description": "Endorsements from engineering leaders and peers.",
+      "priority": 9,
+      "visible": true,
+      "showInDock": false
+    },
+    {
+      "key": "education",
+      "label": "Education",
+      "sectionId": "education",
+      "icon": "graduation-cap",
+      "group": "credentials",
+      "description": "Academic degrees and formal computer science training.",
+      "priority": 10,
+      "visible": true,
+      "showInDock": false
+    },
+    {
+      "key": "certifications",
+      "label": "Certifications",
+      "sectionId": "certifications",
+      "icon": "award",
+      "group": "credentials",
+      "description": "Verified cloud, architecture, and AI credentials.",
+      "priority": 11,
+      "visible": true,
+      "showInDock": false
+    },
+    {
+      "key": "achievements",
+      "label": "Achievements",
+      "sectionId": "achievements",
+      "icon": "trophy",
+      "group": "credentials",
+      "description": "Awards, talks, and notable engineering honors.",
+      "priority": 12,
+      "visible": true,
+      "showInDock": false
+    },
+    {
+      "key": "contact",
+      "label": "Contact",
+      "sectionId": "contact",
+      "route": "/contact",
+      "icon": "mail",
+      "group": "connect",
+      "description": "Reach out for roles, advisory, or collaborations.",
+      "priority": 13,
+      "visible": true,
+      "showInDock": true
+    }
+  ]
+}
