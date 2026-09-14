@@ -1,0 +1,41 @@
+{
+  "careerStartDate": "2022-01-10T00:00:00.000Z",
+  "periods": [
+    {
+      "company": "Talentelgia Technologies",
+      "role": "Software Engineering Intern (TODO-VERIFY: exact dates)",
+      "start": "2022-01-10T00:00:00.000Z",
+      "end": "2022-06-30T23:59:59.000Z",
+      "relevant": false
+    },
+    {
+      "company": "Talentelgia Technologies",
+      "role": "Software Engineer L1 (TODO-VERIFY: exact dates)",
+      "start": "2022-07-01T00:00:00.000Z",
+      "end": "2023-06-30T23:59:59.000Z",
+      "relevant": true
+    },
+    {
+      "company": "Chicmic Studios",
+      "role": "Full Stack Developer (TODO-VERIFY: exact dates)",
+      "start": "2023-07-01T00:00:00.000Z",
+      "end": "2024-10-31T23:59:59.000Z",
+      "relevant": true
+    },
+    {
+      "company": "Bajaj Finserv",
+      "role": "Senior AI Engineer (TODO-VERIFY: exact start date)",
+      "start": "2024-11-01T00:00:00.000Z",
+      "end": null,
+      "relevant": true
+    }
+  ],
+  "customLabels": {
+    "sectionEyebrow": "LIVE TENURE",
+    "sectionTitle": "Experience in motion",
+    "sectionSubtitle": "Real-time tenure computed across verified career periods, merging overlaps and excluding gaps.",
+    "totalTitle": "Total Experience",
+    "relevantTitle": "Relevant Experience",
+    "cardEyebrow": "LIVE TENURE"
+  }
+}

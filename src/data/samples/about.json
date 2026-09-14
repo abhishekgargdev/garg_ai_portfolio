@@ -1,0 +1,62 @@
+{
+  "summary": "I am a **Senior Software Engineer** currently working as a **Senior AI Engineer at Bajaj Finserv**, where I architect and ship LLM-powered product workflows backed by dependable full-stack systems.\n\nOver the course of my engineering career across Talentelgia, Chicmic Studios, and Bajaj Finserv, I have specialized in the **MERN stack, Next.js, TypeScript, and Node.js**, designing high-throughput APIs, cleanly layered databases with MongoDB and PostgreSQL, and responsive front-end applications.\n\nI care deeply about maintainability, measurable latency, and pragmatic system design—turning ambitious AI concepts into production software that engineering teams can operate with confidence.",
+  "highlights": [
+    {
+      "label": "Years Experience",
+      "value": 4,
+      "suffix": "+"
+    },
+    {
+      "label": "Production Projects",
+      "value": 20,
+      "suffix": "+"
+    },
+    {
+      "label": "Core Technologies",
+      "value": 10,
+      "suffix": "+"
+    },
+    {
+      "label": "Engineering Orgs",
+      "value": 3,
+      "suffix": ""
+    }
+  ],
+  "strengths": [
+    {
+      "title": "Applied AI & LLM Systems",
+      "description": "Multi-provider LLM orchestration, structured output validation, RAG pipelines, and resilient rate-limit fallbacks.",
+      "icon": "cpu"
+    },
+    {
+      "title": "Full-Stack Architecture",
+      "description": "End-to-end Next.js App Router, React, and TypeScript systems engineered with strict layering and predictable state.",
+      "icon": "layers"
+    },
+    {
+      "title": "Backend & API Reliability",
+      "description": "Node.js services, MongoDB and PostgreSQL indexing, Redis caching, and secure authentication built for scale.",
+      "icon": "server"
+    },
+    {
+      "title": "Cloud & Delivery Discipline",
+      "description": "Containerized Docker workflows, AWS deployments, automated validation, and performance-conscious UI delivery.",
+      "icon": "shield"
+    }
+  ],
+  "currentFocus": [
+    "Production LLM orchestration & multi-provider routing at Bajaj Finserv",
+    "Next.js App Router streaming & edge-cached full-stack architecture",
+    "High-reliability Node.js, TypeScript, MongoDB & PostgreSQL pipelines",
+    "Observability, evaluation harnesses & low-latency AI UX patterns"
+  ],
+  "location": "India (TODO-VERIFY: City)",
+  "languages": [
+    "English",
+    "Hindi"
+  ],
+  "funFacts": [
+    "TODO-VERIFY: Add a personal engineering or hobby fun fact in Admin About settings.",
+    "Prefers strict TypeScript, clear architecture boundaries, and zero-flake deployments."
+  ]
+}

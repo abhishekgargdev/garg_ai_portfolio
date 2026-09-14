@@ -1,0 +1,105 @@
+{
+  "fullName": "Abhishek Garg",
+  "headline": "Senior Software Engineer · Senior AI Engineer at Bajaj Finserv",
+  "roles": [
+    "SENIOR SOFTWARE ENGINEER",
+    "SENIOR AI ENGINEER · BAJAJ FINSERV",
+    "FULL STACK DEVELOPER",
+    "MERN STACK",
+    "REACT.JS",
+    "NODE.JS",
+    "NEXT.JS",
+    "TYPESCRIPT"
+  ],
+  "typewriterLines": [
+    "Senior AI Engineer at Bajaj Finserv building production LLM systems.",
+    "Bridging LLM-powered product experiences with rock-solid backend architecture.",
+    "Architecting scalable full-stack platforms with Next.js, TypeScript, Node.js, MongoDB & PostgreSQL."
+  ],
+  "profileImage": {
+    "url": "/images/profile-avatar.jpg",
+    "publicId": "TODO-VERIFY: abhishek-portfolio/profile/avatar",
+    "alt": "Abhishek Garg — Senior Software Engineer and Senior AI Engineer at Bajaj Finserv"
+  },
+  "resume": {
+    "url": "TODO-VERIFY: https://res.cloudinary.com/your-cloud/raw/upload/abhishek-garg-resume.pdf",
+    "publicId": "TODO-VERIFY: abhishek-portfolio/resume/abhishek-garg-resume",
+    "enabled": true
+  },
+  "socials": [
+    {
+      "platform": "github",
+      "url": "TODO-VERIFY: https://github.com/abhishekgarg",
+      "icon": "github"
+    },
+    {
+      "platform": "linkedin",
+      "url": "TODO-VERIFY: https://linkedin.com/in/abhishekgarg",
+      "icon": "linkedin"
+    },
+    {
+      "platform": "email",
+      "url": "mailto:abhishekgarg959@gmail.com",
+      "icon": "mail"
+    }
+  ],
+  "orbitTech": [
+    {
+      "name": "React",
+      "iconKey": "react",
+      "color": "#38BDF8"
+    },
+    {
+      "name": "Next.js",
+      "iconKey": "nextjs",
+      "color": "#E2E8F0"
+    },
+    {
+      "name": "Node.js",
+      "iconKey": "nodejs",
+      "color": "#4ADE80"
+    },
+    {
+      "name": "TypeScript",
+      "iconKey": "typescript",
+      "color": "#60A5FA"
+    },
+    {
+      "name": "MongoDB",
+      "iconKey": "mongodb",
+      "color": "#22C55E"
+    },
+    {
+      "name": "PostgreSQL",
+      "iconKey": "postgresql",
+      "color": "#38BDF8"
+    },
+    {
+      "name": "Docker",
+      "iconKey": "docker",
+      "color": "#0EA5E9"
+    },
+    {
+      "name": "AWS",
+      "iconKey": "aws",
+      "color": "#F59E0B"
+    },
+    {
+      "name": "Tailwind",
+      "iconKey": "tailwind",
+      "color": "#14B8A6"
+    }
+  ],
+  "availability": {
+    "status": "open",
+    "label": "Open to opportunities"
+  },
+  "ctaPrimary": {
+    "label": "Download Resume",
+    "href": "/api/public/resume/download"
+  },
+  "ctaSecondary": {
+    "label": "Contact Me",
+    "href": "#contact"
+  }
+}
