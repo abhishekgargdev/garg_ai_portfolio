@@ -1,0 +1,72 @@
+[
+  {
+    "id": "journey-cs-foundations",
+    "period": "2018 – 2021",
+    "title": "Computer Science Foundations & First Full-Stack Builds",
+    "story": "Built a strong grounding in data structures, databases, and web fundamentals while shipping early JavaScript and React side projects. *(TODO-VERIFY: exact university years and degree milestone details)*",
+    "milestoneType": "learning",
+    "image": null,
+    "tags": ["JavaScript", "Data Structures", "Web Fundamentals"],
+    "order": 1
+  },
+  {
+    "id": "journey-talentelgia-intern",
+    "period": "Jan 2022 – Jun 2022",
+    "title": "Software Engineering Intern at Talentelgia Technologies",
+    "story": "Stepped into production full-stack engineering with the **MERN stack**, collaborating on real client modules, REST APIs, and code reviews that turned academic knowledge into shipping habits. *(TODO-VERIFY: exact dates and project highlight)*",
+    "milestoneType": "job",
+    "image": null,
+    "tags": ["MERN", "React", "Node.js", "MongoDB"],
+    "order": 2
+  },
+  {
+    "id": "journey-talentelgia-l1",
+    "period": "Jul 2022 – Jun 2023",
+    "title": "Promoted to Software Engineer (L1) at Talentelgia",
+    "story": "Transitioned from intern to full-time **Software Engineer L1**, taking end-to-end ownership of frontend component systems, backend API contracts, and performance tuning across production releases. *(TODO-VERIFY: exact promotion date)*",
+    "milestoneType": "promotion",
+    "image": null,
+    "tags": ["TypeScript", "Express", "System Ownership"],
+    "order": 3
+  },
+  {
+    "id": "journey-chicmic-fullstack",
+    "period": "Jul 2023 – Oct 2024",
+    "title": "Full Stack Developer at Chicmic Studios",
+    "story": "Led full-stack delivery on high-concurrency web applications using **Next.js, TypeScript, Node.js, PostgreSQL, and AWS**, sharpening architectural instincts around scalability, caching, and developer ergonomics. *(TODO-VERIFY: exact tenure and flagship product highlight)*",
+    "milestoneType": "project",
+    "image": {
+      "url": "/images/journey-ai-systems.jpg",
+      "publicId": "",
+      "alt": "Dual-monitor software engineering workspace with architectural diagrams",
+      "caption": "Architecting scalable full-stack platforms and real-time backend workflows."
+    },
+    "tags": ["Next.js", "TypeScript", "PostgreSQL", "AWS"],
+    "order": 4
+  },
+  {
+    "id": "journey-bajaj-senior-ai",
+    "period": "Nov 2024 – Present",
+    "title": "Senior AI Engineer at Bajaj Finserv",
+    "story": "Focused on bridging **LLM-powered product experiences** with rock-solid backend architecture—combining multi-provider AI orchestration, strict validation, observability, and responsive Next.js interfaces at enterprise scale. *(TODO-VERIFY: exact joining date and key AI milestone)*",
+    "milestoneType": "achievement",
+    "image": {
+      "url": "/images/journey-ai-systems.jpg",
+      "publicId": "",
+      "alt": "Engineering workstation showing distributed AI system architecture",
+      "caption": "Designing reliable LLM workflows, guardrails, and full-stack delivery at Bajaj Finserv."
+    },
+    "tags": ["LLM Systems", "Next.js", "Node.js", "AI Architecture"],
+    "order": 5
+  },
+  {
+    "id": "journey-mentoring-community",
+    "period": "Ongoing",
+    "title": "Engineering Craft, Mentorship & Continuous Exploration",
+    "story": "Dedicated to writing maintainable software, mentoring fellow engineers on clean TypeScript patterns, and balancing deep focus with outdoor trails, reading, and music outside the editor. *(TODO-VERIFY: add any speaking or community milestone)*",
+    "milestoneType": "personal",
+    "image": null,
+    "tags": ["Mentorship", "Clean Architecture", "Lifelong Learning"],
+    "order": 6
+  }
+]

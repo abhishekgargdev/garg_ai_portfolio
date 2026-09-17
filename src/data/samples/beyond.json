@@ -1,0 +1,124 @@
+[
+  {
+    "id": "beyond-himalayan-trails",
+    "category": "travel",
+    "title": "Sunrise Ridges & Mountain Escapes",
+    "description": "Early-morning ridge walks and mountain road trips that reset perspective after intense release cycles. (TODO-VERIFY: replace with your favorite trek or destination)",
+    "images": [
+      {
+        "url": "/images/beyond-mountain-travel.jpg",
+        "publicId": "",
+        "alt": "Golden hour sunrise over a misty Himalayan mountain ridge trail",
+        "caption": "First light over the ridge — crisp mountain air and zero notifications.",
+        "aspectRatio": "portrait"
+      },
+      {
+        "url": "/images/beyond-reading-coffee.jpg",
+        "publicId": "",
+        "alt": "Evening travel notes and warm coffee after a long day outdoors",
+        "caption": "Winding down with field notes and a slow pour-over.",
+        "aspectRatio": "portrait"
+      }
+    ],
+    "link": "",
+    "featured": true,
+    "order": 1
+  },
+  {
+    "id": "beyond-badminton-sessions",
+    "category": "sport",
+    "title": "Evening Badminton & Court Rallies",
+    "description": "Fast-paced indoor rallies that keep reflexes sharp and serve as the best antidote to long days at the keyboard. (TODO-VERIFY: confirm your go-to sport)",
+    "images": [
+      {
+        "url": "/images/beyond-badminton-sport.jpg",
+        "publicId": "",
+        "alt": "Badminton shuttlecock and matte-black carbon racket on an indoor hardwood court",
+        "caption": "Post-work doubles match under the court lights.",
+        "aspectRatio": "landscape"
+      }
+    ],
+    "link": "",
+    "featured": true,
+    "order": 2
+  },
+  {
+    "id": "beyond-books-and-pour-over",
+    "category": "book",
+    "title": "Systems Books, Essays & Slow Coffee",
+    "description": "Rotating between distributed systems classics, product thinking, and biographies—usually paired with black coffee and margin notes. (TODO-VERIFY: add your favorite book titles)",
+    "images": [
+      {
+        "url": "/images/beyond-reading-coffee.jpg",
+        "publicId": "",
+        "alt": "Stack of hardcover books beside ceramic pour-over coffee and open notebook",
+        "caption": "Weekend reading stack and handwritten architecture sketches.",
+        "aspectRatio": "portrait"
+      }
+    ],
+    "link": "",
+    "featured": false,
+    "order": 3
+  },
+  {
+    "id": "beyond-acoustic-sessions",
+    "category": "music",
+    "title": "Late-Night Acoustic & Instrumental Playlists",
+    "description": "Unwinding with acoustic chords and deep instrumental playlists that anchor creative flow both on and off the clock. (TODO-VERIFY: customize with your music tastes or instrument)",
+    "images": [
+      {
+        "url": "/images/beyond-acoustic-music.jpg",
+        "publicId": "",
+        "alt": "Spruce acoustic guitar leaning beside matte studio headphones on a wooden stool",
+        "caption": "Warm acoustic strings and studio headphones after hours.",
+        "aspectRatio": "square"
+      },
+      {
+        "url": "/images/journey-ai-systems.jpg",
+        "publicId": "",
+        "alt": "Moody evening studio desk setup",
+        "caption": "Evening focus session with instrumental playlists.",
+        "aspectRatio": "wide"
+      }
+    ],
+    "link": "",
+    "featured": false,
+    "order": 4
+  },
+  {
+    "id": "beyond-setup-and-craft",
+    "category": "hobby",
+    "title": "Desk Craft, Keyboards & Visual Storytelling",
+    "description": "Tinkering with tactile mechanical keyboards, minimal workspace lighting, and clean visual framing during quiet weekends. (TODO-VERIFY: swap with your favorite personal hobby)",
+    "images": [
+      {
+        "url": "/images/journey-ai-systems.jpg",
+        "publicId": "",
+        "alt": "Minimalist mechanical keyboard and warm desk lamp setup at dusk",
+        "caption": "Dialing in workspace ergonomics, warm lighting, and tactile switches.",
+        "aspectRatio": "wide"
+      }
+    ],
+    "link": "",
+    "featured": false,
+    "order": 5
+  },
+  {
+    "id": "beyond-peer-mentoring",
+    "category": "volunteering",
+    "title": "Mentoring Early-Career Engineers",
+    "description": "Volunteering time for portfolio reviews, mock interviews, and architecture walkthroughs with students and junior developers. (TODO-VERIFY: add specific communities or initiatives)",
+    "images": [
+      {
+        "url": "/images/beyond-reading-coffee.jpg",
+        "publicId": "",
+        "alt": "Notebook with system diagrams prepared for an engineering mentoring session",
+        "caption": "Sketching practical system design notes for community office hours.",
+        "aspectRatio": "landscape"
+      }
+    ],
+    "link": "",
+    "featured": false,
+    "order": 6
+  }
+]
