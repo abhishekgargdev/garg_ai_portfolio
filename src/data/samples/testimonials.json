@@ -1,0 +1,54 @@
+[
+  {
+    "id": "test-ai-manager",
+    "name": "TODO-VERIFY: Engineering Manager Name",
+    "role": "Engineering Manager — AI Platforms",
+    "company": "Bajaj Finserv",
+    "avatar": "",
+    "quote": "Abhishek brings a rare blend of deep full-stack fundamentals and practical LLM systems engineering. He translates ambiguous conversational AI goals into clean, observable microservices that teams can rely on in production. (TODO-VERIFY: replace with actual quote)",
+    "rating": 5,
+    "relation": "manager",
+    "linkedinUrl": "",
+    "featured": true,
+    "order": 1
+  },
+  {
+    "id": "test-chicmic-lead",
+    "name": "TODO-VERIFY: Tech Lead Name",
+    "role": "Principal Full Stack Architect",
+    "company": "Chicmic Studios",
+    "avatar": "",
+    "quote": "Working alongside Abhishek on complex Next.js and Node.js builds consistently raised the bar for the whole squad. His attention to TypeScript safety, API contracts, and caching turned tight deadlines into smooth launches. (TODO-VERIFY: replace with actual quote)",
+    "rating": 5,
+    "relation": "colleague",
+    "linkedinUrl": "",
+    "featured": true,
+    "order": 2
+  },
+  {
+    "id": "test-talentelgia-director",
+    "name": "TODO-VERIFY: Delivery Lead Name",
+    "role": "Delivery Manager",
+    "company": "Talentelgia Technologies",
+    "avatar": "",
+    "quote": "Watching Abhishek grow from an intern to Senior Software Engineer L1 across five levels was inspiring. He took ownership early, debugged the toughest production issues calmly, and uplifted every junior developer he mentored. (TODO-VERIFY: replace with actual quote)",
+    "rating": 5,
+    "relation": "manager",
+    "linkedinUrl": "",
+    "featured": false,
+    "order": 3
+  },
+  {
+    "id": "test-product-partner",
+    "name": "TODO-VERIFY: Product Stakeholder Name",
+    "role": "Product Manager",
+    "company": "SaaS Client Partner",
+    "avatar": "",
+    "quote": "Abhishek communicates trade-offs clearly and cares deeply about user experience as well as backend reliability. Every sprint demo arrived polished, responsive, and ready for real customer traffic. (TODO-VERIFY: replace with actual quote)",
+    "rating": 5,
+    "relation": "client",
+    "linkedinUrl": "",
+    "featured": false,
+    "order": 4
+  }
+]

@@ -1,0 +1,57 @@
+[
+  {
+    "id": "ach-5-level-progression",
+    "title": "5-Level Rapid Career Progression at Talentelgia",
+    "description": "Progressed from Software Engineering Intern through 5 levels to Senior Software Engineer L1 via consistent architecture ownership and delivery quality.",
+    "date": "2024-01-15T00:00:00.000Z",
+    "metric": { "value": "5", "label": "Levels Progressed" },
+    "category": "leadership",
+    "image": "",
+    "link": "",
+    "order": 1
+  },
+  {
+    "id": "ach-llm-orchestration",
+    "title": "Multi-Provider Conversational AI Architecture",
+    "description": "Designed a fault-tolerant Python microservice layer integrating OpenAI and Anthropic Claude with automated Azure DevOps delivery. (TODO-VERIFY: exact uptime/throughput figure)",
+    "date": "2026-08-01T00:00:00.000Z",
+    "metric": { "value": "99%", "label": "Target Reliability (TODO-VERIFY)" },
+    "category": "ai",
+    "image": "",
+    "link": "",
+    "order": 2
+  },
+  {
+    "id": "ach-api-latency",
+    "title": "High-Impact Backend Performance Optimization",
+    "description": "Eliminated query bottlenecks with compound indexing and Redis caching across production MERN and Next.js platforms. (TODO-VERIFY: exact % improvement)",
+    "date": "2025-06-10T00:00:00.000Z",
+    "metric": { "value": "45%", "label": "Latency Reduction (TODO-VERIFY)" },
+    "category": "engineering",
+    "image": "",
+    "link": "",
+    "order": 3
+  },
+  {
+    "id": "ach-production-releases",
+    "title": "Production Full-Stack Applications Delivered",
+    "description": "Shipped full-stack web platforms, admin engines, and AI workflows from initial schema design to cloud deployment. (TODO-VERIFY: exact project count)",
+    "date": "2025-12-01T00:00:00.000Z",
+    "metric": { "value": "20+", "label": "Modules & Apps Shipped (TODO-VERIFY)" },
+    "category": "engineering",
+    "image": "",
+    "link": "",
+    "order": 4
+  },
+  {
+    "id": "ach-mentorship-impact",
+    "title": "Engineering Mentorship & Code Quality Champion",
+    "description": "Guided interns and junior engineers through clean TypeScript conventions, API validation standards, and structured code reviews. (TODO-VERIFY: exact count)",
+    "date": "2024-09-15T00:00:00.000Z",
+    "metric": { "value": "10+", "label": "Engineers Mentored (TODO-VERIFY)" },
+    "category": "recognition",
+    "image": "",
+    "link": "",
+    "order": 5
+  }
+]

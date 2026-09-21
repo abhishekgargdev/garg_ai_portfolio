@@ -1,0 +1,40 @@
+[
+  {
+    "id": "edu-btech-cse",
+    "institution": "TODO-VERIFY: University / College Name",
+    "degree": "Bachelor of Technology (B.Tech)",
+    "field": "Computer Science & Engineering",
+    "start": "2018-08-01T00:00:00.000Z",
+    "end": "2022-05-31T00:00:00.000Z",
+    "grade": "TODO-VERIFY: CGPA / Percentage",
+    "description": "Completed undergraduate computer science engineering focused on algorithms, database management systems, operating systems, computer networks, and applied full-stack software engineering. (TODO-VERIFY: exact dates and honors)",
+    "logo": "",
+    "coursework": [
+      "Data Structures & Algorithms",
+      "Database Management Systems",
+      "Operating Systems",
+      "Computer Networks",
+      "Software Engineering",
+      "Web Technologies",
+      "Artificial Intelligence Foundations"
+    ],
+    "order": 1
+  },
+  {
+    "id": "edu-senior-secondary",
+    "institution": "TODO-VERIFY: Senior Secondary School Name",
+    "degree": "Senior Secondary (Class XII)",
+    "field": "Science & Mathematics (PCM)",
+    "start": "2016-04-01T00:00:00.000Z",
+    "end": "2018-03-31T00:00:00.000Z",
+    "grade": "TODO-VERIFY: Score",
+    "description": "Higher secondary specialization in Physics, Chemistry, Mathematics, and foundational computer programming. (TODO-VERIFY: exact board and years)",
+    "logo": "",
+    "coursework": [
+      "Mathematics",
+      "Physics",
+      "Computer Science"
+    ],
+    "order": 2
+  }
+]

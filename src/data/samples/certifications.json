@@ -1,0 +1,54 @@
+[
+  {
+    "id": "cert-azure-ai",
+    "title": "Microsoft Certified: Azure AI Engineer Associate (TODO-VERIFY)",
+    "issuer": "Microsoft",
+    "issuerLogo": "",
+    "issueDate": "2026-04-15T00:00:00.000Z",
+    "expiryDate": null,
+    "credentialId": "TODO-VERIFY-AZ-AI-102",
+    "credentialUrl": "https://learn.microsoft.com/en-us/credentials/",
+    "image": "/images/cert-ai-engineering.jpg",
+    "skills": ["Conversational AI", "Azure DevOps", "LLM Orchestration", "Responsible AI"],
+    "order": 1
+  },
+  {
+    "id": "cert-aws-dev",
+    "title": "AWS Certified Developer – Associate (TODO-VERIFY)",
+    "issuer": "Amazon Web Services",
+    "issuerLogo": "",
+    "issueDate": "2025-02-10T00:00:00.000Z",
+    "expiryDate": "2028-02-10T00:00:00.000Z",
+    "credentialId": "TODO-VERIFY-AWS-DVA",
+    "credentialUrl": "https://aws.amazon.com/verification",
+    "image": "/images/cert-cloud-architecture.jpg",
+    "skills": ["AWS", "Microservices", "Serverless", "Cloud Security"],
+    "order": 2
+  },
+  {
+    "id": "cert-mongodb-dev",
+    "title": "MongoDB Certified Associate Developer (TODO-VERIFY)",
+    "issuer": "MongoDB",
+    "issuerLogo": "",
+    "issueDate": "2024-05-20T00:00:00.000Z",
+    "expiryDate": null,
+    "credentialId": "TODO-VERIFY-MDB-DEV",
+    "credentialUrl": "https://learn.mongodb.com/",
+    "image": "/images/cert-cloud-architecture.jpg",
+    "skills": ["MongoDB", "Aggregation Pipeline", "Indexing", "Schema Design"],
+    "order": 3
+  },
+  {
+    "id": "cert-llm-systems",
+    "title": "Building Production LLM Systems & Agents (TODO-VERIFY)",
+    "issuer": "DeepLearning.AI",
+    "issuerLogo": "",
+    "issueDate": "2025-11-01T00:00:00.000Z",
+    "expiryDate": null,
+    "credentialId": "TODO-VERIFY-DLAI-LLM",
+    "credentialUrl": "https://www.deeplearning.ai/",
+    "image": "/images/cert-ai-engineering.jpg",
+    "skills": ["OpenAI", "Anthropic Claude", "RAG", "Prompt Engineering"],
+    "order": 4
+  }
+]

@@ -1,0 +1,100 @@
+[
+  {
+    "id": "exp-bajaj-finserv",
+    "company": "Bajaj Finserv",
+    "logo": "",
+    "role": "Senior AI Engineer",
+    "employmentType": "full-time",
+    "location": "Pune / India (TODO-VERIFY: city/mode)",
+    "start": "2026-06-01T00:00:00.000Z",
+    "end": null,
+    "summary": "Architecting and scaling conversational AI chatbot backend platforms using Python microservices integrating OpenAI and Anthropic Claude, with CI/CD delivery and observability orchestrated on Azure DevOps.",
+    "achievements": [
+      "Architected a modular conversational AI chatbot backend powered by Python microservices orchestrating OpenAI and Anthropic Claude models with deterministic fallback routing.",
+      "Reduced median multi-turn response latency by TODO-VERIFY (e.g., 35%) through streaming inference pipelines, semantic caching, and prompt budget optimization.",
+      "Standardized prompt evaluation harnesses, guardrails, and structured tool-calling contracts, improving intent resolution accuracy to TODO-VERIFY (e.g., 94%+).",
+      "Automated microservice build, containerization, and staged rollout pipelines on Azure DevOps across TODO-VERIFY (e.g., 6+) production services."
+    ],
+    "technologies": [
+      { "name": "Python", "iconKey": "terminal" },
+      { "name": "OpenAI", "iconKey": "ai" },
+      { "name": "Anthropic Claude", "iconKey": "sparkles" },
+      { "name": "FastAPI / Microservices", "iconKey": "server" },
+      { "name": "Azure DevOps", "iconKey": "cloud" },
+      { "name": "Docker", "iconKey": "docker" },
+      { "name": "Node.js", "iconKey": "nodejs" },
+      { "name": "TypeScript", "iconKey": "typescript" }
+    ],
+    "projectsLinked": ["Enterprise Conversational AI Platform"],
+    "promotions": [],
+    "companyUrl": "https://www.bajajfinserv.in",
+    "order": 1
+  },
+  {
+    "id": "exp-chicmic-studios",
+    "company": "Chicmic Studios",
+    "logo": "",
+    "role": "Senior Software Engineer",
+    "employmentType": "full-time",
+    "location": "Mohali, India (TODO-VERIFY: exact dates)",
+    "start": "2024-07-01T00:00:00.000Z",
+    "end": "2026-05-31T23:59:59.000Z",
+    "summary": "Led full-stack engineering across high-traffic MERN, Next.js, and Node.js products—owning API design, relational and document database performance, and frontend architecture for client-facing web platforms.",
+    "achievements": [
+      "Engineered and shipped TODO-VERIFY (e.g., 4+) end-to-end Next.js and Node.js applications serving TODO-VERIFY (e.g., 50k+ monthly active users).",
+      "Refactored MongoDB and PostgreSQL query layers with targeted compound indexes and Redis caching, cutting P95 API latency by TODO-VERIFY (e.g., 48%).",
+      "Established strict TypeScript, Zod validation, and reusable design-system primitives that accelerated feature delivery across a team of TODO-VERIFY (e.g., 6) engineers.",
+      "Partnered directly with product and QA stakeholders on technical discovery, code reviews, and zero-downtime cloud deployments."
+    ],
+    "technologies": [
+      { "name": "Next.js", "iconKey": "nextjs" },
+      { "name": "React", "iconKey": "react" },
+      { "name": "TypeScript", "iconKey": "typescript" },
+      { "name": "Node.js", "iconKey": "nodejs" },
+      { "name": "MongoDB", "iconKey": "mongodb" },
+      { "name": "PostgreSQL", "iconKey": "postgresql" },
+      { "name": "Redis", "iconKey": "redis" },
+      { "name": "AWS", "iconKey": "aws" }
+    ],
+    "projectsLinked": ["Full-Stack SaaS Delivery Suite"],
+    "promotions": [],
+    "companyUrl": "https://www.chicmicstudios.com",
+    "order": 2
+  },
+  {
+    "id": "exp-talentelgia",
+    "company": "Talentelgia Technologies",
+    "logo": "",
+    "role": "Senior Software Engineer L1",
+    "employmentType": "full-time",
+    "location": "Mohali, India (TODO-VERIFY: exact dates)",
+    "start": "2022-01-10T00:00:00.000Z",
+    "end": "2024-06-30T23:59:59.000Z",
+    "summary": "Progressed across 5 engineering levels from Software Engineering Intern to Senior Software Engineer L1—building full-stack MERN applications, mentoring junior engineers, and leading module architecture.",
+    "achievements": [
+      "Earned 4 consecutive promotions across 5 career levels from Intern to Senior Software Engineer L1 within TODO-VERIFY (e.g., 2.5 years) based on delivery ownership.",
+      "Delivered TODO-VERIFY (e.g., 10+) production MERN features including real-time dashboards, role-based admin consoles, and third-party webhook integrations.",
+      "Improved frontend Core Web Vitals and bundle efficiency by TODO-VERIFY (e.g., 30%) through code-splitting, memoized state flows, and API pagination.",
+      "Mentored TODO-VERIFY (e.g., 5+) interns and junior engineers via structured PR reviews, architecture walkthroughs, and onboarding playbooks."
+    ],
+    "technologies": [
+      { "name": "React", "iconKey": "react" },
+      { "name": "Node.js", "iconKey": "nodejs" },
+      { "name": "Express", "iconKey": "server" },
+      { "name": "MongoDB", "iconKey": "mongodb" },
+      { "name": "TypeScript", "iconKey": "typescript" },
+      { "name": "Tailwind CSS", "iconKey": "tailwind" },
+      { "name": "Git", "iconKey": "git" }
+    ],
+    "projectsLinked": ["Enterprise MERN Portals"],
+    "promotions": [
+      { "level": "Intern", "date": "Jan 2022", "note": "MERN onboarding & UI modules (TODO-VERIFY)" },
+      { "level": "Trainee", "date": "Jul 2022", "note": "Full-stack feature delivery (TODO-VERIFY)" },
+      { "level": "Associate SE", "date": "Jan 2023", "note": "Owned REST API & React modules (TODO-VERIFY)" },
+      { "level": "Software Engineer", "date": "Jul 2023", "note": "Cross-project delivery & PR reviews (TODO-VERIFY)" },
+      { "level": "Senior SE L1", "date": "Jan 2024", "note": "Architecture lead & mentoring (TODO-VERIFY)" }
+    ],
+    "companyUrl": "https://www.talentelgia.com",
+    "order": 3
+  }
+]
