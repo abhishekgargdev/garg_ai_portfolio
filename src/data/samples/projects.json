@@ -1,0 +1,465 @@
+[
+  {
+    "id": "proj-conversational-ai-chatbot",
+    "title": "Enterprise Conversational AI Chatbot Platform",
+    "slug": "enterprise-conversational-ai-chatbot-platform",
+    "type": "live",
+    "tagline": "Multi-model conversational AI backend orchestrating OpenAI and Anthropic Claude microservices for high-volume financial customer journeys.",
+    "status": "published",
+    "featured": true,
+    "order": 0,
+    "cover": {
+      "url": "/images/project-ai-chatbot-cover.jpg",
+      "publicId": ""
+    },
+    "startDate": "2026-06",
+    "endDate": null,
+    "company": "Bajaj Finserv",
+    "clientOrDomain": "FinTech · Conversational AI",
+    "projectUrl": null,
+    "repoUrl": null,
+    "techStack": [
+      { "name": "Python", "iconKey": "python", "category": "Backend & AI Services" },
+      { "name": "FastAPI", "iconKey": "fastapi", "category": "Backend & AI Services" },
+      { "name": "OpenAI API", "iconKey": "openai", "category": "AI & LLM Orchestration" },
+      { "name": "Claude API", "iconKey": "claude", "category": "AI & LLM Orchestration" },
+      { "name": "RAG", "iconKey": "rag", "category": "AI & LLM Orchestration" },
+      { "name": "Redis", "iconKey": "redis", "category": "Data & Caching" },
+      { "name": "PostgreSQL", "iconKey": "postgresql", "category": "Data & Caching" },
+      { "name": "Docker", "iconKey": "docker", "category": "Cloud & DevOps" },
+      { "name": "Azure DevOps", "iconKey": "azure-devops", "category": "Cloud & DevOps" }
+    ],
+    "tags": ["AI Engineering", "LLM", "Python", "Microservices", "FinTech", "RAG"],
+    "overview": "An enterprise-grade conversational AI backend engineered to power real-time customer support, product discovery, and guided financial workflows.\n\nBuilt on decoupled **Python microservices**, the platform routes intent classification, tool calling, and grounded response generation across **OpenAI** and **Anthropic Claude** models with deterministic guardrails, session memory, and automated failover.\n\nDelivery pipelines run through **Azure DevOps** with automated evaluation checks, latency telemetry, and strict PII redaction before prompts leave the VPC boundary.",
+    "problemStatement": "Legacy rule-based chatbots broke down whenever customers asked multi-turn questions spanning eligibility, policy clauses, or account workflows, leading to repetitive handoffs to human agents. At the same time, financial compliance required verifiable grounding, low tail latency, PII scrubbing, and resilience against single-provider LLM rate limits or outages.",
+    "myRole": "Senior AI Engineer — Core Backend & LLM Orchestration",
+    "responsibilities": [
+      "Architected Python microservices handling multi-turn conversation state, intent routing, and tool execution.",
+      "Integrated OpenAI and Anthropic Claude SDKs behind a unified provider adapter with token budgeting and fallback policies.",
+      "Designed retrieval-augmented generation (RAG) pipelines for policy-grounded responses with citation verification.",
+      "Implemented prompt-injection defenses, PII masking middleware, and structured output validation.",
+      "Automated CI/CD build, test, and container deployment workflows in Azure DevOps."
+    ],
+    "contributions": [
+      {
+        "title": "Unified Multi-Provider LLM Router",
+        "description": "Built a provider-agnostic orchestration layer supporting OpenAI and Anthropic Claude with circuit-breaker failover, exponential backoff, and per-journey model selection.",
+        "impact": "TODO-VERIFY: Eliminated single-vendor downtime exposure and improved response availability to 99.9%."
+      },
+      {
+        "title": "Streaming Context & Session Memory Service",
+        "description": "Engineered Redis-backed sliding-window conversation memory with asynchronous summarization so long multi-turn threads stay fast and within token budgets.",
+        "impact": "TODO-VERIFY: Reduced average prompt token footprint by 35% and trimmed p95 time-to-first-token."
+      },
+      {
+        "title": "Guardrail & Compliance Verification Layer",
+        "description": "Introduced pre- and post-generation checks for PII masking, hallucination scoring against retrieved policy chunks, and deterministic fallback messaging.",
+        "impact": "TODO-VERIFY: Enabled compliance sign-off for regulated financial journeys."
+      }
+    ],
+    "architecture": {
+      "summary": "Incoming chat sessions enter an API gateway that enforces authentication, rate limiting, and PII redaction before invoking the FastAPI Conversation Orchestrator. The orchestrator fetches recent turns from Redis, retrieves grounded policy snippets via the RAG service, and selects the optimal OpenAI or Claude model based on intent complexity and provider health. Structured tool calls execute against internal domain APIs, while full trace telemetry streams asynchronously to observability pipelines managed via Azure DevOps.",
+      "diagramImage": "/images/project-ai-chatbot-arch.jpg"
+    },
+    "keyFeatures": [
+      "Dual-provider LLM orchestration across OpenAI and Anthropic Claude with automatic circuit-breaker failover",
+      "Policy-grounded RAG retrieval pipeline minimizing unsupported financial claims",
+      "Real-time server-sent token streaming for snappy multi-turn chat experiences",
+      "Sliding-window Redis session memory with automatic conversation summarization",
+      "Automated PII scrubbing, prompt-injection filtering, and structured JSON schema enforcement",
+      "Azure DevOps CI/CD release gates with containerized deployments and regression eval suites"
+    ],
+    "challenges": [
+      {
+        "challenge": "Provider rate limits and intermittent latency spikes during peak financial campaign traffic caused stalled chat turns.",
+        "solution": "Implemented an asynchronous circuit breaker and weighted router that detects elevated p95 latency or 429 responses and transparently shifts traffic between OpenAI and Claude endpoints without dropping session context."
+      },
+      {
+        "challenge": "Unbounded conversation histories inflated token costs and degraded model focus on long customer troubleshooting sessions.",
+        "solution": "Built a hybrid memory strategy keeping the latest raw turns in Redis while compacting older turns into structured intent-and-entity summaries asynchronously."
+      },
+      {
+        "challenge": "Preventing prompt injection and ensuring sensitive customer identifiers never leaked into external model logs.",
+        "solution": "Added deterministic regex + NER redaction middleware before model calls, restoring tokenized placeholders only on the trusted response path inside the service boundary."
+      }
+    ],
+    "metrics": [
+      { "label": "TODO-VERIFY: Containment Rate", "value": "TODO-VERIFY: 68%" },
+      { "label": "TODO-VERIFY: Median Time-to-First-Token", "value": "TODO-VERIFY: 650ms" },
+      { "label": "LLM Providers Orchestrated", "value": "2" },
+      { "label": "TODO-VERIFY: Prompt Token Savings", "value": "TODO-VERIFY: 35%" }
+    ],
+    "teamSize": "TODO-VERIFY: 6 engineers (AI, Backend, DevOps, QA)",
+    "duration": "Jun 2026 – Ongoing",
+    "learnings": [
+      "Deterministic routing and tight schema validation around tool calls matter far more in production than oversized system prompts.",
+      "Keeping prompt templates versioned alongside automated golden-set evaluations in CI prevents subtle behavioral regressions when upgrading model snapshots.",
+      "Separating retrieval quality metrics from generation quality metrics dramatically speeds up root-cause debugging."
+    ],
+    "futureImprovements": [
+      "Add semantic response caching in Redis for high-frequency policy questions to cut latency and inference spend further.",
+      "Expand automated offline evaluation harnesses with LLM-as-a-judge rubric scoring on every pull request.",
+      "Introduce voice-channel streaming support reusing the same core orchestration microservices."
+    ],
+    "gallery": [
+      {
+        "type": "image",
+        "url": "/images/project-ai-chatbot-cover.jpg",
+        "caption": "Conversational AI routing fabric connecting customer channels with multi-model LLM services."
+      },
+      {
+        "type": "image",
+        "url": "/images/project-ai-chatbot-arch.jpg",
+        "caption": "Distributed microservice topology spanning API gateway, Redis memory, RAG retrieval, and dual LLM adapters."
+      }
+    ],
+    "demoVideo": null,
+    "faqs": [
+      {
+        "question": "What does it do?",
+        "answer": "It powers production conversational AI customer journeys by orchestrating Python microservices, retrieval-augmented policy grounding, and dual OpenAI / Anthropic Claude integrations with real-time streaming responses."
+      },
+      {
+        "question": "Why was it built?",
+        "answer": "To replace brittle decision-tree bots with natural, policy-grounded multi-turn conversations that resolve complex customer queries accurately while meeting enterprise financial compliance standards."
+      },
+      {
+        "question": "What was my exact role?",
+        "answer": "As Senior AI Engineer, I own core conversational backend microservices in Python, OpenAI and Claude provider integrations, session memory orchestration, guardrails, and Azure DevOps delivery workflows."
+      },
+      {
+        "question": "What was the hardest problem?",
+        "answer": "Balancing low streaming latency, strict PII protection, and deterministic tool-call accuracy across two different LLM providers under variable enterprise load."
+      },
+      {
+        "question": "How is it deployed?",
+        "answer": "Containerized Python microservices are built, scanned, tested, and promoted through staged environments using automated Azure DevOps CI/CD pipelines."
+      },
+      {
+        "question": "What would I improve?",
+        "answer": "Adding semantic vector caching for recurring FAQ intents and deeper automated golden-dataset regression scoring inside every merge gate."
+      },
+      {
+        "question": "How does it scale?",
+        "answer": "Stateless FastAPI workers scale horizontally behind load balancers while externalizing hot session memory to Redis and decoupling heavy retrieval and telemetry tasks asynchronously."
+      },
+      {
+        "question": "What security measures exist?",
+        "answer": "Pre-inference PII masking, prompt-injection detection, strict output schema validation, scoped service credentials, rate limiting, and audit-ready trace logging."
+      }
+    ],
+    "testimonials": [
+      {
+        "name": "TODO-VERIFY: Engineering Lead Name",
+        "role": "Engineering Manager — AI Platforms",
+        "company": "Bajaj Finserv",
+        "quote": "Abhishek combines rigorous backend engineering discipline with practical LLM systems intuition, turning complex multi-provider AI requirements into dependable production services."
+      }
+    ]
+  },
+  {
+    "id": "proj-realtime-studio-platform",
+    "title": "Multi-Tenant Real-Time Operations & Commerce Platform",
+    "slug": "multi-tenant-realtime-operations-commerce-platform",
+    "type": "live",
+    "tagline": "Scalable MERN & Next.js SaaS platform featuring live WebSocket coordination, role-based portals, and multi-gateway payment workflows.",
+    "status": "published",
+    "featured": true,
+    "order": 1,
+    "cover": {
+      "url": "/images/project-studio-commerce-cover.jpg",
+      "publicId": ""
+    },
+    "startDate": "2024-06",
+    "endDate": "2026-05",
+    "company": "Chicmic Studios",
+    "clientOrDomain": "SaaS · Real-Time Operations",
+    "projectUrl": null,
+    "repoUrl": null,
+    "techStack": [
+      { "name": "Next.js", "iconKey": "nextjs", "category": "Frontend" },
+      { "name": "TypeScript", "iconKey": "typescript", "category": "Languages" },
+      { "name": "Node.js", "iconKey": "nodejs", "category": "Backend & APIs" },
+      { "name": "MongoDB", "iconKey": "mongodb", "category": "Data & Caching" },
+      { "name": "Redis", "iconKey": "redis", "category": "Data & Caching" },
+      { "name": "WebSockets", "iconKey": "websockets", "category": "Backend & APIs" },
+      { "name": "Stripe", "iconKey": "stripe", "category": "Payments & Integrations" },
+      { "name": "AWS", "iconKey": "aws", "category": "Cloud & DevOps" }
+    ],
+    "tags": ["MERN", "Next.js", "TypeScript", "WebSockets", "Stripe", "AWS"],
+    "overview": "A production multi-tenant web platform built at Chicmic Studios enabling distributed operations teams to manage bookings, live fulfillment states, and automated billing from a unified Next.js and Node.js architecture.\n\nThe platform pairs optimistic React interfaces with idempotent webhook processing, Redis pub/sub event fan-out, and granular tenant isolation across MongoDB collections.",
+    "problemStatement": "Client teams were juggling fragmented spreadsheets and polling-heavy legacy dashboards that produced stale order states, duplicate payment reconciliations, and slow page transitions on mobile field devices.",
+    "myRole": "Senior Software Engineer — Full Stack Architecture & Delivery",
+    "responsibilities": [
+      "Led end-to-end feature delivery across Next.js frontend modules and Node.js / Express REST & WebSocket services.",
+      "Designed compound MongoDB indexes and aggregation pipelines for tenant-scoped operational analytics.",
+      "Implemented idempotent Stripe webhook handlers and automated invoice reconciliation jobs.",
+      "Mentored junior engineers through PR reviews, API contract standards, and TypeScript strictness."
+    ],
+    "contributions": [
+      {
+        "title": "Redis Pub/Sub Live Sync Engine",
+        "description": "Replaced client polling with scoped WebSocket rooms backed by Redis pub/sub so multi-node deployments broadcast status transitions instantaneously.",
+        "impact": "TODO-VERIFY: Cut redundant API polling traffic by 70% while delivering sub-second dashboard updates."
+      },
+      {
+        "title": "Idempotent Billing & Webhook Pipeline",
+        "description": "Engineered signature-verified payment webhook ingestion with deduplication keys and dead-letter retry queues.",
+        "impact": "TODO-VERIFY: Eliminated duplicate charge-state mismatches across production billing cycles."
+      }
+    ],
+    "architecture": {
+      "summary": "Next.js App Router clients connect to stateless Node.js API pods on AWS behind a load balancer. Real-time state mutations publish to Redis pub/sub channels fanned out over WebSockets, while transactional billing webhooks write idempotently to MongoDB with automated retry workers.",
+      "diagramImage": ""
+    },
+    "keyFeatures": [
+      "Tenant-isolated RBAC dashboards with instant WebSocket state synchronization",
+      "Idempotent Stripe payment and subscription lifecycle webhook processing",
+      "Optimized MongoDB aggregation pipelines with Redis query caching",
+      "Responsive mobile-first operator workflows engineered for low-latency field use"
+    ],
+    "challenges": [
+      {
+        "challenge": "Horizontal scaling broke single-instance WebSocket broadcasts across multiple Node.js containers.",
+        "solution": "Introduced a Redis pub/sub adapter so every socket server subscribed to tenant-scoped channels and broadcasted mutations reliably across pods."
+      },
+      {
+        "challenge": "Slow dashboard reporting queries degraded checkout API latency under concurrent reads.",
+        "solution": "Added targeted compound indexes, projection limits, and short-TTL Redis caching on analytical summaries."
+      }
+    ],
+    "metrics": [
+      { "label": "TODO-VERIFY: Polling Traffic Reduced", "value": "TODO-VERIFY: 70%" },
+      { "label": "TODO-VERIFY: API p95 Latency", "value": "TODO-VERIFY: 180ms" },
+      { "label": "Core Stack Layers Owned", "value": "4" }
+    ],
+    "teamSize": "TODO-VERIFY: 5 engineers",
+    "duration": "TODO-VERIFY: Multi-quarter production engagement",
+    "learnings": [
+      "Idempotency keys should be first-class database constraints on every external webhook table from day one.",
+      "Shared Zod schemas between frontend forms and backend handlers cut integration bugs dramatically."
+    ],
+    "futureImprovements": [
+      "Adopt OpenTelemetry distributed tracing across WebSocket events and background workers."
+    ],
+    "gallery": [
+      {
+        "type": "image",
+        "url": "/images/project-studio-commerce-cover.jpg",
+        "caption": "Layered multi-tenant architecture powering real-time operations and automated billing."
+      }
+    ],
+    "demoVideo": null,
+    "faqs": [
+      {
+        "question": "What does it do?",
+        "answer": "It provides multi-tenant operations teams with real-time order coordination, role-based portals, and automated Stripe billing workflows."
+      },
+      {
+        "question": "What was my exact role?",
+        "answer": "Senior Software Engineer owning full-stack Next.js and Node.js architecture, real-time WebSocket synchronization, payment webhooks, and database optimization."
+      },
+      {
+        "question": "How does it scale?",
+        "answer": "Stateless Node.js API containers scale horizontally behind AWS load balancers while Redis pub/sub synchronizes WebSocket state and caches hot read queries."
+      }
+    ],
+    "testimonials": []
+  },
+  {
+    "id": "proj-modular-portfolio-cms",
+    "title": "Modular Developer Portfolio & AI CMS Engine",
+    "slug": "modular-developer-portfolio-ai-cms-engine",
+    "type": "personal",
+    "tagline": "Config-driven Next.js App Router portfolio and admin CMS powered by MongoDB, Upstash Redis, Cloudinary, PDF generation, and AI-assisted drafting.",
+    "status": "published",
+    "featured": true,
+    "order": 2,
+    "cover": {
+      "url": "/images/project-portfolio-cms-cover.jpg",
+      "publicId": ""
+    },
+    "startDate": "2026-01",
+    "endDate": null,
+    "company": "",
+    "clientOrDomain": "Open Architecture · Personal Engineering",
+    "projectUrl": "/",
+    "repoUrl": null,
+    "techStack": [
+      { "name": "Next.js", "iconKey": "nextjs", "category": "Frontend" },
+      { "name": "TypeScript", "iconKey": "typescript", "category": "Languages" },
+      { "name": "Tailwind CSS", "iconKey": "tailwindcss", "category": "Frontend" },
+      { "name": "MongoDB", "iconKey": "mongodb", "category": "Data & Caching" },
+      { "name": "Upstash Redis", "iconKey": "upstash", "category": "Data & Caching" },
+      { "name": "Cloudinary", "iconKey": "cloudinary", "category": "Cloud & Media" },
+      { "name": "Gemini", "iconKey": "gemini", "category": "AI & LLM Orchestration" }
+    ],
+    "tags": ["Next.js", "TypeScript", "MongoDB", "Redis", "CMS", "AI Engineering"],
+    "overview": "A production-grade personal portfolio and modular CMS engineered from first principles with strict layered architecture: thin Next.js Route Handlers, domain services, Mongoose repositories, Zod-inferred types, and Redis cache invalidation.\n\nEvery public section streams independently inside React Suspense and Error Boundaries, supports dark-first navy and light themes through semantic CSS variables, and falls back gracefully to validated datasets during local development.",
+    "problemStatement": "Static portfolio templates become stale quickly because updating experience, projects, or resume PDFs requires editing hardcoded files and redeploying, while generic headless CMS platforms add subscription overhead and rigid schemas.",
+    "myRole": "Solo Architect & Full Stack Engineer",
+    "responsibilities": [
+      "Designed the layered Route Handler -> Service -> Repository -> Model architecture with strict TypeScript and Zod validation.",
+      "Built the reusable UI primitive library, skeleton loaders, toast notifications, and Motion interaction primitives.",
+      "Implemented JWT + TOTP 2FA admin security, Upstash Redis caching/rate limiting, and Cloudinary media pipelines."
+    ],
+    "contributions": [
+      {
+        "title": "Config-Driven Generic Section Engine",
+        "description": "Created a declarative section registry powering admin CRUD tables, dynamic forms, JSON import/export, live previews, and AI drafting from a single config object.",
+        "impact": "Reduces adding a new portfolio module to declaring schema, repository, and UI without duplicating admin boilerplate."
+      },
+      {
+        "title": "Zero-CLS Streaming & Feedback System",
+        "description": "Paired route-level skeletons, section Suspense boundaries, typed HTTP client retries, and optimistic updates across all interactive views.",
+        "impact": "Maintains smooth 60fps transitions and resilient error recovery across mobile and desktop viewports."
+      }
+    ],
+    "architecture": {
+      "summary": "Next.js Server Components hydrate initial section payloads in parallel via cached domain services backed by MongoDB and Upstash Redis. Client containers synchronize via a typed SWR wrapper, while all `/api/admin/*` routes sit behind signed HTTP-only session cookies and rate-limited authentication middleware.",
+      "diagramImage": ""
+    },
+    "keyFeatures": [
+      "Strict layered backend architecture with unified `{ success, data, error, meta }` API envelopes",
+      "Dynamic section ordering, visibility toggles, and automatic hiding of empty sections",
+      "Upstash Redis read-through caching with prefix invalidation and sliding-window rate limits",
+      "Accessible dark-first (#050A14 navy + teal-to-sky) and light theme via CSS custom properties",
+      "Built-in SEO metadata, Schema.org Person & FAQPage JSON-LD, and privacy-safe view tracking"
+    ],
+    "challenges": [
+      {
+        "challenge": "Preventing layout shift and hydration mismatches across live clocks, theme switching, and SSR-hydrated data views.",
+        "solution": "Injected a synchronous theme bootstrap script before paint, passed deterministic server timestamps into initial renders, and matched every skeleton dimension to its live counterpart."
+      }
+    ],
+    "metrics": [
+      { "label": "Modular Portfolio Sections", "value": "12" },
+      { "label": "TypeScript Strict Errors", "value": "0" },
+      { "label": "Target Frame Rate", "value": "60fps" }
+    ],
+    "teamSize": "Solo",
+    "duration": "Ongoing",
+    "learnings": [
+      "Enforcing Zod-first type inference eliminates drift between database records, API envelopes, and UI forms.",
+      "Centralizing constants, cache keys, and icon maps pays off immediately as the number of sections grows."
+    ],
+    "futureImprovements": [
+      "Add automated Playwright visual regression checks across dark and light modes at 375px and 1440px viewports."
+    ],
+    "gallery": [
+      {
+        "type": "image",
+        "url": "/images/project-portfolio-cms-cover.jpg",
+        "caption": "Modular component system and config-driven content blocks built on Next.js App Router."
+      }
+    ],
+    "demoVideo": null,
+    "faqs": [
+      {
+        "question": "What does it do?",
+        "answer": "It combines a high-craft public engineering portfolio with a secure, config-driven CMS for managing sections, uploads, and AI-assisted content."
+      },
+      {
+        "question": "How is it deployed?",
+        "answer": "Deployed as a standalone Next.js production build backed by MongoDB Atlas, Upstash Redis, and Cloudinary."
+      },
+      {
+        "question": "What security measures exist?",
+        "answer": "Zod validation on every endpoint, signed HTTP-only admin cookies, optional TOTP 2FA, login and public POST rate limiting, hashed IPs, CSP headers, and sanitized Markdown rendering."
+      }
+    ],
+    "testimonials": []
+  },
+  {
+    "id": "proj-llm-router-workbench",
+    "title": "Multi-Provider LLM Router & RAG Evaluation Workbench",
+    "slug": "multi-provider-llm-router-rag-evaluation-workbench",
+    "type": "personal",
+    "tagline": "Resilient TypeScript & Python gateway for routing prompts across OpenAI, Claude, and Gemini with key-pool cooldowns and groundedness scoring.",
+    "status": "published",
+    "featured": true,
+    "order": 3,
+    "cover": {
+      "url": "/images/project-llm-eval-cover.jpg",
+      "publicId": ""
+    },
+    "startDate": "2025-09",
+    "endDate": "2026-02",
+    "company": "",
+    "clientOrDomain": "Developer Tooling · Applied AI",
+    "projectUrl": null,
+    "repoUrl": null,
+    "techStack": [
+      { "name": "TypeScript", "iconKey": "typescript", "category": "Languages" },
+      { "name": "Node.js", "iconKey": "nodejs", "category": "Backend & APIs" },
+      { "name": "Python", "iconKey": "python", "category": "Backend & AI Services" },
+      { "name": "OpenAI API", "iconKey": "openai", "category": "AI & LLM Orchestration" },
+      { "name": "Claude API", "iconKey": "claude", "category": "AI & LLM Orchestration" },
+      { "name": "Gemini", "iconKey": "gemini", "category": "AI & LLM Orchestration" },
+      { "name": "Redis", "iconKey": "redis", "category": "Data & Caching" }
+    ],
+    "tags": ["LLM", "AI Engineering", "RAG", "TypeScript", "Node.js", "Redis"],
+    "overview": "A lightweight engineering workbench built to benchmark prompt variants, chunking strategies, and model fallback policies across **OpenAI**, **Anthropic Claude**, and **Google Gemini**.\n\nIt pairs a round-robin API key pool with Redis cooldown tracking (handling HTTP 429 quota spikes gracefully) and structured JSON output verification for deterministic downstream automation.",
+    "problemStatement": "Evaluating prompt and retrieval changes manually across multiple LLM providers is slow, inconsistent, and vulnerable to quota exhaustion when running batch regression datasets.",
+    "myRole": "Creator & Maintainer",
+    "responsibilities": [
+      "Built normalized request/response adapters for OpenAI, Claude, and Gemini with token and latency accounting.",
+      "Implemented Redis-backed round-robin key rotation with automatic 429 cooldown and dead-key quarantine.",
+      "Created batch RAG evaluation scripts scoring citation faithfulness and JSON schema adherence."
+    ],
+    "contributions": [
+      {
+        "title": "Fault-Tolerant Key Pool & Cooldown Engine",
+        "description": "Designed a Redis-coordinated key rotation state machine that backs off rate-limited credentials automatically while failing over cleanly across providers.",
+        "impact": "TODO-VERIFY: Sustained uninterrupted batch eval runs across 1,000+ test prompts without manual restarts."
+      }
+    ],
+    "architecture": {
+      "summary": "Evaluation jobs submit normalized prompt payloads to the TypeScript router, which queries Redis for healthy provider keys, dispatches parallel requests with strict timeouts, validates JSON output against Zod schemas, and records latency and token metrics for side-by-side comparison.",
+      "diagramImage": ""
+    },
+    "keyFeatures": [
+      "Single unified interface across OpenAI, Anthropic Claude, and Google Gemini",
+      "Redis-backed key rotation with automatic 429 cooldown and provider fallback",
+      "Strict Zod schema validation and retry-with-repair for structured JSON generation",
+      "Side-by-side latency, token cost, and groundedness comparison reports"
+    ],
+    "challenges": [
+      {
+        "challenge": "Different providers return inconsistent error payloads and structured-output formatting quirks.",
+        "solution": "Standardized all provider exceptions into a single typed error taxonomy and added deterministic JSON extraction + Zod repair retries."
+      }
+    ],
+    "metrics": [
+      { "label": "Providers Supported", "value": "3" },
+      { "label": "TODO-VERIFY: Eval Suite Cases", "value": "TODO-VERIFY: 250+" }
+    ],
+    "teamSize": "Solo",
+    "duration": "6 mos",
+    "learnings": [
+      "Measuring p95 latency alongside output accuracy exposes practical trade-offs that average benchmarks hide."
+    ],
+    "futureImprovements": [
+      "Add web UI diff viewer for inspecting prompt regression shifts across model versions."
+    ],
+    "gallery": [
+      {
+        "type": "image",
+        "url": "/images/project-llm-eval-cover.jpg",
+        "caption": "Multi-path LLM routing splitting requests cleanly across OpenAI, Claude, and Gemini adapters."
+      }
+    ],
+    "demoVideo": null,
+    "faqs": [
+      {
+        "question": "What does it do?",
+        "answer": "It routes and benchmarks prompts across OpenAI, Claude, and Gemini with automated quota failover and structured output validation."
+      },
+      {
+        "question": "Why was it built?",
+        "answer": "To make cross-provider LLM reliability testing and RAG regression evaluation repeatable before shipping prompt changes to production."
+      }
+    ],
+    "testimonials": []
+  }
+]

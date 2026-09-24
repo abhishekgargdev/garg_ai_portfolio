@@ -1,0 +1,15 @@
+[
+  {
+    "title": "TODO-VERIFY: Production Portfolio Foundation",
+    "subtitle": "Config-driven CMS, multi-provider AI routing, and Redis caching layer",
+    "category": "architecture",
+    "summary": "TODO-VERIFY: Replace with verified career or system architecture content. This sample validates the Generic Section Engine, Zod schema validation, version history, and live preview drawer.",
+    "tags": ["Next.js", "TypeScript", "MongoDB", "Upstash Redis"],
+    "featured": true,
+    "coverImage": "",
+    "externalUrl": "",
+    "status": "draft",
+    "visible": true,
+    "order": 0
+  }
+]
