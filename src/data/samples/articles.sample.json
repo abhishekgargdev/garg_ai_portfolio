@@ -1,0 +1,28 @@
+[
+  {
+    "id": "art-sample-001",
+    "title": "Designing Layered Next.js App Router Backends with Mongoose & Redis",
+    "slug": "designing-layered-nextjs-app-router-backends",
+    "excerpt": "How separating route handlers, service orchestration, and repository queries keeps TypeScript full-stack apps fast, testable, and calm at scale.",
+    "content": "## Why Route Handlers Should Stay Thin\n\nWhen Next.js API routes mix request parsing, database queries, email dispatch, and AI calls in a single file, every feature change risks regressions across unrelated workflows.\n\n## The Three-Layer Pattern\n\n1. **Route Handlers (`src/app/api/*`)**: Validate requests with Zod, enforce authentication, call one service method, and return `{ success, data, error, meta }`.\n2. **Services (`src/services/*`)**: Coordinate caching in Upstash Redis, external integrations, audit logging, and business guardrails.\n3. **Repositories (`src/repositories/*`)**: Own Mongoose models, projection discipline, and compound indexes.\n\n## Key Takeaways\n\n- Infer TypeScript types directly from Zod schemas to avoid drift.\n- Keep secrets strictly server-side behind validated environment configs.\n- Pair every read path with deterministic caching and clean invalidation.",
+    "tags": ["Next.js", "TypeScript", "MongoDB", "Redis", "Architecture"],
+    "coverImage": "",
+    "status": "published",
+    "publishedAt": "2026-11-22T10:30:00.000Z",
+    "createdAt": "2026-11-21T18:00:00.000Z",
+    "updatedAt": "2026-11-22T10:30:00.000Z"
+  },
+  {
+    "id": "art-sample-002",
+    "title": "Grounded Search & Strict Schema Validation in Production LLM Workflows",
+    "slug": "grounded-search-strict-schema-validation-llm-workflows",
+    "excerpt": "Practical techniques for combining Google Search grounding with Zod schemas and human-in-the-loop approvals so AI tools never ship fabricated claims.",
+    "content": "## Moving Past Prompt-Only Prototypes\n\nReal engineering workflows cannot rely on free-form LLM text when publishing external content or sending emails.\n\n## Guardrails That Work\n\n- **Grounded Retrieval First**: Attach live web search chunks so every factual statement links back to a verifiable URL.\n- **Schema Enforcement**: Parse structured outputs through Zod before persisting or rendering.\n- **Human Approval Gates**: Keep approval-required switches enabled by default on any outbound publishing cron.",
+    "tags": ["AI Engineering", "LLM", "Zod", "Node.js"],
+    "coverImage": "",
+    "status": "draft",
+    "publishedAt": null,
+    "createdAt": "2026-11-24T05:15:00.000Z",
+    "updatedAt": "2026-11-24T05:15:00.000Z"
+  }
+]

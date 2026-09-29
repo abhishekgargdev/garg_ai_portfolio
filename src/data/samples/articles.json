@@ -1,0 +1,98 @@
+[
+  {
+    "id": "article-llm-routing-guardrails",
+    "title": "Designing Fault-Tolerant Multi-Provider LLM Gateways in Node.js & TypeScript",
+    "slug": "fault-tolerant-multi-provider-llm-gateways-nodejs-typescript",
+    "excerpt": "How to build a production LLM orchestration layer with Redis-backed key rotation, circuit breakers, structured Zod outputs, and predictable tail latency.",
+    "coverImage": "/images/article-llm-orchestration.jpg",
+    "category": "AI & LLM Engineering",
+    "tags": ["LLM", "TypeScript", "Node.js", "Redis", "System Design"],
+    "readingTime": 6,
+    "publishedAt": "2026-02-18T09:00:00.000Z",
+    "status": "published",
+    "linkedinUrl": "https://www.linkedin.com/in/abhishekgarg/",
+    "seo": {
+      "title": "Fault-Tolerant Multi-Provider LLM Gateways in Node.js",
+      "description": "Production architecture patterns for multi-key rotation, cooldown circuits, and strict Zod validation on LLM outputs.",
+      "ogImage": "/images/article-llm-orchestration.jpg"
+    },
+    "relatedArticles": [
+      "nextjs-app-router-upstash-redis-caching-playbook",
+      "mongodb-compound-indexes-aggregation-pipelines-at-scale"
+    ],
+    "views": 1240,
+    "contentMarkdown": "## Why Single-Key LLM Calls Fail in Production\n\nCalling an LLM API directly inside a route handler works during a prototype, yet breaks quickly under real traffic. Rate limits (`429`), transient upstream timeouts, and malformed JSON responses turn a single API call into an unpredictable user experience.\n\nA production AI gateway separates **provider transport** from **business workflows**. Instead of scattering SDK calls across endpoints, every generation flows through one typed orchestrator.\n\n### Core Failure Modes to Design Around\n\n| Failure Mode | Symptom | Mitigation Pattern |\n| --- | --- | --- |\n| Quota burst (`429`) | Requests spike during peak hours | Round-robin key pool + Redis TTL cooldown |\n| Slow upstream tail | Request hangs beyond 25s | AbortController timeout + fallback provider |\n| Schema drift | Model omits required JSON fields | Strict Zod validation + repair retry |\n| Unbounded spend | Runaway prompt lengths | Token budget cap + per-feature rate limits |\n\n## Redis-Backed Round-Robin Key Pool\n\nWhen multiple API keys or fallback providers are configured, an atomic Redis counter distributes load evenly across serverless instances while skipping keys that recently returned `429`.\n\n```ts\nimport { getRedis } from '@/lib/redis';\n\nexport async function pickHealthyKeyIndex(\n  provider: string,\n  poolSize: number,\n): Promise<number | null> {\n  const redis = getRedis();\n  const start = (await redis.incr(`ai:pool:rr:${provider}`)) % poolSize;\n\n  for (let offset = 0; offset < poolSize; offset += 1) {\n    const candidate = (start + offset) % poolSize;\n    const isCoolingDown = await redis.get(`ai:pool:cooldown:${provider}:${candidate}`);\n    if (!isCoolingDown) {\n      return candidate;\n    }\n  }\n  return null;\n}\n```\n\n### Enforcing Strict Output Contracts\n\nNever trust raw model text to match your UI state shape. Always parse JSON outputs through Zod at the service boundary so downstream React components stay completely type-safe.\n\n```ts\nimport { z } from 'zod';\n\nconst suggestionSchema = z.object({\n  headline: z.string().min(8).max(120),\n  highlights: z.array(z.string().min(4)).min(2).max(5),\n});\n\nexport type SuggestionResult = z.infer<typeof suggestionSchema>;\n```\n\n## Observability Without Leaking Secrets\n\nLog **only** provider name, model ID, latency in milliseconds, token counts, and normalized error codes. API keys and raw prompts containing PII should never enter structured logs or client error envelopes.\n\n> Tip: Pair per-provider circuit breakers with deterministic fallback content so public portfolio pages remain 100% responsive even if an external AI provider is undergoing maintenance."
+  },
+  {
+    "id": "article-nextjs-upstash-caching",
+    "title": "Sub-50ms Portfolio & SaaS Reads with Next.js App Router and Upstash Redis",
+    "slug": "nextjs-app-router-upstash-redis-caching-playbook",
+    "excerpt": "A practical guide to combining Server Components, tag-based Upstash Redis cache invalidation, and stale-while-revalidate headers without serving stale admin edits.",
+    "coverImage": "/images/article-nextjs-caching.jpg",
+    "category": "Full Stack Architecture",
+    "tags": ["Next.js", "Redis", "TypeScript", "Performance", "Caching"],
+    "readingTime": 5,
+    "publishedAt": "2026-01-24T10:30:00.000Z",
+    "status": "published",
+    "linkedinUrl": "https://www.linkedin.com/in/abhishekgarg/",
+    "seo": {
+      "title": "Sub-50ms Reads with Next.js App Router & Upstash Redis",
+      "description": "Tag-based Redis caching and instant invalidation patterns for Next.js App Router applications.",
+      "ogImage": "/images/article-nextjs-caching.jpg"
+    },
+    "relatedArticles": [
+      "fault-tolerant-multi-provider-llm-gateways-nodejs-typescript",
+      "clean-layered-typescript-architecture-nextjs-api-routes"
+    ],
+    "views": 980,
+    "contentMarkdown": "## The Two-Layer Read Problem\n\nDatabase-driven applications often pay an avoidable cold-query tax on every visitor hit. At the same time, aggressive static caching makes content updates feel sluggish when an editor publishes a change.\n\nBy layering **Upstash Redis** inside the service layer alongside Next.js `revalidate` and `Cache-Control` headers, public GET requests resolve in milliseconds while admin mutations invalidate affected keys immediately.\n\n### Tag-Based Invalidation Helper\n\nGrouping related cache keys under a logical prefix tag (for example `cache:public:section:articles`) prevents manual key-tracking bugs whenever a new query parameter is introduced.\n\n```ts\nexport async function getOrSet<T>(\n  key: string,\n  ttlSeconds: number,\n  fetcher: () => Promise<T>,\n  tags: string[] = [],\n): Promise<{ value: T; cached: boolean }> {\n  const existing = await redis.get<T>(key);\n  if (existing !== null) {\n    return { value: existing, cached: true };\n  }\n\n  const fresh = await fetcher();\n  await redis.set(key, fresh, { ex: ttlSeconds });\n\n  for (const tag of tags) {\n    await redis.sadd(`tag:${tag}`, key);\n  }\n\n  return { value: fresh, cached: false };\n}\n```\n\n## Streaming Independent Sections with Suspense\n\nInstead of blocking the entire document on the slowest database call, wrap independent sections in `<Suspense fallback={<SectionSkeleton />}>`. Each skeleton matches the final card dimensions to keep Cumulative Layout Shift (CLS) near zero.\n\n### HTTP Cache Headers That Play Nice with CDNs\n\nFor public read APIs, combine a short shared max-age with a generous stale-while-revalidate window:\n\n```http\nCache-Control: public, s-maxage=60, stale-while-revalidate=300\n```\n\nThis gives edge caches room to serve instant hits while asynchronously refreshing data behind the scenes."
+  },
+  {
+    "id": "article-mongodb-indexes-scale",
+    "title": "MongoDB Compound Indexes & Aggregation Pipelines That Actually Scale",
+    "slug": "mongodb-compound-indexes-aggregation-pipelines-at-scale",
+    "excerpt": "Lessons from optimizing real-world Mongoose collections: ESR index ordering, lean projections, cursor pagination, and eliminating collection scans before traffic spikes.",
+    "coverImage": "/images/article-mongodb-scale.jpg",
+    "category": "Databases & Performance",
+    "tags": ["MongoDB", "Mongoose", "Node.js", "Performance"],
+    "readingTime": 5,
+    "publishedAt": "2025-12-12T08:15:00.000Z",
+    "status": "published",
+    "linkedinUrl": null,
+    "seo": {
+      "title": "MongoDB Compound Indexes & Aggregation Pipelines at Scale",
+      "description": "Apply the Equality-Sort-Range rule, lean projections, and targeted compound indexes in Mongoose.",
+      "ogImage": "/images/article-mongodb-scale.jpg"
+    },
+    "relatedArticles": [
+      "nextjs-app-router-upstash-redis-caching-playbook",
+      "clean-layered-typescript-architecture-nextjs-api-routes"
+    ],
+    "views": 845,
+    "contentMarkdown": "## Applying the ESR Rule to Mongoose Schemas\n\nMost slow MongoDB queries come down to an index whose field order does not match the query shape. Follow the **Equality -> Sort -> Range (ESR)** rule when declaring compound indexes.\n\nFor a public articles feed that filters on `status: 'published'`, optionally matches a `category`, and sorts newest-first by `publishedAt`, order the index accordingly:\n\n```ts\narticleSchema.index({ status: 1, publishedAt: -1 });\narticleSchema.index({ status: 1, category: 1, publishedAt: -1 });\narticleSchema.index({ status: 1, tags: 1, publishedAt: -1 });\n```\n\n### Always Use `.lean()` on Read Repositories\n\nMongoose hydration allocates change-tracking proxies for every returned document. On read-only endpoints, `.lean()` cuts memory overhead dramatically and produces plain serializable objects ready for Zod validation.\n\n```ts\nconst docs = await ArticleModel.find({ status: 'published' })\n  .select('-contentMarkdown')\n  .sort({ publishedAt: -1 })\n  .lean();\n```\n\n## Inspecting Query Plans Early\n\nRun `.explain('executionStats')` against realistic document counts before shipping new filters. Watch two ratios closely:\n\n1. **`totalDocsExamined` vs `nReturned`**: aim as close to `1:1` as possible.\n2. **`stage: 'COLLSCAN'`**: treat any collection scan on a user-facing endpoint as a release blocker.\n\nSmall schema decisions made early keep p95 database latency predictable long after your dataset grows."
+  },
+  {
+    "id": "article-clean-layered-nextjs",
+    "title": "Clean Layered Architecture in Next.js App Router: Route -> Service -> Repository",
+    "slug": "clean-layered-typescript-architecture-nextjs-api-routes",
+    "excerpt": "Why keeping Next.js Route Handlers razor-thin with Zod validation, pure domain services, and dedicated repositories makes full-stack TypeScript codebases a joy to test.",
+    "coverImage": "/images/article-nextjs-caching.jpg",
+    "category": "System Design",
+    "tags": ["TypeScript", "Next.js", "Architecture", "Testing", "Zod"],
+    "readingTime": 4,
+    "publishedAt": "2025-11-05T11:00:00.000Z",
+    "status": "published",
+    "linkedinUrl": "https://www.linkedin.com/in/abhishekgarg/",
+    "seo": {
+      "title": "Clean Layered Architecture in Next.js App Router",
+      "description": "Structure Next.js API routes cleanly using thin handlers, domain services, repositories, and Zod single-source types.",
+      "ogImage": "/images/article-nextjs-caching.jpg"
+    },
+    "relatedArticles": [
+      "fault-tolerant-multi-provider-llm-gateways-nodejs-typescript",
+      "nextjs-app-router-upstash-redis-caching-playbook"
+    ],
+    "views": 710,
+    "contentMarkdown": "## Keeping Route Handlers Boring on Purpose\n\nWhen database queries, caching logic, email formatting, and HTTP status mapping all live inside `route.ts`, every new feature turns into copy-pasted risk. A strict three-layer boundary keeps every responsibility isolated:\n\n- **Route Handler (`src/app/api/*`)**: Parses headers/body, validates input with Zod, invokes a service, and returns the `{ success, data, error, meta }` envelope.\n- **Service Layer (`src/services/*`)**: Orchestrates business rules, Redis caching, rate limits, and third-party side effects.\n- **Repository Layer (`src/repositories/*`)**: Owns every Mongoose query and index-aware projection.\n\n### Single Source of Truth with Zod\n\nDefine every contract once in `src/lib/validators/*` and infer TypeScript types with `z.infer<typeof schema>`. Both `react-hook-form` on the client and the route handler on the server share the exact same rules.\n\n```ts\nimport { z } from 'zod';\n\nexport const contactSchema = z.object({\n  name: z.string().trim().min(2).max(100),\n  email: z.string().trim().email(),\n  message: z.string().trim().min(20).max(4000),\n});\n\nexport type ContactPayload = z.infer<typeof contactSchema>;\n```\n\n## Testing Pure Logic Without Mocking Half the World\n\nWhen reading-time math, spam scoring, RSS serialization, and pagination live in pure functions inside `src/lib/*`, unit tests execute in milliseconds with zero database setup—giving you fast feedback on every refactor."
+  }
+]
