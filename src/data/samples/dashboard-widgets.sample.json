@@ -1,0 +1,139 @@
+{
+  "unreadQueries": [
+    {
+      "id": "query-sample-01",
+      "name": "Ananya Sharma",
+      "email": "ananya.sharma@fintechlabs.in",
+      "subject": "AI Consulting",
+      "message": "Hi Abhishek, we loved your writeup on production RAG latency budgets. Are you available for a 3-week architecture review starting next month?",
+      "status": "new",
+      "createdAt": "2026-11-24T22:40:00.000Z"
+    },
+    {
+      "id": "query-sample-02",
+      "name": "Daniel Brooks",
+      "email": "dbrooks@scalevector.io",
+      "subject": "Hiring / Role",
+      "message": "Reaching out about a Founding Staff Full-Stack / AI Systems role focused on Next.js, Node.js, and multi-agent workflows.",
+      "status": "new",
+      "createdAt": "2026-11-24T17:12:00.000Z"
+    },
+    {
+      "id": "query-sample-03",
+      "name": "Priya Nair",
+      "email": "priya@devconf.org",
+      "subject": "Speaking",
+      "message": "Would you be interested in giving a 25-minute talk on fault-tolerant LLM routing and structured outputs at DevConf Bengaluru?",
+      "status": "new",
+      "createdAt": "2026-11-23T19:35:00.000Z"
+    },
+    {
+      "id": "query-sample-04",
+      "name": "Rohan Mehta",
+      "email": "rohan@cloudpulse.dev",
+      "subject": "Freelance",
+      "message": "Looking for an engineer to help migrate our legacy Express API to Next.js App Router with Redis caching and Stripe webhooks.",
+      "status": "new",
+      "createdAt": "2026-11-22T15:08:00.000Z"
+    },
+    {
+      "id": "query-sample-05",
+      "name": "Elena Kovacs",
+      "email": "elena@openbench.ai",
+      "subject": "Collaboration",
+      "message": "We saw your benchmark repository and would love to co-author a technical post on eval harnesses for TypeScript teams.",
+      "status": "new",
+      "createdAt": "2026-11-21T09:50:00.000Z"
+    }
+  ],
+  "upcomingLinkedInPosts": [
+    {
+      "id": "li-post-01",
+      "title": "Why our LLM router falls back in under 120ms",
+      "hook": "Single-provider AI integrations look great in demos until a 429 takes down your entire checkout assistant.",
+      "pillar": "AI Systems",
+      "scheduledFor": "2026-11-25T09:30:00.000Z",
+      "status": "scheduled"
+    },
+    {
+      "id": "li-post-02",
+      "title": "Zero-downtime MongoDB schema migrations in Node.js",
+      "hook": "Three expand-and-contract patterns that saved us from locking 40M+ documents during peak traffic.",
+      "pillar": "Backend Architecture",
+      "scheduledFor": "2026-11-27T10:00:00.000Z",
+      "status": "scheduled"
+    },
+    {
+      "id": "li-post-03",
+      "title": "Streaming Server Components without layout shift",
+      "hook": "Pairing route-level skeletons with independent Suspense boundaries cut our perceived LCP by 42%.",
+      "pillar": "Next.js & React",
+      "scheduledFor": "2026-11-29T09:00:00.000Z",
+      "status": "draft"
+    }
+  ],
+  "cronStatus": {
+    "jobName": "mailbox-cleanup-daily",
+    "status": "success",
+    "lastRunAt": "2026-11-24T18:00:04.000Z",
+    "durationMs": 2840,
+    "totalDeleted": 47,
+    "errorCount": 0,
+    "lastError": null,
+    "mailboxes": [
+      {
+        "mailbox": "abhishekgarg959@gmail.com",
+        "provider": "Gmail",
+        "deletedCount": 31,
+        "status": "success"
+      },
+      {
+        "mailbox": "hello@abhishekgarg.dev",
+        "provider": "Workspace",
+        "deletedCount": 16,
+        "status": "success"
+      }
+    ]
+  },
+  "learningToday": {
+    "date": "2026-11-24",
+    "streakDays": 14,
+    "topics": [
+      {
+        "id": "learn-01",
+        "title": "Hybrid BM25 + dense vector reranking latency tradeoffs",
+        "category": "AI / Retrieval",
+        "estimatedMinutes": 25,
+        "status": "done"
+      },
+      {
+        "id": "learn-02",
+        "title": "PostgreSQL vs MongoDB compound index selectivity",
+        "category": "Databases",
+        "estimatedMinutes": 20,
+        "status": "done"
+      },
+      {
+        "id": "learn-03",
+        "title": "React 19 useOptimistic rollback patterns with SWR",
+        "category": "Frontend",
+        "estimatedMinutes": 15,
+        "status": "done"
+      },
+      {
+        "id": "learn-04",
+        "title": "Structured tool-calling reliability & JSON schema constraints",
+        "category": "LLM Engineering",
+        "estimatedMinutes": 30,
+        "status": "in-progress"
+      },
+      {
+        "id": "learn-05",
+        "title": "OpenTelemetry trace propagation across Next.js route handlers",
+        "category": "Observability",
+        "estimatedMinutes": 20,
+        "status": "pending"
+      }
+    ]
+  }
+}

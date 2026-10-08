@@ -1,0 +1,52 @@
+[
+  {
+    "id": "notif-sample-01",
+    "type": "query",
+    "severity": "info",
+    "title": "New consulting inquiry from Ananya Sharma",
+    "message": "Interested in LLM evaluation pipelines and RAG architecture review for Q1.",
+    "href": "/admin/inbox",
+    "read": false,
+    "createdAt": "2026-11-24T22:40:00.000Z"
+  },
+  {
+    "id": "notif-sample-02",
+    "type": "ai",
+    "severity": "warning",
+    "title": "Gemini API key #2 entered cooldown",
+    "message": "Rate limit (429) triggered during article outline suggestion; traffic automatically routed to key #1.",
+    "href": "/admin/ai",
+    "read": false,
+    "createdAt": "2026-11-24T21:15:00.000Z"
+  },
+  {
+    "id": "notif-sample-03",
+    "type": "cron",
+    "severity": "success",
+    "title": "Mailbox cleanup cron completed",
+    "message": "Removed 47 promotional/expired messages across 2 mailboxes with 0 errors.",
+    "href": "/admin/emails",
+    "read": false,
+    "createdAt": "2026-11-24T18:00:00.000Z"
+  },
+  {
+    "id": "notif-sample-04",
+    "type": "content",
+    "severity": "warning",
+    "title": "Resume PDF is older than 30 days",
+    "message": "Regenerate your downloadable resume to include recent AI engineering highlights.",
+    "href": "/admin/sections/profile",
+    "read": true,
+    "createdAt": "2026-11-23T14:20:00.000Z"
+  },
+  {
+    "id": "notif-sample-05",
+    "type": "learning",
+    "severity": "success",
+    "title": "14-day learning streak active",
+    "message": "3 of 5 daily topics completed today. Finish the remaining 2 before midnight.",
+    "href": "/admin",
+    "read": true,
+    "createdAt": "2026-11-24T11:05:00.000Z"
+  }
+]
