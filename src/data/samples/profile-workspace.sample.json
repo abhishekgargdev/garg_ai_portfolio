@@ -1,0 +1,136 @@
+[
+  {
+    "fullName": "Abhishek Garg",
+    "headline": "Senior AI & Full Stack Engineer",
+    "roles": [
+      "Senior AI Engineer",
+      "Full Stack Architect",
+      "Next.js & Node.js Specialist",
+      "LLM Systems Builder"
+    ],
+    "typewriterLines": [
+      "Architecting production LLM pipelines, agents, and evaluation loops.",
+      "Shipping low-latency Next.js, TypeScript, and Node.js platforms.",
+      "Designing resilient distributed systems with MongoDB and Redis."
+    ],
+    "profileImageUrl": "/opengraph-image",
+    "profileImageAlt": "Portrait of Abhishek Garg, Senior AI and Full Stack Engineer",
+    "availabilityStatus": "open",
+    "availabilityLabel": "TODO-VERIFY: Open to senior engineering & AI advisory roles",
+    "ctaPrimaryLabel": "Download Resume",
+    "ctaPrimaryHref": "/api/public/resume/download",
+    "ctaSecondaryLabel": "Get in Touch",
+    "ctaSecondaryHref": "/contact",
+    "resumeEnabled": true,
+    "resumeUrl": "",
+    "socials": [
+      {
+        "platform": "github",
+        "url": "TODO-VERIFY: https://github.com/abhishekgarg",
+        "icon": "github"
+      },
+      {
+        "platform": "linkedin",
+        "url": "TODO-VERIFY: https://linkedin.com/in/abhishekgarg",
+        "icon": "linkedin"
+      },
+      {
+        "platform": "email",
+        "url": "mailto:abhishekgarg959@gmail.com",
+        "icon": "mail"
+      }
+    ],
+    "orbitTech": [
+      { "name": "Next.js", "iconKey": "nextjs", "color": "#14B8A6" },
+      { "name": "TypeScript", "iconKey": "typescript", "color": "#38BDF8" },
+      { "name": "Node.js", "iconKey": "nodejs", "color": "#22C55E" },
+      { "name": "AI / LLMs", "iconKey": "ai", "color": "#0EA5E9" },
+      { "name": "MongoDB", "iconKey": "mongodb", "color": "#10B981" },
+      { "name": "Redis", "iconKey": "redis", "color": "#F43F5E" }
+    ],
+    "aboutSummary": "Senior AI & Full Stack Engineer focused on building resilient web platforms and applied LLM systems with TypeScript, Next.js, Node.js, MongoDB, and Redis.\n\nTODO-VERIFY: Replace with verified personal narrative detailing core architectural domains and product impact.",
+    "aboutLocation": "TODO-VERIFY: India (Remote / Global)",
+    "aboutLanguages": ["English", "Hindi"],
+    "aboutCurrentFocus": [
+      "Multi-provider LLM orchestration & fallback gateways",
+      "High-throughput Next.js App Router & TypeScript architecture",
+      "Automated evaluation & observability for AI workflows"
+    ],
+    "aboutFunFacts": [
+      "TODO-VERIFY: Add a personal engineering quirk or off-screen interest"
+    ],
+    "aboutImageUrl": "",
+    "aboutImageAlt": "Abhishek Garg workspace",
+    "aboutHighlights": [
+      { "label": "TODO-VERIFY: Production Apps Shipped", "value": 12, "suffix": "+" },
+      { "label": "TODO-VERIFY: LLM Workflows Deployed", "value": 8, "suffix": "+" },
+      { "label": "Core Stack Mastery", "value": 100, "suffix": "%" }
+    ],
+    "aboutStrengths": [
+      {
+        "title": "Applied AI & LLM Systems",
+        "description": "Multi-provider routing, structured outputs, RAG pipelines, and reliable fallback architectures.",
+        "icon": "cpu"
+      },
+      {
+        "title": "Full Stack TypeScript",
+        "description": "End-to-end type safety across Next.js App Router, Node.js APIs, Zod schemas, and MongoDB.",
+        "icon": "layers"
+      },
+      {
+        "title": "Performance & Reliability",
+        "description": "Redis caching, defensive rate limiting, accessible UI, and clean observability.",
+        "icon": "shield"
+      }
+    ],
+    "careerStartDate": "2020-07-01",
+    "careerPeriods": [
+      {
+        "company": "TODO-VERIFY: Current Employer",
+        "role": "Senior AI / Full Stack Engineer",
+        "start": "2023-01-01",
+        "end": null,
+        "relevant": true
+      },
+      {
+        "company": "TODO-VERIFY: Previous Employer",
+        "role": "Full Stack Software Engineer",
+        "start": "2020-07-01",
+        "end": "2022-12-31",
+        "relevant": true
+      }
+    ],
+    "careerSectionTitle": "Experience in motion",
+    "careerSectionSubtitle": "Real-time tenure calculated from verified employment intervals, counting overlaps once.",
+    "careerTotalTitle": "Total Experience",
+    "careerRelevantTitle": "Relevant Experience",
+    "sectionOrder": [
+      "about",
+      "journey",
+      "beyond-the-code",
+      "experience",
+      "education",
+      "projects",
+      "skills",
+      "achievements",
+      "certifications",
+      "articles",
+      "testimonials",
+      "contact"
+    ],
+    "sectionVisibility": {
+      "about": true,
+      "journey": true,
+      "beyond-the-code": true,
+      "experience": true,
+      "education": true,
+      "projects": true,
+      "skills": true,
+      "achievements": true,
+      "certifications": true,
+      "articles": true,
+      "testimonials": true,
+      "contact": true
+    }
+  }
+]

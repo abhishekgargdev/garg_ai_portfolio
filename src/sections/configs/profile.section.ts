@@ -1,0 +1,402 @@
+import { createElement } from 'react';
+import { ABOUT_STRENGTH_ICON_KEYS } from '@/constants/about';
+import { HERO_SOCIAL_PLATFORMS, ORBIT_TECH_ICON_KEYS } from '@/constants/hero';
+import { ADMIN_ROUTES, PUBLIC_ROUTES } from '@/constants/routes';
+import sampleProfileWorkspaceRaw from '@/data/samples/profile-workspace.sample.json';
+import { profileWorkspaceSchema } from '@/lib/validators/profile-workspace';
+import { ProfilePreviewRenderer } from '@/components/admin/profile/profile-preview-renderer';
+import type { SectionConfig } from '@/types/section';
+
+export const PROFILE_AI_PROMPT_TEMPLATE = [
+  'You are helping Abhishek Garg (Senior AI / Full Stack Engineer specializing in MERN, Next.js, TypeScript, Node.js, MongoDB, Redis, and production LLM systems) refine his portfolio Profile, Hero, About, and Career Clock copy.',
+  'Return valid JSON matching the profileWorkspaceSchema keys (fullName, headline, roles, typewriterLines, availabilityLabel, aboutSummary, aboutCurrentFocus, aboutFunFacts, aboutHighlights, aboutStrengths, careerSectionTitle, careerSectionSubtitle).',
+  'NEVER invent employers, dates, years of experience, client names, or numeric metrics not present in the provided notes or current draft. For unknown numbers, set value to null and add a note "needs your input" under "_notes".',
+].join('\n');
+
+export const profileSectionConfig: SectionConfig<typeof profileWorkspaceSchema> = {
+  key: 'profile',
+  label: 'Profile, About & Layout',
+  singularLabel: 'Profile Workspace',
+  description:
+    'Manage hero identity, orbital tech badges, resume PDF upload, social links, About narrative, live Career Clock periods, and homepage section order & visibility.',
+  group: 'content',
+  singleton: true,
+  adminPath: ADMIN_ROUTES.PROFILE,
+  publicPath: PUBLIC_ROUTES.HOME,
+  zodSchema: profileWorkspaceSchema,
+  titleField: 'fullName',
+  subtitleField: 'headline',
+  listColumns: [
+    { key: 'headline', label: 'Headline' },
+    { key: 'availabilityStatus', label: 'Availability' },
+    {
+      key: 'careerPeriods',
+      label: 'Career Periods',
+      align: 'right',
+      render: (row) => `${Array.isArray(row.careerPeriods) ? row.careerPeriods.length : 0} period(s)`,
+    },
+  ],
+  fields: [
+    // Group 1: Hero & Identity
+    {
+      name: 'fullName',
+      label: 'Full Name',
+      type: 'text',
+      group: 'Hero & Identity',
+      groupDescription: 'Primary portfolio heading, rotating roles, portrait, and availability status.',
+      placeholder: 'Abhishek Garg',
+      required: true,
+      showInTable: true,
+    },
+    {
+      name: 'headline',
+      label: 'Headline',
+      type: 'text',
+      group: 'Hero & Identity',
+      placeholder: 'Senior AI & Full Stack Engineer',
+      required: true,
+      showInTable: true,
+    },
+    {
+      name: 'roles',
+      label: 'Hero Role Tags',
+      type: 'tags',
+      group: 'Hero & Identity',
+      placeholder: 'Type a role and press Enter (e.g., Senior AI Engineer)',
+      hint: 'Displayed in the uppercase letter-spaced role line above your name.',
+      required: true,
+    },
+    {
+      name: 'typewriterLines',
+      label: 'Typewriter Statements',
+      type: 'tags',
+      group: 'Hero & Identity',
+      placeholder: 'Add a concise impact statement and press Enter',
+      hint: 'Cycles smoothly below the hero headline.',
+      required: true,
+    },
+    {
+      name: 'profileImageUrl',
+      label: 'Hero Portrait Image',
+      type: 'image',
+      group: 'Hero & Identity',
+      folder: 'profile',
+      required: true,
+    },
+    {
+      name: 'profileImageAlt',
+      label: 'Portrait Alt Text',
+      type: 'text',
+      group: 'Hero & Identity',
+      placeholder: 'Portrait of Abhishek Garg',
+      required: true,
+    },
+    {
+      name: 'availabilityStatus',
+      label: 'Availability Status',
+      type: 'select',
+      group: 'Hero & Identity',
+      required: true,
+      options: [
+        { label: 'Open to opportunities', value: 'open' },
+        { label: 'Currently busy / selective', value: 'busy' },
+      ],
+    },
+    {
+      name: 'availabilityLabel',
+      label: 'Availability Badge Label',
+      type: 'text',
+      group: 'Hero & Identity',
+      placeholder: 'Open to Senior AI / Full Stack roles',
+      required: true,
+    },
+    {
+      name: 'ctaPrimaryLabel',
+      label: 'Primary CTA Label',
+      type: 'text',
+      group: 'Hero & Identity',
+      placeholder: 'Download Resume',
+      required: true,
+    },
+    {
+      name: 'ctaPrimaryHref',
+      label: 'Primary CTA URL / Path',
+      type: 'text',
+      group: 'Hero & Identity',
+      placeholder: '/api/public/resume/download',
+      required: true,
+    },
+    {
+      name: 'ctaSecondaryLabel',
+      label: 'Secondary CTA Label',
+      type: 'text',
+      group: 'Hero & Identity',
+      placeholder: 'Get in Touch',
+      required: true,
+    },
+    {
+      name: 'ctaSecondaryHref',
+      label: 'Secondary CTA URL / Path',
+      type: 'text',
+      group: 'Hero & Identity',
+      placeholder: '/contact',
+      required: true,
+    },
+
+    // Group 2: Resume Upload (with conditional visibility!)
+    {
+      name: 'resumeEnabled',
+      label: 'Enable Public Resume Download',
+      type: 'switch',
+      group: 'Resume Upload',
+      groupDescription: 'Controls the hero Download Resume CTA and /api/public/resume/download endpoint.',
+      hint: 'Disable to temporarily hide the resume download action.',
+    },
+    {
+      name: 'resumeUrl',
+      label: 'Resume PDF File',
+      type: 'file',
+      group: 'Resume Upload',
+      folder: 'resume',
+      accept: 'application/pdf,.pdf',
+      hint: 'Upload your latest PDF to Cloudinary or provide a public download URL.',
+      visibleWhen: (draft) => Boolean(draft.resumeEnabled),
+    },
+
+    // Group 3: Hero Orbit Tech Badges
+    {
+      name: 'orbitTech',
+      label: 'Hero Orbit Tech',
+      type: 'repeater',
+      group: 'Hero Orbit Tech',
+      groupDescription: 'Technologies orbiting your portrait on the homepage hero (drag to reorder).',
+      itemLabelField: 'name',
+      defaultItem: { name: 'Next.js', iconKey: 'nextjs', color: '#14B8A6' },
+      subFields: [
+        { name: 'name', label: 'Label', type: 'text', placeholder: 'Next.js', required: true },
+        {
+          name: 'color',
+          label: 'Accent Hex Color',
+          type: 'text',
+          placeholder: '#14B8A6',
+          required: true,
+        },
+        {
+          name: 'iconKey',
+          label: 'Orbit Icon Key',
+          type: 'icon',
+          required: true,
+          options: ORBIT_TECH_ICON_KEYS.map((key) => ({ label: key, value: key })),
+        },
+      ],
+    },
+
+    // Group 4: Social Links
+    {
+      name: 'socials',
+      label: 'Social Links',
+      type: 'repeater',
+      group: 'Social Links',
+      groupDescription: 'Shown in the Hero actions row, Footer, and Contact channels.',
+      itemLabelField: 'platform',
+      defaultItem: { platform: 'github', url: 'https://github.com/', icon: 'github' },
+      subFields: [
+        {
+          name: 'platform',
+          label: 'Platform',
+          type: 'select',
+          required: true,
+          options: HERO_SOCIAL_PLATFORMS.map((p) => ({
+            label: p.charAt(0).toUpperCase() + p.slice(1),
+            value: p,
+          })),
+        },
+        {
+          name: 'url',
+          label: 'Profile URL / mailto',
+          type: 'text',
+          placeholder: 'https://linkedin.com/in/...',
+          required: true,
+        },
+        {
+          name: 'icon',
+          label: 'Icon',
+          type: 'icon',
+          required: true,
+          options: [
+            { label: 'GitHub', value: 'github' },
+            { label: 'LinkedIn', value: 'linkedin' },
+            { label: 'Email', value: 'mail' },
+            { label: 'Website', value: 'globe' },
+            { label: 'YouTube', value: 'youtube' },
+            { label: 'X', value: 'x' },
+          ],
+        },
+      ],
+    },
+
+    // Group 5: About Section
+    {
+      name: 'aboutSummary',
+      label: 'About Narrative (Markdown)',
+      type: 'markdown',
+      group: 'About Section',
+      groupDescription: 'Engineering narrative, verified highlights, strengths, and current focus.',
+      placeholder: 'Write your engineering philosophy and verified career highlights...',
+      required: true,
+    },
+    {
+      name: 'aboutLocation',
+      label: 'Location',
+      type: 'text',
+      group: 'About Section',
+      placeholder: 'India · Remote Worldwide',
+      required: true,
+    },
+    {
+      name: 'aboutLanguages',
+      label: 'Spoken Languages',
+      type: 'tags',
+      group: 'About Section',
+      placeholder: 'Add language and press Enter',
+    },
+    {
+      name: 'aboutCurrentFocus',
+      label: 'Current Technical Focus',
+      type: 'tags',
+      group: 'About Section',
+      placeholder: 'Add rotating focus area and press Enter',
+    },
+    {
+      name: 'aboutFunFacts',
+      label: 'Quick Notes / Fun Facts',
+      type: 'tags',
+      group: 'About Section',
+      placeholder: 'Add short note and press Enter',
+    },
+    {
+      name: 'aboutImageUrl',
+      label: 'Optional About Photo',
+      type: 'image',
+      group: 'About Section',
+      folder: 'about',
+    },
+    {
+      name: 'aboutImageAlt',
+      label: 'About Photo Alt Text',
+      type: 'text',
+      group: 'About Section',
+      placeholder: 'Workspace or conference speaking photo',
+      visibleWhen: (draft) =>
+        typeof draft.aboutImageUrl === 'string' && draft.aboutImageUrl.trim().length > 0,
+    },
+    {
+      name: 'aboutHighlights',
+      label: 'Highlight Metrics',
+      type: 'repeater',
+      group: 'About Section',
+      itemLabelField: 'label',
+      defaultItem: { label: 'TODO-VERIFY: Metric', value: 0, suffix: '+' },
+      subFields: [
+        { name: 'label', label: 'Metric Label', type: 'text', required: true },
+        { name: 'value', label: 'Numeric Value', type: 'number', required: true },
+        { name: 'suffix', label: 'Suffix (e.g. +, %, k)', type: 'text', placeholder: '+' },
+      ],
+    },
+    {
+      name: 'aboutStrengths',
+      label: 'Core Strengths',
+      type: 'repeater',
+      group: 'About Section',
+      itemLabelField: 'title',
+      defaultItem: { title: 'Core Strength', description: 'Describe verified capability...', icon: 'cpu' },
+      subFields: [
+        { name: 'title', label: 'Strength Title', type: 'text', required: true },
+        { name: 'description', label: 'Description', type: 'textarea', required: true },
+        {
+          name: 'icon',
+          label: 'Icon',
+          type: 'icon',
+          required: true,
+          options: ABOUT_STRENGTH_ICON_KEYS.map((key) => ({
+            label: key.charAt(0).toUpperCase() + key.slice(1),
+            value: key,
+          })),
+        },
+      ],
+    },
+
+    // Group 6: Career Clock
+    {
+      name: 'careerStartDate',
+      label: 'Career Start Date',
+      type: 'date',
+      group: 'Career Clock',
+      groupDescription: 'Live ticking Total & Relevant tenure calculator (overlaps counted once).',
+      required: true,
+    },
+    {
+      name: 'careerSectionTitle',
+      label: 'Career Clock Heading',
+      type: 'text',
+      group: 'Career Clock',
+      placeholder: 'Experience in motion',
+      required: true,
+    },
+    {
+      name: 'careerSectionSubtitle',
+      label: 'Career Clock Subtitle',
+      type: 'textarea',
+      group: 'Career Clock',
+    },
+    {
+      name: 'careerTotalTitle',
+      label: 'Total Tenure Card Title',
+      type: 'text',
+      group: 'Career Clock',
+      placeholder: 'Total Experience',
+      required: true,
+    },
+    {
+      name: 'careerRelevantTitle',
+      label: 'Relevant Tenure Card Title',
+      type: 'text',
+      group: 'Career Clock',
+      placeholder: 'Relevant Experience',
+      required: true,
+    },
+    {
+      name: 'careerPeriods',
+      label: 'Employment Periods',
+      type: 'repeater',
+      group: 'Career Clock',
+      itemLabelField: 'company',
+      defaultItem: {
+        company: 'TODO-VERIFY: Company',
+        role: 'Engineer',
+        start: '2023-01-01',
+        end: '',
+        relevant: true,
+      },
+      subFields: [
+        { name: 'company', label: 'Company', type: 'text', required: true },
+        { name: 'role', label: 'Role', type: 'text', required: true },
+        { name: 'start', label: 'Start Date', type: 'date', required: true },
+        {
+          name: 'end',
+          label: 'End Date (leave blank if current)',
+          type: 'date',
+          hint: 'Empty means active / present.',
+        },
+        {
+          name: 'relevant',
+          label: 'Count toward Relevant Experience',
+          type: 'switch',
+        },
+      ],
+    },
+  ],
+  sampleJson: sampleProfileWorkspaceRaw as Record<string, unknown>[],
+  aiPromptTemplate: PROFILE_AI_PROMPT_TEMPLATE,
+  publicRenderer: (draft) => createElement(ProfilePreviewRenderer, { draft }),
+};
