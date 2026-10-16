@@ -1,0 +1,32 @@
+[
+  {
+    "id": "tpl-sample-001",
+    "name": "Initial Acknowledgement & Discovery",
+    "category": "General",
+    "subject": "Re: {{subject}} — Thanks for reaching out, {{name}}",
+    "body": "Hi {{name}},\n\nThank you for reaching out regarding {{subject}}. I have reviewed your note and would be glad to learn more about the scope, technical stack, and goals.\n\nIf you have a brief spec, architecture overview, or role description handy, feel free to share it here so I can prepare thoughtfully before we connect.\n\nBest regards,\nAbhishek Garg",
+    "variables": ["{{name}}", "{{subject}}"],
+    "createdAt": "2026-11-15T10:00:00.000Z",
+    "updatedAt": "2026-11-15T10:00:00.000Z"
+  },
+  {
+    "id": "tpl-sample-002",
+    "name": "Senior Engineering Role Follow-up",
+    "category": "Recruiting",
+    "subject": "Re: {{subject}} — Abhishek Garg",
+    "body": "Hi {{name}},\n\nThanks for thinking of me for this opportunity. My focus is Senior AI & Full Stack engineering across TypeScript, Next.js, Node.js, MongoDB, and production LLM integrations.\n\nCould you share the job description, engineering team structure, and location/remote expectations? Once I review those details, I will confirm next steps.\n\nWarm regards,\nAbhishek Garg",
+    "variables": ["{{name}}", "{{subject}}"],
+    "createdAt": "2026-11-15T10:05:00.000Z",
+    "updatedAt": "2026-11-15T10:05:00.000Z"
+  },
+  {
+    "id": "tpl-sample-003",
+    "name": "Advisory / Architecture Scope Request",
+    "category": "Advisory",
+    "subject": "Re: {{subject}} — Scope Details",
+    "body": "Hi {{name}},\n\nAppreciate you getting in touch about {{subject}}. Before sharing availability or engagement estimates, it helps to understand:\n\n- Current stack and primary technical bottlenecks\n- Desired deliverables and success metrics\n- Target timeline context\n\nSend over a quick summary whenever convenient and I will review it carefully.\n\nBest,\nAbhishek Garg",
+    "variables": ["{{name}}", "{{subject}}"],
+    "createdAt": "2026-11-15T10:10:00.000Z",
+    "updatedAt": "2026-11-15T10:10:00.000Z"
+  }
+]
