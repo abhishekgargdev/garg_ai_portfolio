@@ -1,0 +1,107 @@
+[
+  {
+    "question": "Who is Abhishek Garg?",
+    "answer": "Abhishek Garg is a Senior AI and Full Stack Engineer specializing in MERN, Next.js, TypeScript, Node.js, and production LLM integrations.",
+    "tags": ["bio", "profile", "intro"],
+    "active": true,
+    "visibility": "public"
+  },
+  {
+    "question": "What is Abhishek's core tech stack?",
+    "answer": "His primary stack includes TypeScript, Next.js (App Router), React, Node.js, Express, MongoDB, Mongoose, Upstash Redis, Tailwind CSS, and LLM orchestration with Gemini, OpenAI, and multi-provider routing.",
+    "tags": ["skills", "stack", "technologies"],
+    "active": true,
+    "visibility": "public"
+  },
+  {
+    "question": "How many years of engineering experience does Abhishek have?",
+    "answer": "Abhishek is a Senior Full Stack & AI Engineer. Exact total years and career start date are maintained in the live Career Clock and Experience timeline (TODO-VERIFY exact start date in Admin Profile).",
+    "tags": ["experience", "years", "seniority"],
+    "active": true,
+    "visibility": "public"
+  },
+  {
+    "question": "Is Abhishek open to new opportunities or freelance work?",
+    "answer": "Abhishek's live availability status is listed in his Profile availability badge. For specific timelines, roles, or advisory engagements, please send him a direct message here.",
+    "tags": ["availability", "hiring", "work", "freelance"],
+    "active": true,
+    "visibility": "public"
+  },
+  {
+    "question": "Where is Abhishek based and does he work remotely?",
+    "answer": "Abhishek is based in India (TODO-VERIFY exact city and remote/relocation preference in Admin Profile) and collaborates with distributed teams across time zones.",
+    "tags": ["location", "remote", "timezone"],
+    "active": true,
+    "visibility": "public"
+  },
+  {
+    "question": "What kind of AI and LLM systems has Abhishek built?",
+    "answer": "He builds production LLM workflows including retrieval-augmented generation (RAG), multi-provider API key rotation and fallback routers, structured Zod-validated extraction, ATS resume pipelines, and conversational assistants.",
+    "tags": ["ai", "llm", "rag", "agents"],
+    "active": true,
+    "visibility": "public"
+  },
+  {
+    "question": "Does Abhishek build end-to-end Next.js and MERN applications?",
+    "answer": "Yes. He architects full-stack systems from MongoDB schema design and Redis caching layers to Next.js App Router API routes, authentication, background cron jobs, and responsive React interfaces.",
+    "tags": ["nextjs", "mern", "fullstack", "architecture"],
+    "active": true,
+    "visibility": "public"
+  },
+  {
+    "question": "How can I download Abhishek's resume?",
+    "answer": "You can download his latest ATS-friendly PDF resume directly through the Resume link on the portfolio or by asking me for the resume link.",
+    "tags": ["resume", "cv", "pdf"],
+    "active": true,
+    "visibility": "public"
+  },
+  {
+    "question": "How do I contact Abhishek directly?",
+    "answer": "You can send a message right inside this chat (I will confirm your details before sending) or use the Contact section on the portfolio. He typically replies within 24 hours.",
+    "tags": ["contact", "email", "message"],
+    "active": true,
+    "visibility": "public"
+  },
+  {
+    "question": "What are Abhishek's notice period and expected compensation?",
+    "answer": "Notice period and compensation details are discussed directly with Abhishek (TODO-VERIFY public notice period policy if you want it shared). I can forward your inquiry to him right now.",
+    "tags": ["notice-period", "salary", "compensation", "hiring"],
+    "active": true,
+    "visibility": "public"
+  },
+  {
+    "question": "Does Abhishek write technical articles?",
+    "answer": "Yes, Abhishek publishes engineering articles on full-stack architecture, Next.js performance, TypeScript patterns, and production AI systems in the Articles section.",
+    "tags": ["articles", "blog", "writing"],
+    "active": true,
+    "visibility": "public"
+  },
+  {
+    "question": "What is Abhishek's educational background?",
+    "answer": "His formal degrees and academic credentials are listed in the Education section of the portfolio (TODO-VERIFY institution, degree, and graduation year in Admin Education).",
+    "tags": ["education", "degree", "college"],
+    "active": true,
+    "visibility": "public"
+  },
+  {
+    "question": "Has Abhishek earned cloud or engineering certifications?",
+    "answer": "Published certifications and verifiable credential links are listed in the Certifications section (TODO-VERIFY active certification IDs and dates in Admin Certifications).",
+    "tags": ["certifications", "credentials"],
+    "active": true,
+    "visibility": "public"
+  },
+  {
+    "question": "What role types is Abhishek most interested in?",
+    "answer": "Senior / Staff Full Stack Engineer, Senior AI Engineer, and Founding Engineer roles involving TypeScript, Next.js, Node.js, and production AI systems (TODO-VERIFY exact target role list).",
+    "tags": ["roles", "career", "hiring"],
+    "active": true,
+    "visibility": "public"
+  },
+  {
+    "question": "Can Abhishek help with architecture reviews or technical consulting?",
+    "answer": "Yes, he considers selective architecture reviews and AI integration advisory engagements depending on schedule (TODO-VERIFY consulting availability). Share your project details via the message flow and he will respond.",
+    "tags": ["consulting", "advisory", "architecture"],
+    "active": true,
+    "visibility": "public"
+  }
+]

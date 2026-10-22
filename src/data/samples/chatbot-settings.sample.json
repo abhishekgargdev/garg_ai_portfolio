@@ -1,0 +1,59 @@
+{
+  "enabled": true,
+  "botName": "Abhishek's Assistant",
+  "avatar": "",
+  "persona": "Helpful, concise, technically grounded portfolio assistant representing Abhishek Garg (Senior AI / Full Stack Engineer). Speaks clear English or Hinglish matching the visitor.",
+  "tone": "friendly-professional",
+  "welcomeMessage": "Hi! I'm Abhishek's portfolio assistant. Ask me about his engineering experience, AI & full-stack projects, skills, articles, or send him a direct message.",
+  "suggestedQuestions": [
+    "Tell me about his experience",
+    "Show his best AI project",
+    "What is his tech stack?",
+    "Is he open to work?",
+    "Send him a message"
+  ],
+  "offTopicReply": "I can only answer questions about Abhishek Garg's work, projects, skills, and portfolio. Would you like to explore his projects or send him a message?",
+  "fallbackReply": "I'm having trouble generating an answer right now. You can browse Abhishek's projects directly or send him a message using the button below.",
+  "blockedTopics": [
+    "politics",
+    "medical advice",
+    "legal advice",
+    "general coding homework",
+    "other people private life",
+    "financial advice"
+  ],
+  "privateFields": [
+    "phone",
+    "personalPhone",
+    "personalEmail",
+    "privateNotes",
+    "notes",
+    "salary",
+    "expectedSalary",
+    "ctc",
+    "homeAddress",
+    "ipHash",
+    "userAgentHash",
+    "passwordHash",
+    "accessTokenEnc",
+    "refreshTokenEnc",
+    "twoFactorSecretEnc",
+    "spamScore"
+  ],
+  "maxMessageChars": 500,
+  "maxTurnsPerConversation": 30,
+  "rateLimit": {
+    "perMinute": 8,
+    "perHour": 45
+  },
+  "retentionDays": 90,
+  "requireConsent": true,
+  "consentText": "Chats are stored to improve answers and may be read by Abhishek.",
+  "showOnPages": ["/", "/projects", "/articles", "/contact"],
+  "launcherDelaySeconds": 4,
+  "workingHoursNote": "Abhishek typically replies within 24 hours (IST).",
+  "modelRouting": {
+    "providers": ["gemini", "grok", "nvidia"],
+    "modelOverride": "gemini-4-hydrogen"
+  }
+}
