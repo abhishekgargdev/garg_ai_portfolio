@@ -1,0 +1,49 @@
+{
+  "profile": {
+    "id": "learning-profile-default",
+    "domains": [
+      { "domain": "Frontend", "selfRating": 88, "aiEstimatedDepth": 86, "notes": "Strong Next.js App Router, React 19, TypeScript, and Tailwind architecture." },
+      { "domain": "Backend", "selfRating": 85, "aiEstimatedDepth": 84, "notes": "Solid Node.js API design, auth, queues, and service-repository layering." },
+      { "domain": "Databases", "selfRating": 78, "aiEstimatedDepth": 74, "notes": "Strong MongoDB/Mongoose and Redis caching; deepen PostgreSQL query planner & partitioning." },
+      { "domain": "Cloud/DevOps", "selfRating": 68, "aiEstimatedDepth": 64, "notes": "Expand Kubernetes internals, Terraform IaC, and multi-region rollout patterns." },
+      { "domain": "System Design", "selfRating": 76, "aiEstimatedDepth": 72, "notes": "Practice high-throughput write paths, consensus, and backpressure under load." },
+      { "domain": "AI/LLM", "selfRating": 84, "aiEstimatedDepth": 82, "notes": "Production RAG, structured outputs, and routing; deepen offline evals & agent guardrails." },
+      { "domain": "Security", "selfRating": 74, "aiEstimatedDepth": 72, "notes": "Strong app-level auth & Zod validation; deepen OAuth threat models and supply-chain checks." },
+      { "domain": "Testing", "selfRating": 70, "aiEstimatedDepth": 66, "notes": "Increase contract testing, load testing, and automated LLM eval suites." },
+      { "domain": "Soft Skills", "selfRating": 80, "aiEstimatedDepth": 78, "notes": "Strong technical writing and ownership; practice Staff-level RFC framing." }
+    ],
+    "strengths": [
+      "Full-stack TypeScript architecture with Next.js App Router and clean layered APIs",
+      "Pragmatic LLM integrations with structured outputs and Redis-backed caching",
+      "End-to-end product execution across UI polish, MongoDB modeling, and automation"
+    ],
+    "weakAreas": [
+      "Deep PostgreSQL MVCC, vacuum tuning, and horizontal sharding trade-offs",
+      "Automated load testing, chaos testing, and continuous LLM evaluation harnesses",
+      "Infrastructure-as-Code (Terraform) and Kubernetes networking internals"
+    ],
+    "emergingTech": [
+      "Model Context Protocol (MCP) tool servers and structured agentic workflows",
+      "Hybrid retrieval (BM25 + dense vector + rerankers) with eval-driven tuning",
+      "Edge compute & React Server Components streaming cache semantics"
+    ],
+    "architectureGaps": [
+      "Designing idempotent financial ledgers and transactional outbox pipelines",
+      "Multi-region active-active failover and tail-latency mitigation under hot keys",
+      "High-cardinality observability pipelines with tail-based distributed tracing"
+    ],
+    "dailyMix": {
+      "currentStack": 2,
+      "systemDesign": 1,
+      "emergingTech": 1,
+      "targetCompany": 1
+    },
+    "weeklyGoal": 10,
+    "weeklyDigestEnabled": false,
+    "digestEmail": "",
+    "lastAnalyzedAt": null,
+    "lastDigestSentAt": null,
+    "updatedAt": "2026-11-26T00:00:00.000Z"
+  },
+  "topics": []
+}
