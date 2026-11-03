@@ -1,0 +1,4 @@
+{
+  "accounts": [],
+  "notes": "Connected accounts are persisted securely in MongoDB with AES-256-GCM encrypted tokens. No sample secrets are shipped."
+}
