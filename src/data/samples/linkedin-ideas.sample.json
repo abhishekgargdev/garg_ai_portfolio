@@ -1,0 +1,62 @@
+[
+  {
+    "id": "idea-sample-001",
+    "urlHash": "a1b2c3d4e5f60001",
+    "sourceType": "tech-news",
+    "sourceLabel": "Hacker News",
+    "title": "Structured Outputs & Grounded Tool Calling in Production LLM Backends",
+    "url": "https://news.ycombinator.com/",
+    "summary": "Engineering discussion on pairing strict Zod schema validation with grounded web search to cut hallucination rates in enterprise Node.js and TypeScript services.",
+    "publishedAt": "2026-11-24T08:00:00.000Z",
+    "score": 92,
+    "used": false,
+    "companyId": null,
+    "companyName": null,
+    "createdAt": "2026-11-24T08:05:00.000Z"
+  },
+  {
+    "id": "idea-sample-002",
+    "urlHash": "a1b2c3d4e5f60002",
+    "sourceType": "target-company",
+    "sourceLabel": "Target Engineering Watch",
+    "title": "Vercel Fluid Compute & Edge Streaming Architecture for AI Workflows",
+    "url": "https://vercel.com/blog",
+    "summary": "Deep dive into scaling long-running streaming LLM endpoints and App Router caching patterns without cold-start latency spikes.",
+    "publishedAt": "2026-11-23T14:00:00.000Z",
+    "score": 90,
+    "used": false,
+    "companyId": "tgt-sample-001",
+    "companyName": "Vercel",
+    "createdAt": "2026-11-23T14:15:00.000Z"
+  },
+  {
+    "id": "idea-sample-003",
+    "urlHash": "a1b2c3d4e5f60003",
+    "sourceType": "celebration",
+    "sourceLabel": "Celebrations Calendar",
+    "title": "Constitution Day (Samvidhan Divas) — Nov 26",
+    "url": "https://en.wikipedia.org/wiki/Constitution_Day_(India)",
+    "summary": "Upcoming Indian national milestone celebrating constitutional values, digital public infrastructure, and responsible engineering.",
+    "publishedAt": "2026-11-26T00:00:00.000Z",
+    "score": 85,
+    "used": false,
+    "companyId": null,
+    "companyName": null,
+    "createdAt": "2026-11-24T06:00:00.000Z"
+  },
+  {
+    "id": "idea-sample-004",
+    "urlHash": "a1b2c3d4e5f60004",
+    "sourceType": "own-activity",
+    "sourceLabel": "Portfolio Article",
+    "title": "Published: Designing Layered Next.js App Router Backends with Mongoose & Redis",
+    "url": "http://localhost:3000/#articles",
+    "summary": "Architectural breakdown of thin route handlers, Zod-inferred types, Redis cache invalidation, and resilient MongoDB query indexing.",
+    "publishedAt": "2026-11-22T10:30:00.000Z",
+    "score": 88,
+    "used": false,
+    "companyId": null,
+    "companyName": null,
+    "createdAt": "2026-11-22T10:30:00.000Z"
+  }
+]

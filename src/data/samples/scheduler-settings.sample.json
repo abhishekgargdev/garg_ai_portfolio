@@ -1,0 +1,22 @@
+{
+  "timezone": "Asia/Kolkata",
+  "approvalRequiredDefault": true,
+  "autopilotTypes": [],
+  "globalKillSwitch": false,
+  "maxPostsPerDay": 1,
+  "maxPostsPerWeek": 5,
+  "minHoursBetweenPosts": 18,
+  "quietDates": [],
+  "graceDays": 3,
+  "generationWindowDays": 7,
+  "requireVerifiedSources": true,
+  "blockedWords": [
+    "guaranteed income",
+    "100x overnight",
+    "dm me for secret",
+    "crypto pump",
+    "confidential client data"
+  ],
+  "retryLimit": 3,
+  "updatedAt": "2026-01-15T06:00:00.000Z"
+}

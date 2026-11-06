@@ -1,0 +1,68 @@
+[
+  {
+    "id": "plan-rule-news-mon-thu",
+    "name": "Verified Tech & AI News Commentary",
+    "enabled": true,
+    "type": "news",
+    "recurrence": {
+      "kind": "weekly",
+      "weekdays": [1, 4],
+      "dayOfMonth": null,
+      "dates": []
+    },
+    "category": "tech-ai",
+    "topicHints": ["Next.js", "TypeScript", "LLM engineering", "production AI"],
+    "tone": "professional",
+    "language": "English",
+    "autopilot": false,
+    "maxPerWeek": 2,
+    "leadDays": 3,
+    "sourcePolicy": "verified-news-only",
+    "createdAt": "2026-01-15T06:00:00.000Z",
+    "updatedAt": "2026-01-15T06:00:00.000Z"
+  },
+  {
+    "id": "plan-rule-own-wed",
+    "name": "Weekly Architecture & Learning Breakdown",
+    "enabled": true,
+    "type": "learning",
+    "recurrence": {
+      "kind": "weekly",
+      "weekdays": [3],
+      "dayOfMonth": null,
+      "dates": []
+    },
+    "category": "engineering",
+    "topicHints": ["MongoDB indexing", "Redis caching", "RAG evaluation", "system design"],
+    "tone": "conversational",
+    "language": "English",
+    "autopilot": false,
+    "maxPerWeek": 1,
+    "leadDays": 4,
+    "sourcePolicy": "own-content",
+    "createdAt": "2026-01-15T06:00:00.000Z",
+    "updatedAt": "2026-01-15T06:00:00.000Z"
+  },
+  {
+    "id": "plan-rule-celebrations",
+    "name": "Indian & Tech Celebration Days",
+    "enabled": true,
+    "type": "celebration",
+    "recurrence": {
+      "kind": "celebration-days",
+      "weekdays": [],
+      "dayOfMonth": null,
+      "dates": []
+    },
+    "category": "celebration",
+    "topicHints": ["Indian engineering", "gratitude", "community"],
+    "tone": "storytelling",
+    "language": "English",
+    "autopilot": false,
+    "maxPerWeek": 2,
+    "leadDays": 5,
+    "sourcePolicy": "calendar-only",
+    "createdAt": "2026-01-15T06:00:00.000Z",
+    "updatedAt": "2026-01-15T06:00:00.000Z"
+  }
+]
