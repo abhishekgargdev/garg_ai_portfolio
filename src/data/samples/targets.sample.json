@@ -1,0 +1,61 @@
+[
+  {
+    "id": "tgt-sample-001",
+    "company": "Vercel",
+    "website": "https://vercel.com",
+    "linkedinUrl": "https://www.linkedin.com/company/vercel",
+    "careersUrl": "https://vercel.com/careers",
+    "rolesOfInterest": ["Senior Full Stack Engineer", "AI SDK Systems Engineer"],
+    "techStack": ["Next.js", "TypeScript", "Node.js", "Edge Runtime", "AI SDK"],
+    "priority": "high",
+    "status": "watching",
+    "notes": "Strong alignment with Next.js App Router, streaming AI architectures, and developer tooling.",
+    "contacts": [
+      {
+        "id": "cnt-sample-001",
+        "name": "Engineering Hiring Team",
+        "role": "Developer Experience & AI SDK",
+        "linkedinUrl": "https://www.linkedin.com/company/vercel/people/",
+        "note": "Share value-first technical teardown on App Router streaming + Redis caching."
+      }
+    ],
+    "rssFeeds": ["https://vercel.com/atom"],
+    "lastNewsFetchedAt": "2026-11-24T06:00:00.000Z",
+    "createdAt": "2026-11-18T10:00:00.000Z",
+    "updatedAt": "2026-11-24T06:00:00.000Z"
+  },
+  {
+    "id": "tgt-sample-002",
+    "company": "Stripe",
+    "website": "https://stripe.com",
+    "linkedinUrl": "https://www.linkedin.com/company/stripe",
+    "careersUrl": "https://stripe.com/jobs",
+    "rolesOfInterest": ["Senior Software Engineer (Full Stack)", "Applied AI Engineer"],
+    "techStack": ["TypeScript", "React", "Node.js", "Distributed Systems"],
+    "priority": "high",
+    "status": "applied",
+    "notes": "Highlight API contract reliability, idempotency, and clean developer ergonomics.",
+    "contacts": [],
+    "rssFeeds": ["https://stripe.com/blog/feed.rss"],
+    "lastNewsFetchedAt": null,
+    "createdAt": "2026-11-19T09:00:00.000Z",
+    "updatedAt": "2026-11-20T12:00:00.000Z"
+  },
+  {
+    "id": "tgt-sample-003",
+    "company": "Atlassian",
+    "website": "https://www.atlassian.com",
+    "linkedinUrl": "https://www.linkedin.com/company/atlassian",
+    "careersUrl": "https://www.atlassian.com/company/careers",
+    "rolesOfInterest": ["Senior Full Stack Engineer (Rovo AI)", "Staff Frontend / Node Engineer"],
+    "techStack": ["TypeScript", "React", "Node.js", "GraphQL", "LLM Integrations"],
+    "priority": "medium",
+    "status": "referred",
+    "notes": "Strong India engineering hub; relevant experience with enterprise workflow UIs and LLM orchestration.",
+    "contacts": [],
+    "rssFeeds": [],
+    "lastNewsFetchedAt": null,
+    "createdAt": "2026-11-15T11:30:00.000Z",
+    "updatedAt": "2026-11-22T08:00:00.000Z"
+  }
+]
