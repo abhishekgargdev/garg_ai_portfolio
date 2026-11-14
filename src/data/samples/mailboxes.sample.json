@@ -1,0 +1,46 @@
+{
+  "sampleRules": [
+    {
+      "name": "Promotions older than 30 days",
+      "accountIds": [],
+      "allAccounts": true,
+      "enabled": true,
+      "conditions": {
+        "fromContains": [],
+        "fromDomains": [],
+        "subjectContains": [],
+        "categories": ["promotions"],
+        "hasLabel": [],
+        "olderThanDays": 30,
+        "unreadOnly": false,
+        "excludeStarred": true,
+        "excludeImportant": true,
+        "excludeSenders": ["receipts@stripe.com", "billing@github.com"]
+      },
+      "action": "trash",
+      "maxPerRun": 50,
+      "dryRun": true
+    },
+    {
+      "name": "Social alerts older than 14 days",
+      "accountIds": [],
+      "allAccounts": true,
+      "enabled": false,
+      "conditions": {
+        "fromContains": [],
+        "fromDomains": [],
+        "subjectContains": [],
+        "categories": ["social"],
+        "hasLabel": [],
+        "olderThanDays": 14,
+        "unreadOnly": true,
+        "excludeStarred": true,
+        "excludeImportant": true,
+        "excludeSenders": []
+      },
+      "action": "trash",
+      "maxPerRun": 40,
+      "dryRun": true
+    }
+  ]
+}
