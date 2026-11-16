@@ -1,0 +1,41 @@
+[
+  {
+    "id": "cal_evt_portfolio_launch",
+    "title": "Portfolio Architecture Refresh",
+    "description": "Shipped Next.js App Router portfolio with Redis caching, structured MongoDB models, and public activity timeline.",
+    "date": "2026-08-12",
+    "endDate": null,
+    "allDay": true,
+    "type": "project",
+    "tags": ["nextjs", "typescript", "architecture"],
+    "link": "/projects",
+    "isPublic": true,
+    "color": "teal"
+  },
+  {
+    "id": "cal_evt_llm_deep_dive",
+    "title": "Production LLM Evaluation Notes",
+    "description": "Internal review of prompt regression suites, latency budgets, and multi-provider fallback routing.",
+    "date": "2026-08-19",
+    "endDate": "2026-08-20",
+    "allDay": true,
+    "type": "learning",
+    "tags": ["llm", "evaluation", "system-design"],
+    "link": "/admin/learning",
+    "isPublic": false,
+    "color": "emerald"
+  },
+  {
+    "id": "cal_evt_speaking_prep",
+    "title": "Tech Talk Prep: Resilient Full-Stack AI Systems",
+    "description": "Slide deck dry-run covering streaming SSE UX, server-side guardrails, and MongoDB + Upstash Redis patterns.",
+    "date": "2026-09-04",
+    "endDate": null,
+    "allDay": true,
+    "type": "custom",
+    "tags": ["talk", "ai-engineering", "nodejs"],
+    "link": "",
+    "isPublic": true,
+    "color": "sky"
+  }
+]
