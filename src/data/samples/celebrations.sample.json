@@ -1,0 +1,83 @@
+{
+  "items": [
+    {
+      "key": "world-open-source-day",
+      "title": "Software Freedom Day",
+      "category": "tech-engineering",
+      "kind": "computed",
+      "rule": {
+        "type": "nth-weekday",
+        "month": 9,
+        "weekday": 6,
+        "n": 3
+      },
+      "observances": [],
+      "summary": "Celebrating open-source maintainers, public software infrastructure, and community collaboration.",
+      "postPolicy": {
+        "postOn": "day",
+        "leadDays": 3,
+        "tone": "Appreciative, spotlighting open-source tools and maintainers",
+        "avoidTopics": ["License flame wars"]
+      },
+      "imageHints": {
+        "motifs": ["interconnected open node graph", "clean teal and sky architectural mesh"],
+        "mood": "collaborative, crisp, modern",
+        "avoid": ["embedded text", "cluttered logos"]
+      },
+      "regions": ["GLOBAL"],
+      "active": true
+    },
+    {
+      "key": "pi-day",
+      "title": "Pi Day (Math & Algorithms)",
+      "category": "tech-engineering",
+      "kind": "fixed",
+      "fixed": {
+        "month": 3,
+        "day": 14
+      },
+      "observances": [],
+      "summary": "Celebrating applied mathematics, numerical stability, and algorithmic beauty in software.",
+      "postPolicy": {
+        "postOn": "day",
+        "leadDays": 2,
+        "tone": "Curious, concise, mathematically grounded",
+        "avoidTopics": ["Cliche pie puns"]
+      },
+      "imageHints": {
+        "motifs": ["clean geometric spiral and golden ratio arcs", "dark navy blueprint grid"],
+        "mood": "minimal, precise, intellectual",
+        "avoid": ["garbled equations", "stock pie photos"]
+      },
+      "regions": ["GLOBAL"],
+      "active": true
+    },
+    {
+      "key": "bhai-dooj",
+      "title": "Bhai Dooj",
+      "category": "indian-festival",
+      "kind": "variable",
+      "variableInfo": {
+        "calendarSystem": "hindu-lunar",
+        "authority": "Drik Panchang, New Delhi",
+        "searchHints": ["Bhai Dooj", "Bhau Beej", "Bhai Phonta date India"],
+        "regionNotes": "Observed on Kartik Shukla Dwitiya, typically 2 days after Diwali."
+      },
+      "observances": [],
+      "summary": "Celebrating sibling bonds, gratitude, and family warmth.",
+      "postPolicy": {
+        "postOn": "day",
+        "leadDays": 3,
+        "tone": "Warm, respectful, family-centered",
+        "avoidTopics": ["Political commentary", "Self-promotion"]
+      },
+      "imageHints": {
+        "motifs": ["warm glowing diya silhouette", "subtle festive golden-amber arc on dark navy"],
+        "mood": "warm, sincere, refined",
+        "avoid": ["deities", "embedded text"]
+      },
+      "regions": ["IN"],
+      "active": false
+    }
+  ]
+}
