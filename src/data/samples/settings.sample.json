@@ -1,0 +1,66 @@
+{
+  "siteName": "Abhishek Garg",
+  "tagline": "Senior AI & Full Stack Engineer · MERN, Next.js, TypeScript, Node.js & LLM Systems",
+  "socials": [
+    {
+      "platform": "github",
+      "label": "GitHub",
+      "url": "TODO-VERIFY: https://github.com/abhishekgarg",
+      "visible": true
+    },
+    {
+      "platform": "linkedin",
+      "label": "LinkedIn",
+      "url": "TODO-VERIFY: https://linkedin.com/in/abhishekgarg",
+      "visible": true
+    },
+    {
+      "platform": "email",
+      "label": "Email",
+      "url": "mailto:abhishekgarg959@gmail.com",
+      "visible": true
+    }
+  ],
+  "sectionOrder": [
+    "about",
+    "journey",
+    "beyond-the-code",
+    "experience",
+    "education",
+    "projects",
+    "skills",
+    "achievements",
+    "certifications",
+    "articles",
+    "contact"
+  ],
+  "sectionVisibility": {
+    "about": true,
+    "journey": true,
+    "beyond-the-code": true,
+    "experience": true,
+    "education": true,
+    "projects": true,
+    "skills": true,
+    "achievements": true,
+    "certifications": true,
+    "articles": true,
+    "contact": true
+  },
+  "seo": {
+    "title": "Abhishek Garg — Senior AI & Full Stack Engineer",
+    "description": "Portfolio of Abhishek Garg, Senior AI / Full Stack Engineer specializing in MERN, Next.js, TypeScript, Node.js, and production LLM integrations.",
+    "keywords": [
+      "Abhishek Garg",
+      "Senior Full Stack Engineer",
+      "AI Engineer",
+      "Next.js",
+      "TypeScript",
+      "Node.js",
+      "MERN",
+      "LLM Integrations"
+    ],
+    "ogImage": "/opengraph-image",
+    "jobTitle": "Senior AI / Full Stack Engineer"
+  }
+}

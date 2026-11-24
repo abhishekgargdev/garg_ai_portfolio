@@ -1,0 +1,46 @@
+[
+  {
+    "id": "660f10000000000000000001",
+    "action": "auth.login.success",
+    "outcome": "success",
+    "actorEmail": "abhishekgarg959@gmail.com",
+    "ipHash": "e3b0c44298fc1c149afbf4c8996fb924",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/130.0.0.0 Safari/537.36",
+    "rememberMe": true,
+    "reason": "credentials",
+    "createdAt": "2026-11-24T09:15:00.000Z"
+  },
+  {
+    "id": "660f10000000000000000002",
+    "action": "auth.login.failed",
+    "outcome": "failure",
+    "actorEmail": "abhishekgarg959@gmail.com",
+    "ipHash": "9f86d081884c7d659a2feaa0c55ad015",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/129.0.0.0 Safari/537.36",
+    "rememberMe": false,
+    "reason": "invalid_credentials",
+    "createdAt": "2026-11-24T08:42:10.000Z"
+  },
+  {
+    "id": "660f10000000000000000003",
+    "action": "auth.login.locked",
+    "outcome": "failure",
+    "actorEmail": "unknown@example.com",
+    "ipHash": "4d186321c1a7f0f354b297e8914ab240",
+    "userAgent": "curl/8.7.1",
+    "rememberMe": false,
+    "reason": "rate_limit_lockout",
+    "createdAt": "2026-11-24T08:45:03.000Z"
+  },
+  {
+    "id": "660f10000000000000000004",
+    "action": "auth.logout",
+    "outcome": "success",
+    "actorEmail": "abhishekgarg959@gmail.com",
+    "ipHash": "e3b0c44298fc1c149afbf4c8996fb924",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/130.0.0.0 Safari/537.36",
+    "rememberMe": true,
+    "reason": "manual_signout",
+    "createdAt": "2026-11-24T11:30:45.000Z"
+  }
+]

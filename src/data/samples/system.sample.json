@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0.0",
+  "description": "Sample baseline records for system pages (AI Hub, Media, SEO, Analytics, Backup, Audit, Settings)",
+  "aiRouting": {
+    "cooldownMinutes": 10,
+    "learning": {
+      "providers": ["gemini", "nvidia", "grok"],
+      "modelOverride": "",
+      "temperature": 0.45,
+      "maxTokens": 3000
+    }
+  },
+  "seo": {
+    "title": "Abhishek Garg — Senior AI & Full Stack Engineer",
+    "description": "Portfolio of Abhishek Garg, Senior AI / Full Stack Engineer specializing in MERN, Next.js, TypeScript, Node.js, and production LLM integrations.",
+    "twitterCard": "summary_large_image"
+  },
+  "analyticsSampleEvent": {
+    "eventType": "project_open",
+    "path": "/projects/multi-provider-llm-router",
+    "country": "IN",
+    "deviceType": "desktop",
+    "referrerHost": "linkedin.com"
+  }
+}
