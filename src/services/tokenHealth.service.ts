@@ -740,9 +740,11 @@ export async function runUnifiedDailyCron(
             const snap = await backupService.runCloudinarySnapshot('cron', 'cron:daily:weekly-backup');
             tasks.push({
               name: 'backup-weekly',
-              status: 'success',
+              status: snap.skipped ? 'idle' : 'success',
               durationMs: Math.max(1, Date.now() - tStart),
-              summary: `Uploaded weekly snapshot (${snap.totalDocuments} docs, ${snap.sizeBytes} bytes)`,
+              summary: snap.skipped
+                ? (snap.reason ?? 'Weekly backup skipped')
+                : `Uploaded weekly snapshot (${snap.snapshot?.totalDocuments ?? 0} docs, ${snap.snapshot?.bytes ?? 0} bytes)`,
               errors: [],
             });
             break;

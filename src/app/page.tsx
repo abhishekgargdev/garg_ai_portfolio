@@ -79,7 +79,7 @@ export default async function HomePage() {
       case 'experience':
         return (
           <Suspense key={key} fallback={<SectionFallback />}>
-            <ExperienceContainer />
+            <ExperienceContainer referenceDateIso={new Date().toISOString()} />
           </Suspense>
         );
       case 'education':

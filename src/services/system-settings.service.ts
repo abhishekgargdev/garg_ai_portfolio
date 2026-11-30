@@ -187,13 +187,13 @@ export const systemSettingsService = {
         }
       : undefined;
 
-    const rawNavigation = input.navigation;
-    const rawPwa = input.pwa;
-    const restInput = { ...input };
-    delete restInput.sectionVisibility;
-    delete restInput.cronSwitches;
-    delete restInput.navigation;
-    delete restInput.pwa;
+    const {
+      sectionVisibility: _sectionVisibility,
+      cronSwitches: _cronSwitches,
+      navigation: rawNavigation,
+      pwa: rawPwa,
+      ...restInput
+    } = input;
 
     const normalizedNavigation = rawNavigation
       ? normalizeNavigationConfig(rawNavigation)

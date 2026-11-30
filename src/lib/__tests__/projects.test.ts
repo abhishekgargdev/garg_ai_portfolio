@@ -21,9 +21,9 @@ const parsedProjects: ProjectData[] = (sampleProjectsRaw as unknown[]).map((raw)
 );
 
 describe('projects domain utilities & sample data', () => {
-  it('validates all 14 seeded sample projects (8 live, 6 personal) against Zod schema', () => {
-    assert.equal(parsedProjects.length, 14);
-    assert.equal(parsedProjects.filter((p) => p.type === 'live').length, 8);
+  it('validates all 15 seeded sample projects (9 live, 6 personal) against Zod schema', () => {
+    assert.equal(parsedProjects.length, 15);
+    assert.equal(parsedProjects.filter((p) => p.type === 'live').length, 9);
     assert.equal(parsedProjects.filter((p) => p.type === 'personal').length, 6);
   });
 
@@ -36,8 +36,8 @@ describe('projects domain utilities & sample data', () => {
 
   it('filters by type, tag, tech, search query, and paginates accurately', () => {
     const liveOnly = queryProjects(parsedProjects, { type: 'live' });
-    assert.equal(liveOnly.total, 8);
-    assert.equal(liveOnly.facets.counts.all, 14);
+    assert.equal(liveOnly.total, 9);
+    assert.equal(liveOnly.facets.counts.all, 15);
 
     const ragFiltered = queryProjects(parsedProjects, { tag: 'RAG' });
     assert.equal(ragFiltered.total, 3);
@@ -51,7 +51,7 @@ describe('projects domain utilities & sample data', () => {
 
     const paged = queryProjects(parsedProjects, { page: 2, limit: 2 });
     assert.equal(paged.items.length, 2);
-    assert.equal(paged.totalPages, 7);
+    assert.equal(paged.totalPages, 8);
   });
 
   it('groups tech stack items by category and computes related & adjacent projects', () => {

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Rubik } from 'next/font/google';
+import localFont from 'next/font/local';
 import type { ReactNode } from 'react';
 import { PwaProvider } from '@/components/pwa';
 import { GlobalLoader } from '@/components/ui/global-loader';
@@ -9,9 +9,10 @@ import { ChatbotWidgetLoader } from '@/components/public/chatbot';
 import { PublicNavProvider } from '@/components/public/nav';
 import './globals.css';
 
-const rubik = Rubik({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+const rubik = localFont({
+  src: './fonts/rubik-latin.woff2',
+  weight: '400 700',
+  style: 'normal',
   variable: '--font-rubik',
   display: 'swap',
 });
