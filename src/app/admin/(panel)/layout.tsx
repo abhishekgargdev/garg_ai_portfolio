@@ -4,6 +4,8 @@ import { ADMIN_ROUTES } from '@/constants/routes';
 import { AdminShell } from '@/components/admin/shell/admin-shell';
 import { getAdminSession } from '@/lib/auth/session';
 
+export const dynamic = 'force-dynamic';
+
 export default async function AdminPanelLayout({ children }: { children: ReactNode }) {
   const session = await getAdminSession();
   if (!session) {

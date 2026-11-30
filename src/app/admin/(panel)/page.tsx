@@ -3,6 +3,8 @@ import { ArrowRight, Inbox, Mail, ShieldAlert, Star } from 'lucide-react';
 import { ADMIN_ROUTES } from '@/constants/routes';
 import { queryRepository } from '@/repositories/query.repository';
 
+export const dynamic = 'force-dynamic';
+
 export default async function AdminOverviewPage() {
   const counts = await queryRepository.getCounts();
 

@@ -188,12 +188,14 @@ export const systemSettingsService = {
       : undefined;
 
     const {
-      sectionVisibility: _sectionVisibility,
-      cronSwitches: _cronSwitches,
+      sectionVisibility: omittedVisibility,
+      cronSwitches: omittedCronSwitches,
       navigation: rawNavigation,
       pwa: rawPwa,
       ...restInput
     } = input;
+    void omittedVisibility;
+    void omittedCronSwitches;
 
     const normalizedNavigation = rawNavigation
       ? normalizeNavigationConfig(rawNavigation)
