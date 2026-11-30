@@ -1,40 +1,74 @@
 [
   {
-    "id": "edu-btech-cse",
-    "institution": "TODO-VERIFY: University / College Name",
-    "degree": "Bachelor of Technology (B.Tech)",
-    "field": "Computer Science & Engineering",
-    "start": "2018-08-01T00:00:00.000Z",
-    "end": "2022-05-31T00:00:00.000Z",
-    "grade": "TODO-VERIFY: CGPA / Percentage",
-    "description": "Completed undergraduate computer science engineering focused on algorithms, database management systems, operating systems, computer networks, and applied full-stack software engineering. (TODO-VERIFY: exact dates and honors)",
+    "id": "edu-mca-cu",
+    "institution": "Chandigarh University, Punjab",
+    "degree": "Master of Computer Applications (MCA)",
+    "field": "Computer Applications & Software Engineering",
+    "start": "2020-11-01T00:00:00.000Z",
+    "end": "2022-06-30T00:00:00.000Z",
+    "grade": "8.06 CGPA",
+    "description": "Completed postgraduate specialization in software systems, algorithms, distributed computing, and full-stack web engineering. Invited as Distinguished Guest Speaker and awarded the Shield of Honor (2022), CUCAT Scholarship for academic excellence, and Top 5 national benchmark recognition for an innovative JARVIS AI assistant project.",
     "logo": "",
     "coursework": [
       "Data Structures & Algorithms",
       "Database Management Systems",
-      "Operating Systems",
-      "Computer Networks",
-      "Software Engineering",
-      "Web Technologies",
-      "Artificial Intelligence Foundations"
+      "Distributed Systems & Cloud Computing",
+      "Full-Stack Web Engineering",
+      "Artificial Intelligence & Python",
+      "Operating Systems & Networks"
     ],
     "order": 1
   },
   {
-    "id": "edu-senior-secondary",
-    "institution": "TODO-VERIFY: Senior Secondary School Name",
+    "id": "edu-ba-kuk",
+    "institution": "Kurukshetra University, Kurukshetra",
+    "degree": "Bachelor of Arts (B.A.)",
+    "field": "Mathematics",
+    "start": "2017-04-01T00:00:00.000Z",
+    "end": "2020-10-31T00:00:00.000Z",
+    "grade": "71% (Distinction)",
+    "description": "Graduated with distinction in Mathematics from Kurukshetra University. Ranked 1st in Mathematics and 2nd Overall in aggregate in the 2nd semester as well as across the university-level B.A. program.",
+    "logo": "",
+    "coursework": [
+      "Calculus & Real Analysis",
+      "Linear Algebra",
+      "Differential Equations",
+      "Probability & Statistics",
+      "Discrete Mathematics"
+    ],
+    "order": 2
+  },
+  {
+    "id": "edu-12th-gurukul",
+    "institution": "Gurukul Kurukshetra, Kurukshetra",
     "degree": "Senior Secondary (Class XII)",
-    "field": "Science & Mathematics (PCM)",
+    "field": "Higher Secondary Education",
     "start": "2016-04-01T00:00:00.000Z",
-    "end": "2018-03-31T00:00:00.000Z",
-    "grade": "TODO-VERIFY: Score",
-    "description": "Higher secondary specialization in Physics, Chemistry, Mathematics, and foundational computer programming. (TODO-VERIFY: exact board and years)",
+    "end": "2017-03-31T00:00:00.000Z",
+    "grade": "68%",
+    "description": "Completed senior secondary schooling at Gurukul Kurukshetra, developing disciplined study habits and quantitative problem-solving skills.",
     "logo": "",
     "coursework": [
       "Mathematics",
-      "Physics",
-      "Computer Science"
+      "Science & Analytical Reasoning"
     ],
-    "order": 2
+    "order": 3
+  },
+  {
+    "id": "edu-10th-gurukul",
+    "institution": "Gurukul Kurukshetra, Kurukshetra",
+    "degree": "Secondary School (Class X)",
+    "field": "General Studies & Mathematics",
+    "start": "2014-04-01T00:00:00.000Z",
+    "end": "2015-03-31T00:00:00.000Z",
+    "grade": "8.1 CGPA",
+    "description": "Completed Class X matriculation at Gurukul Kurukshetra with 8.1 CGPA, laying a strong academic foundation in mathematics and science.",
+    "logo": "",
+    "coursework": [
+      "Mathematics",
+      "Science",
+      "Computer Fundamentals"
+    ],
+    "order": 4
   }
 ]

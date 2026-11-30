@@ -21,10 +21,10 @@ const parsedProjects: ProjectData[] = (sampleProjectsRaw as unknown[]).map((raw)
 );
 
 describe('projects domain utilities & sample data', () => {
-  it('validates all 4 seeded sample projects (2 live, 2 personal) against Zod schema', () => {
-    assert.equal(parsedProjects.length, 4);
-    assert.equal(parsedProjects.filter((p) => p.type === 'live').length, 2);
-    assert.equal(parsedProjects.filter((p) => p.type === 'personal').length, 2);
+  it('validates all 14 seeded sample projects (8 live, 6 personal) against Zod schema', () => {
+    assert.equal(parsedProjects.length, 14);
+    assert.equal(parsedProjects.filter((p) => p.type === 'live').length, 8);
+    assert.equal(parsedProjects.filter((p) => p.type === 'personal').length, 6);
   });
 
   it('generates clean URL-safe slugs from arbitrary titles', () => {
@@ -36,14 +36,14 @@ describe('projects domain utilities & sample data', () => {
 
   it('filters by type, tag, tech, search query, and paginates accurately', () => {
     const liveOnly = queryProjects(parsedProjects, { type: 'live' });
-    assert.equal(liveOnly.total, 2);
-    assert.equal(liveOnly.facets.counts.all, 4);
+    assert.equal(liveOnly.total, 8);
+    assert.equal(liveOnly.facets.counts.all, 14);
 
     const ragFiltered = queryProjects(parsedProjects, { tag: 'RAG' });
-    assert.equal(ragFiltered.total, 2);
+    assert.equal(ragFiltered.total, 3);
 
     const claudeTech = queryProjects(parsedProjects, { tech: 'Claude API' });
-    assert.equal(claudeTech.total, 2);
+    assert.equal(claudeTech.total, 1);
 
     const searchQ = queryProjects(parsedProjects, { q: 'bajaj' });
     assert.equal(searchQ.total, 1);
@@ -51,7 +51,7 @@ describe('projects domain utilities & sample data', () => {
 
     const paged = queryProjects(parsedProjects, { page: 2, limit: 2 });
     assert.equal(paged.items.length, 2);
-    assert.equal(paged.totalPages, 2);
+    assert.equal(paged.totalPages, 7);
   });
 
   it('groups tech stack items by category and computes related & adjacent projects', () => {

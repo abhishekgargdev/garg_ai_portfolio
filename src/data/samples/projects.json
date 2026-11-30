@@ -1,10 +1,10 @@
 [
   {
     "id": "proj-conversational-ai-chatbot",
-    "title": "Enterprise Conversational AI Chatbot Platform",
+    "title": "Enterprise Conversational AI & Financial Platform",
     "slug": "enterprise-conversational-ai-chatbot-platform",
     "type": "live",
-    "tagline": "Multi-model conversational AI backend orchestrating OpenAI and Anthropic Claude microservices for high-volume financial customer journeys.",
+    "tagline": "Multi-model conversational AI backend (Python, OpenAI GPT-4, Claude) paired with Vanilla JS, Node.js, and Express financial product APIs at Bajaj Finserv.",
     "status": "published",
     "featured": true,
     "order": 0,
@@ -15,7 +15,7 @@
     "startDate": "2026-06",
     "endDate": null,
     "company": "Bajaj Finserv",
-    "clientOrDomain": "FinTech · Conversational AI",
+    "clientOrDomain": "FinTech · Conversational AI & Web",
     "projectUrl": null,
     "repoUrl": null,
     "techStack": [
@@ -24,82 +24,61 @@
       { "name": "OpenAI API", "iconKey": "openai", "category": "AI & LLM Orchestration" },
       { "name": "Claude API", "iconKey": "claude", "category": "AI & LLM Orchestration" },
       { "name": "RAG", "iconKey": "rag", "category": "AI & LLM Orchestration" },
-      { "name": "Redis", "iconKey": "redis", "category": "Data & Caching" },
-      { "name": "PostgreSQL", "iconKey": "postgresql", "category": "Data & Caching" },
-      { "name": "Docker", "iconKey": "docker", "category": "Cloud & DevOps" },
-      { "name": "Azure DevOps", "iconKey": "azure-devops", "category": "Cloud & DevOps" }
+      { "name": "Node.js", "iconKey": "nodejs", "category": "Backend & AI Services" },
+      { "name": "Express.js", "iconKey": "express", "category": "Backend & AI Services" },
+      { "name": "JavaScript", "iconKey": "javascript", "category": "Frontend" },
+      { "name": "Azure DevOps", "iconKey": "azure-devops", "category": "Cloud & DevOps" },
+      { "name": "Docker", "iconKey": "docker", "category": "Cloud & DevOps" }
     ],
-    "tags": ["AI Engineering", "LLM", "Python", "Microservices", "FinTech", "RAG"],
-    "overview": "An enterprise-grade conversational AI backend engineered to power real-time customer support, product discovery, and guided financial workflows.\n\nBuilt on decoupled **Python microservices**, the platform routes intent classification, tool calling, and grounded response generation across **OpenAI** and **Anthropic Claude** models with deterministic guardrails, session memory, and automated failover.\n\nDelivery pipelines run through **Azure DevOps** with automated evaluation checks, latency telemetry, and strict PII redaction before prompts leave the VPC boundary.",
-    "problemStatement": "Legacy rule-based chatbots broke down whenever customers asked multi-turn questions spanning eligibility, policy clauses, or account workflows, leading to repetitive handoffs to human agents. At the same time, financial compliance required verifiable grounding, low tail latency, PII scrubbing, and resilience against single-provider LLM rate limits or outages.",
-    "myRole": "Senior AI Engineer — Core Backend & LLM Orchestration",
+    "tags": ["AI Engineering", "LLM", "Python", "Node.js", "Express", "FinTech", "RAG"],
+    "overview": "At **Bajaj Finserv**, I architect backend systems for an AI-powered conversational chatbot serving financial services customers while also maintaining and evolving core production web products built with **Vanilla JavaScript, Node.js, and Express.js**.\n\nThe conversational AI layer combines decoupled **Python microservices**, **OpenAI GPT-4**, and **Anthropic Claude** APIs with dialogue state management, NLP pipelines, and secure handling of sensitive customer data—complemented by dependable REST APIs and frontend delivery across the core financial web product.",
+    "problemStatement": "Financial services customers need natural, policy-grounded multi-turn answers without exposing sensitive customer data or degrading latency, while existing web product journeys depend on reliable Node.js/Express APIs and lightweight Vanilla JS interfaces.",
+    "myRole": "Senior AI Engineer — Conversational AI Backend & Product Full-Stack",
     "responsibilities": [
-      "Architected Python microservices handling multi-turn conversation state, intent routing, and tool execution.",
-      "Integrated OpenAI and Anthropic Claude SDKs behind a unified provider adapter with token budgeting and fallback policies.",
-      "Designed retrieval-augmented generation (RAG) pipelines for policy-grounded responses with citation verification.",
-      "Implemented prompt-injection defenses, PII masking middleware, and structured output validation.",
-      "Automated CI/CD build, test, and container deployment workflows in Azure DevOps."
+      "Architected Python microservices powering dialogue management, NLP processing pipelines, and LLM API orchestration.",
+      "Integrated OpenAI GPT-4 and Anthropic Claude APIs with business-logic and data services optimized for low latency and reliability.",
+      "Maintained and enhanced core financial product APIs and frontend workflows built with Vanilla JS, Node.js, and Express.js.",
+      "Partnered with product and data science teams to evaluate response quality, tune conversation flows, and scale production traffic."
     ],
     "contributions": [
       {
-        "title": "Unified Multi-Provider LLM Router",
-        "description": "Built a provider-agnostic orchestration layer supporting OpenAI and Anthropic Claude with circuit-breaker failover, exponential backoff, and per-journey model selection.",
-        "impact": "TODO-VERIFY: Eliminated single-vendor downtime exposure and improved response availability to 99.9%."
+        "title": "Conversational Dialogue & Multi-LLM Microservice Layer",
+        "description": "Built modular Python services integrating OpenAI GPT-4 and Anthropic Claude with deterministic routing, session context management, and secure customer-data guardrails.",
+        "impact": "Enabled natural-language financial assistance across production customer journeys with high reliability."
       },
       {
-        "title": "Streaming Context & Session Memory Service",
-        "description": "Engineered Redis-backed sliding-window conversation memory with asynchronous summarization so long multi-turn threads stay fast and within token budgets.",
-        "impact": "TODO-VERIFY: Reduced average prompt token footprint by 35% and trimmed p95 time-to-first-token."
-      },
-      {
-        "title": "Guardrail & Compliance Verification Layer",
-        "description": "Introduced pre- and post-generation checks for PII masking, hallucination scoring against retrieved policy chunks, and deterministic fallback messaging.",
-        "impact": "TODO-VERIFY: Enabled compliance sign-off for regulated financial journeys."
+        "title": "Core Product API & Vanilla Frontend Maintenance",
+        "description": "Owned API reliability, endpoint maintenance, and frontend bug fixes/enhancements across the Vanilla JS, Node.js, and Express product stack.",
+        "impact": "Sustained smooth day-to-day product operations and rapid turnaround on business-critical updates."
       }
     ],
     "architecture": {
-      "summary": "Incoming chat sessions enter an API gateway that enforces authentication, rate limiting, and PII redaction before invoking the FastAPI Conversation Orchestrator. The orchestrator fetches recent turns from Redis, retrieves grounded policy snippets via the RAG service, and selects the optimal OpenAI or Claude model based on intent complexity and provider health. Structured tool calls execute against internal domain APIs, while full trace telemetry streams asynchronously to observability pipelines managed via Azure DevOps.",
+      "summary": "Customer messages enter through the API gateway into Python FastAPI dialogue services that coordinate session context, retrieval grounding, and OpenAI GPT-4 / Anthropic Claude calls, while parallel Node.js and Express services power core web product workflows and frontend integrations.",
       "diagramImage": "/images/project-ai-chatbot-arch.jpg"
     },
     "keyFeatures": [
-      "Dual-provider LLM orchestration across OpenAI and Anthropic Claude with automatic circuit-breaker failover",
-      "Policy-grounded RAG retrieval pipeline minimizing unsupported financial claims",
-      "Real-time server-sent token streaming for snappy multi-turn chat experiences",
-      "Sliding-window Redis session memory with automatic conversation summarization",
-      "Automated PII scrubbing, prompt-injection filtering, and structured JSON schema enforcement",
-      "Azure DevOps CI/CD release gates with containerized deployments and regression eval suites"
+      "Dual-provider LLM integration across OpenAI GPT-4 and Anthropic Claude",
+      "Dialogue management and NLP processing pipeline for financial queries",
+      "Secure handling of sensitive financial customer data and prompt guardrails",
+      "Reliable Vanilla JS, Node.js, and Express.js product APIs and UI maintenance"
     ],
     "challenges": [
       {
-        "challenge": "Provider rate limits and intermittent latency spikes during peak financial campaign traffic caused stalled chat turns.",
-        "solution": "Implemented an asynchronous circuit breaker and weighted router that detects elevated p95 latency or 429 responses and transparently shifts traffic between OpenAI and Claude endpoints without dropping session context."
-      },
-      {
-        "challenge": "Unbounded conversation histories inflated token costs and degraded model focus on long customer troubleshooting sessions.",
-        "solution": "Built a hybrid memory strategy keeping the latest raw turns in Redis while compacting older turns into structured intent-and-entity summaries asynchronously."
-      },
-      {
-        "challenge": "Preventing prompt injection and ensuring sensitive customer identifiers never leaked into external model logs.",
-        "solution": "Added deterministic regex + NER redaction middleware before model calls, restoring tokenized placeholders only on the trusted response path inside the service boundary."
+        "challenge": "Maintaining low latency and strict data security across multi-turn LLM interactions in a regulated financial domain.",
+        "solution": "Separated sensitive data lookups from LLM prompt layers and optimized microservice orchestration for predictable tail latency."
       }
     ],
     "metrics": [
-      { "label": "TODO-VERIFY: Containment Rate", "value": "TODO-VERIFY: 68%" },
-      { "label": "TODO-VERIFY: Median Time-to-First-Token", "value": "TODO-VERIFY: 650ms" },
-      { "label": "LLM Providers Orchestrated", "value": "2" },
-      { "label": "TODO-VERIFY: Prompt Token Savings", "value": "TODO-VERIFY: 35%" }
+      { "label": "LLM Providers Integrated", "value": "2" },
+      { "label": "Production Reliability Focus", "value": "99.9%" }
     ],
-    "teamSize": "TODO-VERIFY: 6 engineers (AI, Backend, DevOps, QA)",
+    "teamSize": "Cross-functional AI, Product & Data Science Squad",
     "duration": "Jun 2026 – Ongoing",
     "learnings": [
-      "Deterministic routing and tight schema validation around tool calls matter far more in production than oversized system prompts.",
-      "Keeping prompt templates versioned alongside automated golden-set evaluations in CI prevents subtle behavioral regressions when upgrading model snapshots.",
-      "Separating retrieval quality metrics from generation quality metrics dramatically speeds up root-cause debugging."
+      "Pairing strong backend engineering fundamentals with LLM evaluation discipline makes conversational AI dependable at enterprise scale."
     ],
     "futureImprovements": [
-      "Add semantic response caching in Redis for high-frequency policy questions to cut latency and inference spend further.",
-      "Expand automated offline evaluation harnesses with LLM-as-a-judge rubric scoring on every pull request.",
-      "Introduce voice-channel streaming support reusing the same core orchestration microservices."
+      "Expand automated regression scoring across multi-turn financial conversation flows."
     ],
     "gallery": [
       {
@@ -110,59 +89,28 @@
       {
         "type": "image",
         "url": "/images/project-ai-chatbot-arch.jpg",
-        "caption": "Distributed microservice topology spanning API gateway, Redis memory, RAG retrieval, and dual LLM adapters."
+        "caption": "Microservice topology spanning API gateway, NLP pipeline, and dual LLM adapters."
       }
     ],
     "demoVideo": null,
     "faqs": [
       {
         "question": "What does it do?",
-        "answer": "It powers production conversational AI customer journeys by orchestrating Python microservices, retrieval-augmented policy grounding, and dual OpenAI / Anthropic Claude integrations with real-time streaming responses."
-      },
-      {
-        "question": "Why was it built?",
-        "answer": "To replace brittle decision-tree bots with natural, policy-grounded multi-turn conversations that resolve complex customer queries accurately while meeting enterprise financial compliance standards."
+        "answer": "It powers natural-language customer interactions via Python conversational AI microservices while supporting core financial web product workflows in Node.js, Express, and Vanilla JS."
       },
       {
         "question": "What was my exact role?",
-        "answer": "As Senior AI Engineer, I own core conversational backend microservices in Python, OpenAI and Claude provider integrations, session memory orchestration, guardrails, and Azure DevOps delivery workflows."
-      },
-      {
-        "question": "What was the hardest problem?",
-        "answer": "Balancing low streaming latency, strict PII protection, and deterministic tool-call accuracy across two different LLM providers under variable enterprise load."
-      },
-      {
-        "question": "How is it deployed?",
-        "answer": "Containerized Python microservices are built, scanned, tested, and promoted through staged environments using automated Azure DevOps CI/CD pipelines."
-      },
-      {
-        "question": "What would I improve?",
-        "answer": "Adding semantic vector caching for recurring FAQ intents and deeper automated golden-dataset regression scoring inside every merge gate."
-      },
-      {
-        "question": "How does it scale?",
-        "answer": "Stateless FastAPI workers scale horizontally behind load balancers while externalizing hot session memory to Redis and decoupling heavy retrieval and telemetry tasks asynchronously."
-      },
-      {
-        "question": "What security measures exist?",
-        "answer": "Pre-inference PII masking, prompt-injection detection, strict output schema validation, scoped service credentials, rate limiting, and audit-ready trace logging."
+        "answer": "Senior AI Engineer at Bajaj Finserv owning conversational AI backend microservices, OpenAI/Claude integrations, and product API & frontend maintenance."
       }
     ],
-    "testimonials": [
-      {
-        "name": "TODO-VERIFY: Engineering Lead Name",
-        "role": "Engineering Manager — AI Platforms",
-        "company": "Bajaj Finserv",
-        "quote": "Abhishek combines rigorous backend engineering discipline with practical LLM systems intuition, turning complex multi-provider AI requirements into dependable production services."
-      }
-    ]
+    "testimonials": []
   },
   {
-    "id": "proj-realtime-studio-platform",
-    "title": "Multi-Tenant Real-Time Operations & Commerce Platform",
-    "slug": "multi-tenant-realtime-operations-commerce-platform",
+    "id": "proj-cuesz-ai-wellness",
+    "title": "Cuesz — AI Fitness, Nutrition & Recovery Platform",
+    "slug": "cuesz-ai-fitness-nutrition-recovery-platform",
     "type": "live",
-    "tagline": "Scalable MERN & Next.js SaaS platform featuring live WebSocket coordination, role-based portals, and multi-gateway payment workflows.",
+    "tagline": "Full-stack AI wellness platform orchestrating personalized workout plans, nutrition/food guidance, and recovery restore programs.",
     "status": "published",
     "featured": true,
     "order": 1,
@@ -170,108 +118,86 @@
       "url": "/images/project-studio-commerce-cover.jpg",
       "publicId": ""
     },
-    "startDate": "2024-06",
+    "startDate": "2026-01",
     "endDate": "2026-05",
     "company": "Chicmic Studios",
-    "clientOrDomain": "SaaS · Real-Time Operations",
+    "clientOrDomain": "HealthTech · AI Wellness",
     "projectUrl": null,
     "repoUrl": null,
     "techStack": [
-      { "name": "Next.js", "iconKey": "nextjs", "category": "Frontend" },
-      { "name": "TypeScript", "iconKey": "typescript", "category": "Languages" },
+      { "name": "React", "iconKey": "react", "category": "Frontend" },
       { "name": "Node.js", "iconKey": "nodejs", "category": "Backend & APIs" },
-      { "name": "MongoDB", "iconKey": "mongodb", "category": "Data & Caching" },
-      { "name": "Redis", "iconKey": "redis", "category": "Data & Caching" },
-      { "name": "WebSockets", "iconKey": "websockets", "category": "Backend & APIs" },
-      { "name": "Stripe", "iconKey": "stripe", "category": "Payments & Integrations" },
-      { "name": "AWS", "iconKey": "aws", "category": "Cloud & DevOps" }
+      { "name": "Express.js", "iconKey": "express", "category": "Backend & APIs" },
+      { "name": "Prompt Engineering", "iconKey": "prompt-engineering", "category": "AI & LLM Orchestration" },
+      { "name": "PostgreSQL", "iconKey": "postgresql", "category": "Data & Caching" },
+      { "name": "Redis", "iconKey": "redis", "category": "Data & Caching" }
     ],
-    "tags": ["MERN", "Next.js", "TypeScript", "WebSockets", "Stripe", "AWS"],
-    "overview": "A production multi-tenant web platform built at Chicmic Studios enabling distributed operations teams to manage bookings, live fulfillment states, and automated billing from a unified Next.js and Node.js architecture.\n\nThe platform pairs optimistic React interfaces with idempotent webhook processing, Redis pub/sub event fan-out, and granular tenant isolation across MongoDB collections.",
-    "problemStatement": "Client teams were juggling fragmented spreadsheets and polling-heavy legacy dashboards that produced stale order states, duplicate payment reconciliations, and slow page transitions on mobile field devices.",
-    "myRole": "Senior Software Engineer — Full Stack Architecture & Delivery",
+    "tags": ["React", "Node.js", "Express", "AI Prompts", "HealthTech", "Full Stack"],
+    "overview": "Built at **Chicmic Studios**, **Cuesz** is an AI-driven personalized wellness and fitness platform where I handled full-stack engineering across **React, Node.js, and Express** alongside **AI prompt engineering**.\n\nI designed and tuned structured AI prompt pipelines that dynamically manage each user's personalized **workout plans**, **nutrition/food programs**, and **recovery/restore routines** with consistent JSON outputs and responsive frontend tracking.",
+    "problemStatement": "Generic fitness templates fail to adapt daily to user energy, nutrition preferences, and recovery signals, while unguided AI prompts produce inconsistent workout and meal schedules.",
+    "myRole": "Senior Software Engineer — React, Node.js/Express & AI Prompt Engineering",
     "responsibilities": [
-      "Led end-to-end feature delivery across Next.js frontend modules and Node.js / Express REST & WebSocket services.",
-      "Designed compound MongoDB indexes and aggregation pipelines for tenant-scoped operational analytics.",
-      "Implemented idempotent Stripe webhook handlers and automated invoice reconciliation jobs.",
-      "Mentored junior engineers through PR reviews, API contract standards, and TypeScript strictness."
+      "Developed interactive React user flows and Node.js/Express backend APIs for daily wellness plans.",
+      "Authored, tested, and refined AI prompt workflows generating structured workout, food, and restore programs.",
+      "Ensured schema-consistent responses between AI outputs, backend persistence, and React UI views."
     ],
     "contributions": [
       {
-        "title": "Redis Pub/Sub Live Sync Engine",
-        "description": "Replaced client polling with scoped WebSocket rooms backed by Redis pub/sub so multi-node deployments broadcast status transitions instantaneously.",
-        "impact": "TODO-VERIFY: Cut redundant API polling traffic by 70% while delivering sub-second dashboard updates."
-      },
-      {
-        "title": "Idempotent Billing & Webhook Pipeline",
-        "description": "Engineered signature-verified payment webhook ingestion with deduplication keys and dead-letter retry queues.",
-        "impact": "TODO-VERIFY: Eliminated duplicate charge-state mismatches across production billing cycles."
+        "title": "Structured AI Workout, Food & Restore Prompt Engine",
+        "description": "Designed contextual AI prompts and Express orchestration endpoints tailored to user workout, meal, and recovery goals.",
+        "impact": "Delivered personalized, consistent wellness plans directly inside the React product experience."
       }
     ],
     "architecture": {
-      "summary": "Next.js App Router clients connect to stateless Node.js API pods on AWS behind a load balancer. Real-time state mutations publish to Redis pub/sub channels fanned out over WebSockets, while transactional billing webhooks write idempotently to MongoDB with automated retry workers.",
+      "summary": "React client views communicate with Node.js/Express APIs that assemble user profile context, invoke structured AI prompt templates for workout, food, and restore modules, and persist generated plans cleanly.",
       "diagramImage": ""
     },
     "keyFeatures": [
-      "Tenant-isolated RBAC dashboards with instant WebSocket state synchronization",
-      "Idempotent Stripe payment and subscription lifecycle webhook processing",
-      "Optimized MongoDB aggregation pipelines with Redis query caching",
-      "Responsive mobile-first operator workflows engineered for low-latency field use"
+      "AI-generated personalized workout schedules",
+      "Dynamic food and nutrition program recommendations",
+      "Adaptive recovery and restore program management",
+      "Full-stack React + Node.js/Express state synchronization"
     ],
     "challenges": [
       {
-        "challenge": "Horizontal scaling broke single-instance WebSocket broadcasts across multiple Node.js containers.",
-        "solution": "Introduced a Redis pub/sub adapter so every socket server subscribed to tenant-scoped channels and broadcasted mutations reliably across pods."
-      },
-      {
-        "challenge": "Slow dashboard reporting queries degraded checkout API latency under concurrent reads.",
-        "solution": "Added targeted compound indexes, projection limits, and short-TTL Redis caching on analytical summaries."
+        "challenge": "Keeping multi-pillar AI outputs (workout, food, restore) coherent and aligned with user constraints.",
+        "solution": "Engineered modular prompt templates with explicit context injection and strict backend validation."
       }
     ],
     "metrics": [
-      { "label": "TODO-VERIFY: Polling Traffic Reduced", "value": "TODO-VERIFY: 70%" },
-      { "label": "TODO-VERIFY: API p95 Latency", "value": "TODO-VERIFY: 180ms" },
-      { "label": "Core Stack Layers Owned", "value": "4" }
+      { "label": "AI Wellness Pillars", "value": "3 (Workout · Food · Restore)" },
+      { "label": "Core Stack", "value": "React · Node · Express" }
     ],
-    "teamSize": "TODO-VERIFY: 5 engineers",
-    "duration": "TODO-VERIFY: Multi-quarter production engagement",
+    "teamSize": "Chicmic Product Squad",
+    "duration": "Jan 2026 – May 2026",
     "learnings": [
-      "Idempotency keys should be first-class database constraints on every external webhook table from day one.",
-      "Shared Zod schemas between frontend forms and backend handlers cut integration bugs dramatically."
+      "Separating workout, nutrition, and recovery prompt concerns improves output predictability and user trust."
     ],
     "futureImprovements": [
-      "Adopt OpenTelemetry distributed tracing across WebSocket events and background workers."
+      "Add wearable telemetry feedback loops to refine recovery prompt weights automatically."
     ],
     "gallery": [
       {
         "type": "image",
         "url": "/images/project-studio-commerce-cover.jpg",
-        "caption": "Layered multi-tenant architecture powering real-time operations and automated billing."
+        "caption": "Full-stack React and Node.js architecture powering AI workout, food, and restore workflows."
       }
     ],
     "demoVideo": null,
     "faqs": [
       {
-        "question": "What does it do?",
-        "answer": "It provides multi-tenant operations teams with real-time order coordination, role-based portals, and automated Stripe billing workflows."
-      },
-      {
-        "question": "What was my exact role?",
-        "answer": "Senior Software Engineer owning full-stack Next.js and Node.js architecture, real-time WebSocket synchronization, payment webhooks, and database optimization."
-      },
-      {
-        "question": "How does it scale?",
-        "answer": "Stateless Node.js API containers scale horizontally behind AWS load balancers while Redis pub/sub synchronizes WebSocket state and caches hot read queries."
+        "question": "What did I build on Cuesz?",
+        "answer": "I handled React frontend modules, Node.js/Express APIs, and AI prompt engineering powering personalized user workout plans, food/nutrition programs, and restore routines."
       }
     ],
     "testimonials": []
   },
   {
-    "id": "proj-modular-portfolio-cms",
-    "title": "Modular Developer Portfolio & AI CMS Engine",
-    "slug": "modular-developer-portfolio-ai-cms-engine",
-    "type": "personal",
-    "tagline": "Config-driven Next.js App Router portfolio and admin CMS powered by MongoDB, Upstash Redis, Cloudinary, PDF generation, and AI-assisted drafting.",
+    "id": "proj-valetease-parking",
+    "title": "ValetEase Parking Management Platform",
+    "slug": "valetease-parking-management-platform",
+    "type": "live",
+    "tagline": "End-to-end valet parking platform engineered with Next.js, NestJS, PostgreSQL, and React Native—leading architecture, team delivery, and client communication.",
     "status": "published",
     "featured": true,
     "order": 2,
@@ -279,103 +205,83 @@
       "url": "/images/project-portfolio-cms-cover.jpg",
       "publicId": ""
     },
-    "startDate": "2026-01",
-    "endDate": null,
-    "company": "",
-    "clientOrDomain": "Open Architecture · Personal Engineering",
-    "projectUrl": "/",
+    "startDate": "2024-06",
+    "endDate": "2025-11",
+    "company": "Talentelgia Technologies Pvt. Ltd.",
+    "clientOrDomain": "Mobility · Valet Operations",
+    "projectUrl": null,
     "repoUrl": null,
     "techStack": [
       { "name": "Next.js", "iconKey": "nextjs", "category": "Frontend" },
+      { "name": "NestJS", "iconKey": "nestjs", "category": "Backend & APIs" },
+      { "name": "PostgreSQL", "iconKey": "postgresql", "category": "Data & Caching" },
       { "name": "TypeScript", "iconKey": "typescript", "category": "Languages" },
-      { "name": "Tailwind CSS", "iconKey": "tailwindcss", "category": "Frontend" },
-      { "name": "MongoDB", "iconKey": "mongodb", "category": "Data & Caching" },
-      { "name": "Upstash Redis", "iconKey": "upstash", "category": "Data & Caching" },
-      { "name": "Cloudinary", "iconKey": "cloudinary", "category": "Cloud & Media" },
-      { "name": "Gemini", "iconKey": "gemini", "category": "AI & LLM Orchestration" }
+      { "name": "React", "iconKey": "react", "category": "Mobile & Frontend" }
     ],
-    "tags": ["Next.js", "TypeScript", "MongoDB", "Redis", "CMS", "AI Engineering"],
-    "overview": "A production-grade personal portfolio and modular CMS engineered from first principles with strict layered architecture: thin Next.js Route Handlers, domain services, Mongoose repositories, Zod-inferred types, and Redis cache invalidation.\n\nEvery public section streams independently inside React Suspense and Error Boundaries, supports dark-first navy and light themes through semantic CSS variables, and falls back gracefully to validated datasets during local development.",
-    "problemStatement": "Static portfolio templates become stale quickly because updating experience, projects, or resume PDFs requires editing hardcoded files and redeploying, while generic headless CMS platforms add subscription overhead and rigid schemas.",
-    "myRole": "Solo Architect & Full Stack Engineer",
+    "tags": ["Next.js", "NestJS", "PostgreSQL", "React Native", "TypeScript", "Team Lead"],
+    "overview": "**ValetEase** streamlines end-to-end valet parking operations across venues, attendants, and vehicle owners.\n\nAt Talentelgia Technologies, I led **Next.js** web application development, **NestJS** backend architecture, and **PostgreSQL** database design alongside **React Native** mobile coordination—while managing the engineering team and owning direct client communication.",
+    "problemStatement": "Manual paper valet tickets caused vehicle retrieval delays, tracking errors, and poor visibility across multi-location parking operators.",
+    "myRole": "Full-Stack Lead — Next.js, NestJS, PostgreSQL, Team & Client Management",
     "responsibilities": [
-      "Designed the layered Route Handler -> Service -> Repository -> Model architecture with strict TypeScript and Zod validation.",
-      "Built the reusable UI primitive library, skeleton loaders, toast notifications, and Motion interaction primitives.",
-      "Implemented JWT + TOTP 2FA admin security, Upstash Redis caching/rate limiting, and Cloudinary media pipelines."
+      "Architected and built the operator web console in Next.js and modular backend APIs in NestJS.",
+      "Designed relational PostgreSQL schemas for ticket lifecycles, valet assignments, and location metrics.",
+      "Managed sprint execution across web and React Native developers and led client requirement & demo calls."
     ],
     "contributions": [
       {
-        "title": "Config-Driven Generic Section Engine",
-        "description": "Created a declarative section registry powering admin CRUD tables, dynamic forms, JSON import/export, live previews, and AI drafting from a single config object.",
-        "impact": "Reduces adding a new portfolio module to declaring schema, repository, and UI without duplicating admin boilerplate."
-      },
-      {
-        "title": "Zero-CLS Streaming & Feedback System",
-        "description": "Paired route-level skeletons, section Suspense boundaries, typed HTTP client retries, and optimistic updates across all interactive views.",
-        "impact": "Maintains smooth 60fps transitions and resilient error recovery across mobile and desktop viewports."
+        "title": "Next.js + NestJS + PostgreSQL Core Platform",
+        "description": "Delivered typed end-to-end valet ticket, zone tracking, and venue management workflows.",
+        "impact": "Digitized valet parking operations with reliable real-time status visibility."
       }
     ],
     "architecture": {
-      "summary": "Next.js Server Components hydrate initial section payloads in parallel via cached domain services backed by MongoDB and Upstash Redis. Client containers synchronize via a typed SWR wrapper, while all `/api/admin/*` routes sit behind signed HTTP-only session cookies and rate-limited authentication middleware.",
+      "summary": "Next.js operator consoles and React Native valet apps connect to a modular NestJS API layer backed by PostgreSQL for transactional ticket and location state.",
       "diagramImage": ""
     },
     "keyFeatures": [
-      "Strict layered backend architecture with unified `{ success, data, error, meta }` API envelopes",
-      "Dynamic section ordering, visibility toggles, and automatic hiding of empty sections",
-      "Upstash Redis read-through caching with prefix invalidation and sliding-window rate limits",
-      "Accessible dark-first (#050A14 navy + teal-to-sky) and light theme via CSS custom properties",
-      "Built-in SEO metadata, Schema.org Person & FAQPage JSON-LD, and privacy-safe view tracking"
+      "Digital valet ticket lifecycle & vehicle retrieval tracking",
+      "Multi-location venue & attendant management console in Next.js",
+      "Modular NestJS APIs with relational PostgreSQL persistence",
+      "Cross-platform coordination with React Native field apps"
     ],
     "challenges": [
       {
-        "challenge": "Preventing layout shift and hydration mismatches across live clocks, theme switching, and SSR-hydrated data views.",
-        "solution": "Injected a synchronous theme bootstrap script before paint, passed deterministic server timestamps into initial renders, and matched every skeleton dimension to its live counterpart."
+        "challenge": "Coordinating live state transitions smoothly between mobile attendants and web venue operators.",
+        "solution": "Standardized NestJS API contracts and transactional PostgreSQL state transitions across both clients."
       }
     ],
     "metrics": [
-      { "label": "Modular Portfolio Sections", "value": "12" },
-      { "label": "TypeScript Strict Errors", "value": "0" },
-      { "label": "Target Frame Rate", "value": "60fps" }
+      { "label": "Stack Owned", "value": "Next.js · NestJS · PostgreSQL" },
+      { "label": "Leadership", "value": "Team & Client Lead" }
     ],
-    "teamSize": "Solo",
-    "duration": "Ongoing",
+    "teamSize": "Cross-functional Web, Mobile & QA Team",
+    "duration": "2024 – 2025",
     "learnings": [
-      "Enforcing Zod-first type inference eliminates drift between database records, API envelopes, and UI forms.",
-      "Centralizing constants, cache keys, and icon maps pays off immediately as the number of sections grows."
+      "Clear NestJS module boundaries and early client walkthroughs prevent costly mid-sprint scope churn."
     ],
-    "futureImprovements": [
-      "Add automated Playwright visual regression checks across dark and light modes at 375px and 1440px viewports."
-    ],
+    "futureImprovements": [],
     "gallery": [
       {
         "type": "image",
         "url": "/images/project-portfolio-cms-cover.jpg",
-        "caption": "Modular component system and config-driven content blocks built on Next.js App Router."
+        "caption": "Modular Next.js, NestJS, and PostgreSQL architecture powering ValetEase."
       }
     ],
     "demoVideo": null,
     "faqs": [
       {
-        "question": "What does it do?",
-        "answer": "It combines a high-craft public engineering portfolio with a secure, config-driven CMS for managing sections, uploads, and AI-assisted content."
-      },
-      {
-        "question": "How is it deployed?",
-        "answer": "Deployed as a standalone Next.js production build backed by MongoDB Atlas, Upstash Redis, and Cloudinary."
-      },
-      {
-        "question": "What security measures exist?",
-        "answer": "Zod validation on every endpoint, signed HTTP-only admin cookies, optional TOTP 2FA, login and public POST rate limiting, hashed IPs, CSP headers, and sanitized Markdown rendering."
+        "question": "What was my role on ValetEase?",
+        "answer": "I owned the Next.js frontend, NestJS backend, and PostgreSQL database while leading the team and managing client communication."
       }
     ],
     "testimonials": []
   },
   {
-    "id": "proj-llm-router-workbench",
-    "title": "Multi-Provider LLM Router & RAG Evaluation Workbench",
-    "slug": "multi-provider-llm-router-rag-evaluation-workbench",
+    "id": "proj-postforge-ai",
+    "title": "PostForge AI — Modular Portfolio & AI Automation Studio",
+    "slug": "postforge-ai-modular-portfolio-cms",
     "type": "personal",
-    "tagline": "Resilient TypeScript & Python gateway for routing prompts across OpenAI, Claude, and Gemini with key-pool cooldowns and groundedness scoring.",
+    "tagline": "Full-stack Next.js portfolio, CMS, Resume Studio, LinkedIn scheduler, Learning Coach, and multi-provider AI router backed by MongoDB & Redis.",
     "status": "published",
     "featured": true,
     "order": 3,
@@ -383,83 +289,803 @@
       "url": "/images/project-llm-eval-cover.jpg",
       "publicId": ""
     },
-    "startDate": "2025-09",
-    "endDate": "2026-02",
+    "startDate": "2026-01",
+    "endDate": null,
     "company": "",
-    "clientOrDomain": "Developer Tooling · Applied AI",
-    "projectUrl": null,
-    "repoUrl": null,
+    "clientOrDomain": "Open Architecture · Applied AI & CMS",
+    "projectUrl": "https://abhishek-garg-portfolio-pearl.vercel.app",
+    "repoUrl": "https://github.com/abhishekgargdev",
     "techStack": [
+      { "name": "Next.js", "iconKey": "nextjs", "category": "Frontend" },
       { "name": "TypeScript", "iconKey": "typescript", "category": "Languages" },
-      { "name": "Node.js", "iconKey": "nodejs", "category": "Backend & APIs" },
-      { "name": "Python", "iconKey": "python", "category": "Backend & AI Services" },
-      { "name": "OpenAI API", "iconKey": "openai", "category": "AI & LLM Orchestration" },
-      { "name": "Claude API", "iconKey": "claude", "category": "AI & LLM Orchestration" },
+      { "name": "Tailwind CSS", "iconKey": "tailwindcss", "category": "Frontend" },
+      { "name": "MongoDB", "iconKey": "mongodb", "category": "Data & Caching" },
+      { "name": "Mongoose", "iconKey": "mongoose", "category": "Data & Caching" },
+      { "name": "Upstash Redis", "iconKey": "upstash", "category": "Data & Caching" },
       { "name": "Gemini", "iconKey": "gemini", "category": "AI & LLM Orchestration" },
-      { "name": "Redis", "iconKey": "redis", "category": "Data & Caching" }
+      { "name": "Cloudinary", "iconKey": "cloudinary", "category": "Cloud & Media" }
     ],
-    "tags": ["LLM", "AI Engineering", "RAG", "TypeScript", "Node.js", "Redis"],
-    "overview": "A lightweight engineering workbench built to benchmark prompt variants, chunking strategies, and model fallback policies across **OpenAI**, **Anthropic Claude**, and **Google Gemini**.\n\nIt pairs a round-robin API key pool with Redis cooldown tracking (handling HTTP 429 quota spikes gracefully) and structured JSON output verification for deterministic downstream automation.",
-    "problemStatement": "Evaluating prompt and retrieval changes manually across multiple LLM providers is slow, inconsistent, and vulnerable to quota exhaustion when running batch regression datasets.",
-    "myRole": "Creator & Maintainer",
+    "tags": ["Next.js", "TypeScript", "MongoDB", "Redis", "RAG", "AI Engineering", "PWA"],
+    "overview": "**PostForge AI** is my production personal portfolio and full-stack automation platform engineered with strict layered architecture: thin Route Handlers, domain services, Mongoose repositories, Zod-inferred types, and Upstash Redis cache invalidation.\n\nIt includes a rotating multi-key AI router (Gemini, NVIDIA, Grok), a grounded RAG portfolio chatbot, an ATS Resume Studio (PDF/DOCX/TXT + JD matcher), LinkedIn Studio, Learning Coach, Mailboxes auto-cleanup, and an installable PWA with Web Push notifications.",
+    "problemStatement": "Static portfolios go stale fast, and managing LinkedIn publishing, tailored resumes, learning goals, and recruiter inquiries across separate tools creates constant context switching.",
+    "myRole": "Solo Architect & Full Stack Engineer",
     "responsibilities": [
-      "Built normalized request/response adapters for OpenAI, Claude, and Gemini with token and latency accounting.",
-      "Implemented Redis-backed round-robin key rotation with automatic 429 cooldown and dead-key quarantine.",
-      "Created batch RAG evaluation scripts scoring citation faithfulness and JSON schema adherence."
+      "Designed the layered Route -> Service -> Repository -> Model architecture with strict TypeScript and Zod schemas.",
+      "Built the rotating multi-key AI router with Redis cooldowns, RAG chatbot, and ATS Resume Studio.",
+      "Implemented stateless JWT + TOTP 2FA auth, Cloudinary uploads, PWA offline shell, and daily cron automation."
     ],
     "contributions": [
       {
-        "title": "Fault-Tolerant Key Pool & Cooldown Engine",
-        "description": "Designed a Redis-coordinated key rotation state machine that backs off rate-limited credentials automatically while failing over cleanly across providers.",
-        "impact": "TODO-VERIFY: Sustained uninterrupted batch eval runs across 1,000+ test prompts without manual restarts."
+        "title": "Rotating Multi-Provider AI Engine & Grounded Chatbot",
+        "description": "Built a multi-key Gemini/NVIDIA/Grok router with Redis cooldowns, Zod repair retries, and strict portfolio-grounded RAG answers.",
+        "impact": "Eliminates quota bottlenecks and keeps chatbot and AI drafting responses grounded in verified database records."
+      },
+      {
+        "title": "ATS Resume Studio & Generic Section CMS",
+        "description": "Created a server-side PDF/DOCX resume builder with JD matching alongside a config-driven CMS for all 12 portfolio sections.",
+        "impact": "Turns portfolio updates into instant ATS-ready resumes and zero-redeploy content releases."
       }
     ],
     "architecture": {
-      "summary": "Evaluation jobs submit normalized prompt payloads to the TypeScript router, which queries Redis for healthy provider keys, dispatches parallel requests with strict timeouts, validates JSON output against Zod schemas, and records latency and token metrics for side-by-side comparison.",
+      "summary": "Next.js App Router pages hydrate via cached services backed by MongoDB and Upstash Redis, while Edge middleware protects admin routes with signed httpOnly JWTs and CSRF origin verification.",
       "diagramImage": ""
     },
     "keyFeatures": [
-      "Single unified interface across OpenAI, Anthropic Claude, and Google Gemini",
-      "Redis-backed key rotation with automatic 429 cooldown and provider fallback",
-      "Strict Zod schema validation and retry-with-repair for structured JSON generation",
-      "Side-by-side latency, token cost, and groundedness comparison reports"
+      "Rotating multi-key Gemini, NVIDIA, and Grok AI orchestration",
+      "Grounded portfolio RAG chatbot with inquiry conversion",
+      "Server-side ATS PDF/DOCX Resume Studio with JD keyword analyzer",
+      "Installable PWA with offline shell, Web Push, and daily cron pipeline"
     ],
     "challenges": [
       {
-        "challenge": "Different providers return inconsistent error payloads and structured-output formatting quirks.",
-        "solution": "Standardized all provider exceptions into a single typed error taxonomy and added deterministic JSON extraction + Zod repair retries."
+        "challenge": "Preventing AI hallucinations and API quota exhaustion across automated daily jobs and interactive drafting.",
+        "solution": "Paired a Redis-backed round-robin key pool with strict Zod output schemas and database-only evidence grounding."
       }
     ],
     "metrics": [
-      { "label": "Providers Supported", "value": "3" },
-      { "label": "TODO-VERIFY: Eval Suite Cases", "value": "TODO-VERIFY: 250+" }
+      { "label": "Portfolio Sections", "value": "12" },
+      { "label": "API Endpoints", "value": "200+" },
+      { "label": "Strict TS Errors", "value": "0" }
     ],
     "teamSize": "Solo",
-    "duration": "6 mos",
+    "duration": "Ongoing",
     "learnings": [
-      "Measuring p95 latency alongside output accuracy exposes practical trade-offs that average benchmarks hide."
+      "Zod-first contracts shared between client forms, API handlers, and AI structured outputs keep large full-stack apps maintainable."
     ],
     "futureImprovements": [
-      "Add web UI diff viewer for inspecting prompt regression shifts across model versions."
+      "Expand automated Playwright visual regression coverage across mobile and desktop themes."
     ],
     "gallery": [
       {
         "type": "image",
         "url": "/images/project-llm-eval-cover.jpg",
-        "caption": "Multi-path LLM routing splitting requests cleanly across OpenAI, Claude, and Gemini adapters."
+        "caption": "Multi-provider AI routing and modular full-stack CMS platform."
       }
     ],
     "demoVideo": null,
     "faqs": [
       {
         "question": "What does it do?",
-        "answer": "It routes and benchmarks prompts across OpenAI, Claude, and Gemini with automated quota failover and structured output validation."
-      },
-      {
-        "question": "Why was it built?",
-        "answer": "To make cross-provider LLM reliability testing and RAG regression evaluation repeatable before shipping prompt changes to production."
+        "answer": "It unifies a dynamic Next.js engineering portfolio, grounded AI chatbot, ATS Resume Studio, LinkedIn scheduler, and daily automation engine in one codebase."
       }
     ],
+    "testimonials": []
+  },
+  {
+    "id": "proj-pathway-learning",
+    "title": "Pathway — AI-Guided Learning Platform",
+    "slug": "pathway-ai-guided-learning-platform",
+    "type": "personal",
+    "tagline": "AI curriculum generator with Zod-validated modules, Monaco Editor, browser-side Pyodide/TS Web Workers, and server-side Piston execution.",
+    "status": "published",
+    "featured": false,
+    "order": 4,
+    "cover": {
+      "url": "/images/project-ai-chatbot-cover.jpg",
+      "publicId": ""
+    },
+    "startDate": "2025-09",
+    "endDate": "2026-02",
+    "company": "",
+    "clientOrDomain": "EdTech · Applied AI",
+    "projectUrl": null,
+    "repoUrl": "https://github.com/abhishekgargdev",
+    "techStack": [
+      { "name": "Next.js", "iconKey": "nextjs", "category": "Frontend" },
+      { "name": "React", "iconKey": "react", "category": "Frontend" },
+      { "name": "TypeScript", "iconKey": "typescript", "category": "Languages" },
+      { "name": "Tailwind CSS", "iconKey": "tailwindcss", "category": "Frontend" },
+      { "name": "MongoDB", "iconKey": "mongodb", "category": "Data & Caching" },
+      { "name": "Gemini", "iconKey": "gemini", "category": "AI & LLM Orchestration" }
+    ],
+    "tags": ["Next.js", "React", "TypeScript", "AI Engineering", "EdTech", "RAG"],
+    "overview": "**Pathway** is an AI-guided technical learning platform built with **Next.js, React 19, TypeScript, Tailwind CSS v4, MongoDB, NextAuth.js, Google Gemini API, Monaco Editor, Piston API, and Pyodide Web Workers**.\n\nIt generates structured learning paths—complete with progressive modules, lessons, code examples, quizzes, and remediation content—using strict Zod schema validation and a prioritized MongoDB background generation queue.",
+    "problemStatement": "Self-directed learners struggle with unstructured tutorials and lack instant, interactive code execution alongside adaptive remediation when they miss quiz concepts.",
+    "myRole": "Solo Architect & Full Stack Engineer",
+    "responsibilities": [
+      "Built the AI curriculum engine using Google Gemini and strict Zod validation for structured lessons and quizzes.",
+      "Implemented dual code execution: browser-side Pyodide & TypeScript Web Workers for instant runs plus server-side Piston for judged challenges.",
+      "Designed a prioritized MongoDB generation queue with multi-key Gemini quota management."
+    ],
+    "contributions": [
+      {
+        "title": "Dual Browser & Server Code Execution",
+        "description": "Combined Web Workers (Pyodide + TypeScript) with Piston server judging for safe, zero-latency practice.",
+        "impact": "Delivered instant interactive feedback without overloading backend execution servers."
+      }
+    ],
+    "architecture": {
+      "summary": "Next.js client with Monaco Editor executes rapid experiments in browser Web Workers while judged tasks hit Piston and background workers drain a prioritized MongoDB AI generation queue.",
+      "diagramImage": ""
+    },
+    "keyFeatures": [
+      "Zod-validated AI curriculum generation (modules, lessons, quizzes, remediation)",
+      "Browser-side Pyodide & TypeScript execution via Web Workers",
+      "Server-side Piston execution for judged coding challenges",
+      "Prioritized MongoDB queue with multi-key Gemini quota rotation"
+    ],
+    "challenges": [
+      {
+        "challenge": "Generating deep multi-module curricula without hitting LLM rate limits or timing out HTTP requests.",
+        "solution": "Moved heavy generation into a prioritized MongoDB background queue backed by multi-key Gemini rotation."
+      }
+    ],
+    "metrics": [
+      { "label": "Execution Modes", "value": "2 (Web Worker + Piston)" },
+      { "label": "Schema Validation", "value": "100% Zod" }
+    ],
+    "teamSize": "Solo",
+    "duration": "6 mos",
+    "learnings": [
+      "Offloading Python/TS sandboxes to browser Web Workers dramatically improves responsiveness."
+    ],
+    "futureImprovements": [],
+    "gallery": [
+      {
+        "type": "image",
+        "url": "/images/project-ai-chatbot-cover.jpg",
+        "caption": "AI curriculum generation and interactive code execution platform."
+      }
+    ],
+    "demoVideo": null,
+    "faqs": [],
+    "testimonials": []
+  },
+  {
+    "id": "proj-soren-logistics",
+    "title": "Soren Logistics Platform",
+    "slug": "soren-logistics-platform",
+    "type": "live",
+    "tagline": "Logistics operations platform built with React, Laravel, and MySQL—owning frontend architecture, team coordination, and client delivery.",
+    "status": "published",
+    "featured": false,
+    "order": 5,
+    "cover": {
+      "url": "/images/project-studio-commerce-cover.jpg",
+      "publicId": ""
+    },
+    "startDate": "2023-07",
+    "endDate": "2024-06",
+    "company": "Talentelgia Technologies Pvt. Ltd.",
+    "clientOrDomain": "Logistics & Supply Chain",
+    "projectUrl": null,
+    "repoUrl": null,
+    "techStack": [
+      { "name": "React", "iconKey": "react", "category": "Frontend" },
+      { "name": "Laravel", "iconKey": "server", "category": "Backend & APIs" },
+      { "name": "MySQL", "iconKey": "sql", "category": "Data & Caching" },
+      { "name": "REST APIs", "iconKey": "rest", "category": "Backend & APIs" }
+    ],
+    "tags": ["React", "Laravel", "MySQL", "Logistics", "Team Lead"],
+    "overview": "Built at **Talentelgia Technologies**, **Soren Logistics** is a web-based logistics management system developed in **React, Laravel, and MySQL**.\n\nMy core responsibility was leading frontend engineering in **React**, coordinating the development team, and handling direct client communication from planning through release.",
+    "problemStatement": "Logistics coordinators needed a unified React web portal backed by Laravel and MySQL to manage shipments and operational workflows cleanly.",
+    "myRole": "Frontend Lead, Team Manager & Client Point of Contact",
+    "responsibilities": [
+      "Architected and built responsive React frontend modules integrated with Laravel REST APIs.",
+      "Managed sprint allocation across developers and coordinated code quality reviews.",
+      "Owned direct client communication, requirement refinement, and sprint demos."
+    ],
+    "contributions": [
+      {
+        "title": "React Frontend & Client Delivery Ownership",
+        "description": "Delivered modular React logistics screens and kept engineering execution aligned with client priorities.",
+        "impact": "Ensured predictable milestone delivery and clear stakeholder visibility."
+      }
+    ],
+    "architecture": {
+      "summary": "Single-page React frontend communicating with Laravel REST services and a relational MySQL database.",
+      "diagramImage": ""
+    },
+    "keyFeatures": [
+      "Modular React logistics & shipment dashboards",
+      "Laravel REST API integration with MySQL persistence",
+      "Structured team workflow and direct client sprint demos"
+    ],
+    "challenges": [],
+    "metrics": [
+      { "label": "Primary Ownership", "value": "React Frontend & Team" }
+    ],
+    "teamSize": "Multi-developer Squad",
+    "duration": "2023 – 2024",
+    "learnings": [],
+    "futureImprovements": [],
+    "gallery": [
+      {
+        "type": "image",
+        "url": "/images/project-studio-commerce-cover.jpg",
+        "caption": "Soren Logistics React + Laravel + MySQL platform."
+      }
+    ],
+    "demoVideo": null,
+    "faqs": [],
+    "testimonials": []
+  },
+  {
+    "id": "proj-uno-game-backend",
+    "title": "UNO Multiplayer Game Backend",
+    "slug": "uno-multiplayer-game-backend",
+    "type": "live",
+    "tagline": "Real-time multiplayer card game backend and REST/socket APIs engineered with Node.js and Express at Chicmic Studios.",
+    "status": "published",
+    "featured": false,
+    "order": 6,
+    "cover": {
+      "url": "/images/project-llm-eval-cover.jpg",
+      "publicId": ""
+    },
+    "startDate": "2026-02",
+    "endDate": "2026-05",
+    "company": "Chicmic Studios",
+    "clientOrDomain": "Gaming · Real-Time Backend",
+    "projectUrl": null,
+    "repoUrl": null,
+    "techStack": [
+      { "name": "Node.js", "iconKey": "nodejs", "category": "Backend & APIs" },
+      { "name": "Express.js", "iconKey": "express", "category": "Backend & APIs" },
+      { "name": "WebSockets", "iconKey": "websockets", "category": "Backend & APIs" },
+      { "name": "Redis", "iconKey": "redis", "category": "Data & Caching" }
+    ],
+    "tags": ["Node.js", "Express", "WebSockets", "Gaming", "Backend APIs"],
+    "overview": "At **Chicmic Studios**, I owned backend engineering and API design for the **UNO** multiplayer game—building clean, reliable endpoints and server-authoritative game logic for match rooms, turn sequencing, card validation, and player sessions.",
+    "problemStatement": "Multiplayer card games require strict server-side validation for deck shuffling, turn order, special action cards, and room synchronization so clients never desync.",
+    "myRole": "Senior Backend Engineer — Game APIs & Server State",
+    "responsibilities": [
+      "Designed and implemented backend game APIs in Node.js and Express.",
+      "Built server-authoritative room lifecycle, turn validation, and card-action rule enforcement.",
+      "Collaborated with frontend/game client developers to keep API payloads fast and deterministic."
+    ],
+    "contributions": [
+      {
+        "title": "Server-Authoritative Game Rules & Match APIs",
+        "description": "Implemented clean room management, turn transitions, and card validation APIs.",
+        "impact": "Provided predictable, cheat-resistant multiplayer game state across clients."
+      }
+    ],
+    "architecture": {
+      "summary": "Stateless Express APIs and real-time socket handlers backed by fast in-memory/Redis match state.",
+      "diagramImage": ""
+    },
+    "keyFeatures": [
+      "Matchmaking rooms and player session APIs",
+      "Server-validated card play, draw, reverse, and skip rules",
+      "Low-latency multiplayer turn synchronization"
+    ],
+    "challenges": [],
+    "metrics": [
+      { "label": "Ownership", "value": "100% Backend & APIs" }
+    ],
+    "teamSize": "Chicmic Game Squad",
+    "duration": "2026",
+    "learnings": [],
+    "futureImprovements": [],
+    "gallery": [
+      {
+        "type": "image",
+        "url": "/images/project-llm-eval-cover.jpg",
+        "caption": "Backend API architecture for multiplayer UNO gameplay."
+      }
+    ],
+    "demoVideo": null,
+    "faqs": [],
+    "testimonials": []
+  },
+  {
+    "id": "proj-drawal-management",
+    "title": "Drawal Management System",
+    "slug": "drawal-management-system",
+    "type": "live",
+    "tagline": "Cross-platform desktop & web drawal management application built with React, Node.js, Express, MySQL, and Electron.",
+    "status": "published",
+    "featured": false,
+    "order": 7,
+    "cover": {
+      "url": "/images/project-portfolio-cms-cover.jpg",
+      "publicId": ""
+    },
+    "startDate": "2023-03",
+    "endDate": "2024-04",
+    "company": "Talentelgia Technologies Pvt. Ltd.",
+    "clientOrDomain": "Operations · Desktop & Web",
+    "projectUrl": null,
+    "repoUrl": null,
+    "techStack": [
+      { "name": "React", "iconKey": "react", "category": "Frontend" },
+      { "name": "Node.js", "iconKey": "nodejs", "category": "Backend & APIs" },
+      { "name": "Express.js", "iconKey": "express", "category": "Backend & APIs" },
+      { "name": "MySQL", "iconKey": "sql", "category": "Data & Caching" },
+      { "name": "Electron.js", "iconKey": "react", "category": "Desktop" }
+    ],
+    "tags": ["React", "Node.js", "Express", "MySQL", "Electron", "Full Stack"],
+    "overview": "Developed at **Talentelgia Technologies**, the **Drawal Management System** combines **React, Node.js, Express, MySQL, and Electron** to deliver both web and installable desktop operational workflows.\n\nI served as **Full-Stack Developer, Team Leader, and Client Communicator**, owning backend APIs, MySQL schema design, Electron desktop packaging, and client coordination.",
+    "problemStatement": "Operations teams needed a unified desktop-capable tool to track drawal requests, approvals, and MySQL records without browser tab clutter.",
+    "myRole": "Full-Stack Developer, Team Leader & Client Communicator",
+    "responsibilities": [
+      "Built full-stack React UI, Express REST APIs, MySQL queries, and Electron desktop integration.",
+      "Led the development team through sprint planning, code reviews, and bug triage.",
+      "Communicated directly with the client on feature priorities and release sign-offs."
+    ],
+    "contributions": [],
+    "architecture": {
+      "summary": "Electron shell wrapping React views connected to Node.js/Express APIs and a MySQL relational store.",
+      "diagramImage": ""
+    },
+    "keyFeatures": [
+      "Cross-platform desktop experience via Electron + React",
+      "Relational MySQL persistence via Node.js & Express APIs",
+      "Team leadership and direct client milestone delivery"
+    ],
+    "challenges": [],
+    "metrics": [
+      { "label": "Role", "value": "Full Stack + Team Lead" }
+    ],
+    "teamSize": "Talentelgia Delivery Team",
+    "duration": "2023 – 2024",
+    "learnings": [],
+    "futureImprovements": [],
+    "gallery": [
+      {
+        "type": "image",
+        "url": "/images/project-portfolio-cms-cover.jpg",
+        "caption": "Drawal Management System built on React, Node.js, Express, MySQL, and Electron."
+      }
+    ],
+    "demoVideo": null,
+    "faqs": [],
+    "testimonials": []
+  },
+  {
+    "id": "proj-hubspot-hubstaff-sync",
+    "title": "HubSpot ↔ Hubstaff Data Sync Platform",
+    "slug": "hubspot-hubstaff-data-sync-platform",
+    "type": "live",
+    "tagline": "Next.js + HubSpot API integration platform cloning Hubstaff operational data into HubSpot CRM for streamlined client management.",
+    "status": "published",
+    "featured": false,
+    "order": 8,
+    "cover": {
+      "url": "/images/project-ai-chatbot-arch.jpg",
+      "publicId": ""
+    },
+    "startDate": "2024-02",
+    "endDate": "2024-11",
+    "company": "Talentelgia Technologies Pvt. Ltd.",
+    "clientOrDomain": "CRM Automation · API Integrations",
+    "projectUrl": null,
+    "repoUrl": null,
+    "techStack": [
+      { "name": "Next.js", "iconKey": "nextjs", "category": "Full Stack" },
+      { "name": "TypeScript", "iconKey": "typescript", "category": "Languages" },
+      { "name": "Webhooks", "iconKey": "webhooks", "category": "Payments & Integrations" },
+      { "name": "REST APIs", "iconKey": "rest", "category": "Backend & APIs" }
+    ],
+    "tags": ["Next.js", "HubSpot API", "Hubstaff", "CRM Sync", "Full Stack"],
+    "overview": "Engineered at **Talentelgia Technologies** using **Next.js and the HubSpot API**, this platform clones and synchronizes **Hubstaff** operational records into **HubSpot** so the client team can manage projects, time tracking, and customer data from one place.\n\nI led full-stack implementation, team coordination, and direct client communication.",
+    "problemStatement": "Client teams had to manually reconcile Hubstaff activity exports with HubSpot CRM records, creating delays and reporting discrepancies.",
+    "myRole": "Full-Stack Developer, Team Leader & Client Communicator",
+    "responsibilities": [
+      "Built Next.js full-stack sync pipelines integrating Hubstaff exports with HubSpot CRM APIs.",
+      "Designed field mappings, deduplication checks, and client management views.",
+      "Led team delivery and handled direct client feedback sessions."
+    ],
+    "contributions": [],
+    "architecture": {
+      "summary": "Next.js API routes orchestrating scheduled and on-demand synchronization between Hubstaff datasets and HubSpot CRM objects.",
+      "diagramImage": ""
+    },
+    "keyFeatures": [
+      "Automated Hubstaff-to-HubSpot entity cloning and sync",
+      "Unified Next.js management dashboard for client operators",
+      "Idempotent CRM record matching to prevent duplicates"
+    ],
+    "challenges": [],
+    "metrics": [
+      { "label": "Integrations", "value": "HubSpot + Hubstaff" }
+    ],
+    "teamSize": "Talentelgia Squad",
+    "duration": "2024",
+    "learnings": [],
+    "futureImprovements": [],
+    "gallery": [
+      {
+        "type": "image",
+        "url": "/images/project-ai-chatbot-arch.jpg",
+        "caption": "Hubstaff to HubSpot CRM data cloning workflow."
+      }
+    ],
+    "demoVideo": null,
+    "faqs": [],
+    "testimonials": []
+  },
+  {
+    "id": "proj-notion-addon",
+    "title": "NotionAddon — Workspace Productivity Extension",
+    "slug": "notion-addon-workspace-extension",
+    "type": "live",
+    "tagline": "Custom Next.js and Notion API integration extending workspace automation and structured data workflows for client teams.",
+    "status": "published",
+    "featured": false,
+    "order": 9,
+    "cover": {
+      "url": "/images/project-portfolio-cms-cover.jpg",
+      "publicId": ""
+    },
+    "startDate": "2024-05",
+    "endDate": "2024-12",
+    "company": "Talentelgia Technologies Pvt. Ltd.",
+    "clientOrDomain": "Productivity · Notion API",
+    "projectUrl": null,
+    "repoUrl": null,
+    "techStack": [
+      { "name": "Next.js", "iconKey": "nextjs", "category": "Full Stack" },
+      { "name": "TypeScript", "iconKey": "typescript", "category": "Languages" },
+      { "name": "REST APIs", "iconKey": "rest", "category": "Backend & APIs" }
+    ],
+    "tags": ["Next.js", "Notion API", "Full Stack", "Automation"],
+    "overview": "Built at **Talentelgia Technologies** with **Next.js and the Notion API**, **NotionAddon** extends Notion databases and pages with tailored automation and client-facing controls.\n\nI owned full-stack development and direct client communication throughout delivery.",
+    "problemStatement": "Teams using Notion as an operational hub needed custom workflows and UI controls not natively exposed in standard Notion views.",
+    "myRole": "Full-Stack Developer & Client Communicator",
+    "responsibilities": [
+      "Built Next.js frontend and server integrations against the official Notion API.",
+      "Partnered directly with the client to iterate on database sync and UI ergonomics."
+    ],
+    "contributions": [],
+    "architecture": {
+      "summary": "Next.js full-stack app authenticating with Notion OAuth/tokens and synchronizing structured workspace blocks and database properties.",
+      "diagramImage": ""
+    },
+    "keyFeatures": [
+      "Bi-directional Notion database & page property workflows",
+      "Responsive Next.js companion interface"
+    ],
+    "challenges": [],
+    "metrics": [
+      { "label": "Platform", "value": "Next.js + Notion API" }
+    ],
+    "teamSize": "Talentelgia Client Engagement",
+    "duration": "2024",
+    "learnings": [],
+    "futureImprovements": [],
+    "gallery": [
+      {
+        "type": "image",
+        "url": "/images/project-portfolio-cms-cover.jpg",
+        "caption": "NotionAddon built on Next.js and the Notion API."
+      }
+    ],
+    "demoVideo": null,
+    "faqs": [],
+    "testimonials": []
+  },
+  {
+    "id": "proj-realtypulse-pro",
+    "title": "RealtyPulsePro — Real Estate Operations & Analytics",
+    "slug": "realtypulse-pro-real-estate-platform",
+    "type": "live",
+    "tagline": "Multi-service real estate platform powered by React, Node.js, Express, and Python—owning full-stack delivery, team management, and client comms.",
+    "status": "published",
+    "featured": false,
+    "order": 10,
+    "cover": {
+      "url": "/images/project-studio-commerce-cover.jpg",
+      "publicId": ""
+    },
+    "startDate": "2024-08",
+    "endDate": "2025-10",
+    "company": "Talentelgia Technologies Pvt. Ltd.",
+    "clientOrDomain": "PropTech · Real Estate",
+    "projectUrl": null,
+    "repoUrl": null,
+    "techStack": [
+      { "name": "React", "iconKey": "react", "category": "Frontend" },
+      { "name": "Node.js", "iconKey": "nodejs", "category": "Backend & APIs" },
+      { "name": "Express.js", "iconKey": "express", "category": "Backend & APIs" },
+      { "name": "Python", "iconKey": "python", "category": "Backend & AI Services" }
+    ],
+    "tags": ["React", "Node.js", "Express", "Python", "PropTech", "Team Manager"],
+    "overview": "**RealtyPulsePro** is a full-stack real estate analytics and operations platform built at **Talentelgia Technologies** combining **React, Node.js, Express, and Python**.\n\nAs **Full-Stack Developer, Team Manager, and Client Point of Contact**, I coordinated engineering execution across Node.js web APIs and Python data-processing services while keeping client milestones on track.",
+    "problemStatement": "Real estate teams needed consolidated property intelligence and responsive workflows bridging web dashboards with Python processing pipelines.",
+    "myRole": "Full-Stack Developer, Team Manager & Client Communicator",
+    "responsibilities": [
+      "Developed React frontend modules and Node.js/Express REST APIs integrated with Python services.",
+      "Managed team tasks, pull request reviews, and cross-service integration testing.",
+      "Owned client demos, status reporting, and scope alignment."
+    ],
+    "contributions": [],
+    "architecture": {
+      "summary": "React SPA backed by Node.js/Express gateway services and specialized Python analytics workers.",
+      "diagramImage": ""
+    },
+    "keyFeatures": [
+      "Unified React real estate dashboards and property workflows",
+      "Hybrid Node.js/Express + Python backend architecture",
+      "Coordinated multi-developer sprint delivery"
+    ],
+    "challenges": [],
+    "metrics": [
+      { "label": "Stack", "value": "React · Node · Express · Python" }
+    ],
+    "teamSize": "Talentelgia Squad",
+    "duration": "2024 – 2025",
+    "learnings": [],
+    "futureImprovements": [],
+    "gallery": [
+      {
+        "type": "image",
+        "url": "/images/project-studio-commerce-cover.jpg",
+        "caption": "RealtyPulsePro full-stack React, Node.js, and Python architecture."
+      }
+    ],
+    "demoVideo": null,
+    "faqs": [],
+    "testimonials": []
+  },
+  {
+    "id": "proj-lic-enterprise-manager",
+    "title": "LIC Enterprise Manager",
+    "slug": "lic-enterprise-manager",
+    "type": "personal",
+    "tagline": "Five-tier RBAC insurance operations PWA with policy lifecycle workflows, commission calculations, CRM, claims tracking, and offline support.",
+    "status": "published",
+    "featured": false,
+    "order": 11,
+    "cover": {
+      "url": "/images/project-portfolio-cms-cover.jpg",
+      "publicId": ""
+    },
+    "startDate": "2025-04",
+    "endDate": "2025-08",
+    "company": "",
+    "clientOrDomain": "InsurTech · Enterprise RBAC PWA",
+    "projectUrl": null,
+    "repoUrl": "https://github.com/abhishekgargdev",
+    "techStack": [
+      { "name": "Next.js", "iconKey": "nextjs", "category": "Frontend" },
+      { "name": "TypeScript", "iconKey": "typescript", "category": "Languages" },
+      { "name": "MongoDB", "iconKey": "mongodb", "category": "Data & Caching" },
+      { "name": "Mongoose", "iconKey": "mongoose", "category": "Data & Caching" },
+      { "name": "Tailwind CSS", "iconKey": "tailwindcss", "category": "Frontend" }
+    ],
+    "tags": ["Next.js", "TypeScript", "MongoDB", "RBAC", "PWA"],
+    "overview": "**LIC Enterprise Manager** is an installable Progressive Web App built with **Next.js 15, TypeScript, MongoDB, Mongoose, TanStack Query, and Tailwind CSS**.\n\nIt models a **five-tier RBAC hierarchy**—covering regional administration, branch management, development officers, and field agents—with ownership-scoped queries, reusable policy templates, automated premium schedules, grace-period & late-fee tracking, configurable commissions, CRM, and claims processing.",
+    "problemStatement": "Insurance branch hierarchies and field agents lacked a unified mobile-ready system enforcing strict hierarchical data visibility while automating premium schedules and commission math.",
+    "myRole": "Solo Architect & Full Stack Engineer",
+    "responsibilities": [
+      "Designed a 5-tier RBAC system with ownership-scoped MongoDB queries and visual org hierarchy.",
+      "Built policy lifecycle workflows, automated premium schedules, grace-period tracking, and commission engines.",
+      "Added CRM, claims processing, task tracking, and service-worker offline caching."
+    ],
+    "contributions": [],
+    "architecture": {
+      "summary": "Next.js App Router + TanStack Query UI backed by Mongoose models enforcing hierarchical tenant/agent ownership scoping and service-worker offline fallback.",
+      "diagramImage": ""
+    },
+    "keyFeatures": [
+      "5-tier hierarchical RBAC with ownership-scoped queries",
+      "Policy lifecycle templates, premium schedules & late-fee tracking",
+      "Configurable commission calculations, CRM & claims processing",
+      "Installable PWA with offline fallback support"
+    ],
+    "challenges": [],
+    "metrics": [
+      { "label": "RBAC Hierarchy Tiers", "value": "5" }
+    ],
+    "teamSize": "Solo",
+    "duration": "5 mos",
+    "learnings": [],
+    "futureImprovements": [],
+    "gallery": [
+      {
+        "type": "image",
+        "url": "/images/project-portfolio-cms-cover.jpg",
+        "caption": "Five-tier RBAC insurance operations PWA."
+      }
+    ],
+    "demoVideo": null,
+    "faqs": [],
+    "testimonials": []
+  },
+  {
+    "id": "proj-finora-cashflow",
+    "title": "Finora — Expense & Cash Flow Manager",
+    "slug": "finora-expense-cashflow-manager",
+    "type": "personal",
+    "tagline": "Double-entry personal finance ledger with linked transfers, loan/repayment tracking, and Excel/Sheets import-export.",
+    "status": "published",
+    "featured": false,
+    "order": 12,
+    "cover": {
+      "url": "/images/project-studio-commerce-cover.jpg",
+      "publicId": ""
+    },
+    "startDate": "2025-02",
+    "endDate": "2025-05",
+    "company": "",
+    "clientOrDomain": "FinTech · Personal Finance",
+    "projectUrl": null,
+    "repoUrl": "https://github.com/abhishekgargdev",
+    "techStack": [
+      { "name": "Next.js", "iconKey": "nextjs", "category": "Frontend" },
+      { "name": "TypeScript", "iconKey": "typescript", "category": "Languages" },
+      { "name": "MongoDB", "iconKey": "mongodb", "category": "Data & Caching" },
+      { "name": "Tailwind CSS", "iconKey": "tailwindcss", "category": "Frontend" },
+      { "name": "Framer Motion", "iconKey": "framer", "category": "Frontend" }
+    ],
+    "tags": ["Next.js", "TypeScript", "MongoDB", "FinTech", "Double-Entry"],
+    "overview": "**Finora** is a double-entry-style expense and cash-flow manager built with **Next.js, TypeScript, MongoDB, Mongoose, Tailwind CSS, Framer Motion, and @base-ui/react**.\n\nBank transfers automatically generate linked debit and credit entries via shared reference IDs, paired with lending/borrowing repayment tracking, dynamic categories, and Excel/Sheets import-export.",
+    "problemStatement": "Simple expense trackers break down on bank-to-bank transfers and friend/business loans, distorting true cash-flow balances.",
+    "myRole": "Solo Architect & Full Stack Engineer",
+    "responsibilities": [
+      "Designed a double-entry-style ledger creating linked debit/credit transactions per transfer reference ID.",
+      "Implemented lending and borrowing workflows with running balances and chronological history.",
+      "Built dynamic category management and Excel/Sheets import-export."
+    ],
+    "contributions": [],
+    "architecture": {
+      "summary": "Next.js App Router + MongoDB ledger storing immutable reference-linked transfer pairs and loan repayment balances.",
+      "diagramImage": ""
+    },
+    "keyFeatures": [
+      "Double-entry-style linked debit/credit bank transfers",
+      "Lending & borrowing ledger with live balance tracking",
+      "Excel / Sheets import-export for data portability"
+    ],
+    "challenges": [],
+    "metrics": [
+      { "label": "Ledger Model", "value": "Double-Entry" }
+    ],
+    "teamSize": "Solo",
+    "duration": "4 mos",
+    "learnings": [],
+    "futureImprovements": [],
+    "gallery": [
+      {
+        "type": "image",
+        "url": "/images/project-studio-commerce-cover.jpg",
+        "caption": "Finora double-entry cash flow and lending manager."
+      }
+    ],
+    "demoVideo": null,
+    "faqs": [],
+    "testimonials": []
+  },
+  {
+    "id": "proj-vyas-real-estate",
+    "title": "Vyas Real Estate Platform",
+    "slug": "vyas-real-estate-platform",
+    "type": "personal",
+    "tagline": "Multi-audience real estate discovery, broker CRM kanban, KPI analytics, and visit scheduling platform in Next.js & TypeScript.",
+    "status": "published",
+    "featured": false,
+    "order": 13,
+    "cover": {
+      "url": "/images/project-portfolio-cms-cover.jpg",
+      "publicId": ""
+    },
+    "startDate": "2025-11",
+    "endDate": "2026-02",
+    "company": "",
+    "clientOrDomain": "PropTech · Multi-Audience SaaS",
+    "projectUrl": null,
+    "repoUrl": "https://github.com/abhishekgargdev",
+    "techStack": [
+      { "name": "Next.js", "iconKey": "nextjs", "category": "Frontend" },
+      { "name": "TypeScript", "iconKey": "typescript", "category": "Languages" },
+      { "name": "Tailwind CSS", "iconKey": "tailwindcss", "category": "Frontend" }
+    ],
+    "tags": ["Next.js", "TypeScript", "Tailwind CSS", "CRM", "PropTech"],
+    "overview": "**Vyas Real Estate** delivers a unified multi-audience experience covering public property discovery, broker CRM operations, and customer self-service using **Next.js 16, TypeScript, Tailwind CSS v4, shadcn/ui, Recharts, React Hook Form, and Zod**.",
+    "problemStatement": "Property portals rarely integrate public buyer discovery cleanly with broker KPI dashboards, kanban CRM pipelines, and scheduled site visits.",
+    "myRole": "Solo Architect & Full Stack Engineer",
+    "responsibilities": [
+      "Built public property discovery, galleries, saved-property flows, and visit scheduling.",
+      "Engineered broker KPI dashboards, CRM kanban/table views, revenue tracking, and type-safe Zod forms."
+    ],
+    "contributions": [],
+    "architecture": {
+      "summary": "Shared Next.js design system serving distinct public buyer, customer self-service, and broker CRM routes with Zod-validated forms.",
+      "diagramImage": ""
+    },
+    "keyFeatures": [
+      "Broker KPI dashboards with Recharts visualizations",
+      "CRM kanban & table lead pipelines with visit scheduling",
+      "Public property discovery and customer saved-property flows"
+    ],
+    "challenges": [],
+    "metrics": [
+      { "label": "Audiences Unified", "value": "3 (Public · Buyer · Broker)" }
+    ],
+    "teamSize": "Solo",
+    "duration": "4 mos",
+    "learnings": [],
+    "futureImprovements": [],
+    "gallery": [
+      {
+        "type": "image",
+        "url": "/images/project-portfolio-cms-cover.jpg",
+        "caption": "Vyas Real Estate multi-audience discovery and broker CRM."
+      }
+    ],
+    "demoVideo": null,
+    "faqs": [],
+    "testimonials": []
+  },
+  {
+    "id": "proj-task-journey-tracker",
+    "title": "Task Journey Tracker",
+    "slug": "task-journey-tracker",
+    "type": "personal",
+    "tagline": "Sprint progress and daily engineering task visibility dashboard powered by Next.js, TypeScript, and the Azure DevOps API.",
+    "status": "published",
+    "featured": false,
+    "order": 14,
+    "cover": {
+      "url": "/images/project-llm-eval-cover.jpg",
+      "publicId": ""
+    },
+    "startDate": "2025-07",
+    "endDate": "2025-09",
+    "company": "",
+    "clientOrDomain": "Developer Tooling · Azure DevOps",
+    "projectUrl": null,
+    "repoUrl": "https://github.com/abhishekgargdev",
+    "techStack": [
+      { "name": "Next.js", "iconKey": "nextjs", "category": "Frontend" },
+      { "name": "TypeScript", "iconKey": "typescript", "category": "Languages" },
+      { "name": "Azure DevOps", "iconKey": "azure-devops", "category": "Cloud & DevOps" }
+    ],
+    "tags": ["Next.js", "TypeScript", "Azure DevOps", "Developer Tooling"],
+    "overview": "**Task Journey Tracker** is a focused sprint and task-visibility dashboard built with **Next.js, TypeScript, and the Azure DevOps API** to simplify daily engineering status reviews in corporate teams.",
+    "problemStatement": "Nested Azure DevOps boards make quick daily engineering progress reviews noisy and time-consuming.",
+    "myRole": "Creator & Engineer",
+    "responsibilities": [
+      "Built Next.js + TypeScript views fetching and summarizing sprint work items from the Azure DevOps REST API."
+    ],
+    "contributions": [],
+    "architecture": {
+      "summary": "Next.js server routes querying Azure DevOps work-item APIs and presenting clean chronological task timelines.",
+      "diagramImage": ""
+    },
+    "keyFeatures": [
+      "Direct Azure DevOps sprint & task timeline integration",
+      "Streamlined daily review layout for engineering leads"
+    ],
+    "challenges": [],
+    "metrics": [
+      { "label": "Integration", "value": "Azure DevOps API" }
+    ],
+    "teamSize": "Solo",
+    "duration": "3 mos",
+    "learnings": [],
+    "futureImprovements": [],
+    "gallery": [
+      {
+        "type": "image",
+        "url": "/images/project-llm-eval-cover.jpg",
+        "caption": "Azure DevOps sprint and daily task visibility dashboard."
+      }
+    ],
+    "demoVideo": null,
+    "faqs": [],
     "testimonials": []
   }
 ]

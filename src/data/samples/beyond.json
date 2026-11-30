@@ -3,7 +3,7 @@
     "id": "beyond-himalayan-trails",
     "category": "travel",
     "title": "Sunrise Ridges & Mountain Escapes",
-    "description": "Early-morning ridge walks and mountain road trips that reset perspective after intense release cycles. (TODO-VERIFY: replace with your favorite trek or destination)",
+    "description": "Early-morning ridge walks and Himachal mountain road trips from Chandigarh and Haryana that reset perspective after intense production release cycles.",
     "images": [
       {
         "url": "/images/beyond-mountain-travel.jpg",
@@ -28,7 +28,7 @@
     "id": "beyond-badminton-sessions",
     "category": "sport",
     "title": "Evening Badminton & Court Rallies",
-    "description": "Fast-paced indoor rallies that keep reflexes sharp and serve as the best antidote to long days at the keyboard. (TODO-VERIFY: confirm your go-to sport)",
+    "description": "Fast-paced indoor badminton rallies that keep reflexes sharp and serve as the best antidote to long architecture and debugging sessions.",
     "images": [
       {
         "url": "/images/beyond-badminton-sport.jpg",
@@ -45,8 +45,8 @@
   {
     "id": "beyond-books-and-pour-over",
     "category": "book",
-    "title": "Systems Books, Essays & Slow Coffee",
-    "description": "Rotating between distributed systems classics, product thinking, and biographies—usually paired with black coffee and margin notes. (TODO-VERIFY: add your favorite book titles)",
+    "title": "Mathematics, Distributed Systems & Coffee",
+    "description": "Rooted in a Mathematics background from Kurukshetra University—enjoying deep dives on distributed systems, LLM reliability, and problem-solving over slow black coffee.",
     "images": [
       {
         "url": "/images/beyond-reading-coffee.jpg",
@@ -64,7 +64,7 @@
     "id": "beyond-acoustic-sessions",
     "category": "music",
     "title": "Late-Night Acoustic & Instrumental Playlists",
-    "description": "Unwinding with acoustic chords and deep instrumental playlists that anchor creative flow both on and off the clock. (TODO-VERIFY: customize with your music tastes or instrument)",
+    "description": "Unwinding after work with acoustic guitar melodies and calm instrumental playlists that keep creative focus flowing.",
     "images": [
       {
         "url": "/images/beyond-acoustic-music.jpg",
@@ -88,8 +88,8 @@
   {
     "id": "beyond-setup-and-craft",
     "category": "hobby",
-    "title": "Desk Craft, Keyboards & Visual Storytelling",
-    "description": "Tinkering with tactile mechanical keyboards, minimal workspace lighting, and clean visual framing during quiet weekends. (TODO-VERIFY: swap with your favorite personal hobby)",
+    "title": "AI Prototyping, Side Builds & Desk Craft",
+    "description": "Building open-source NestJS/FastAPI boilerplates, experimental AI tools like JARVIS and Pathway, and dialing in clean mechanical keyboard desk setups.",
     "images": [
       {
         "url": "/images/journey-ai-systems.jpg",
@@ -106,14 +106,14 @@
   {
     "id": "beyond-peer-mentoring",
     "category": "volunteering",
-    "title": "Mentoring Early-Career Engineers",
-    "description": "Volunteering time for portfolio reviews, mock interviews, and architecture walkthroughs with students and junior developers. (TODO-VERIFY: add specific communities or initiatives)",
+    "title": "Guest Speaking & Mentoring Engineers",
+    "description": "Invited as Distinguished Guest Speaker at Chandigarh University (Shield of Honor, 2022) and actively mentoring interns and junior engineers on clean TypeScript, React, and system design.",
     "images": [
       {
         "url": "/images/beyond-reading-coffee.jpg",
         "publicId": "",
         "alt": "Notebook with system diagrams prepared for an engineering mentoring session",
-        "caption": "Sketching practical system design notes for community office hours.",
+        "caption": "Sketching practical system design notes for mentoring and speaker sessions.",
         "aspectRatio": "landscape"
       }
     ],

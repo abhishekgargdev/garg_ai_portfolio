@@ -5,27 +5,28 @@
     "logo": "",
     "role": "Senior AI Engineer",
     "employmentType": "full-time",
-    "location": "Pune / India (TODO-VERIFY: city/mode)",
-    "start": "2026-06-01T00:00:00.000Z",
+    "location": "Pune, Maharashtra, India",
+    "start": "2026-06-25T00:00:00.000Z",
     "end": null,
-    "summary": "Architecting and scaling conversational AI chatbot backend platforms using Python microservices integrating OpenAI and Anthropic Claude, with CI/CD delivery and observability orchestrated on Azure DevOps.",
+    "summary": "Architecting backend systems for an AI-powered conversational chatbot serving financial services customers—building dialogue management, NLP pipelines, and scalable Python microservices integrating OpenAI GPT-4 and Anthropic Claude—while maintaining and evolving core production web products built on Vanilla JS, Node.js, and Express.",
     "achievements": [
-      "Architected a modular conversational AI chatbot backend powered by Python microservices orchestrating OpenAI and Anthropic Claude models with deterministic fallback routing.",
-      "Reduced median multi-turn response latency by TODO-VERIFY (e.g., 35%) through streaming inference pipelines, semantic caching, and prompt budget optimization.",
-      "Standardized prompt evaluation harnesses, guardrails, and structured tool-calling contracts, improving intent resolution accuracy to TODO-VERIFY (e.g., 94%+).",
-      "Automated microservice build, containerization, and staged rollout pipelines on Azure DevOps across TODO-VERIFY (e.g., 6+) production services."
+      "Architected core dialogue management, NLP processing pipelines, and API layers for an AI-powered conversational chatbot serving financial services customers in production.",
+      "Designed and shipped scalable Python microservices integrating OpenAI GPT-4 and Anthropic Claude APIs with internal business logic and sensitive financial data handling.",
+      "Maintained and enhanced core web product APIs and frontend workflows using Vanilla JavaScript, Node.js, and Express.js for dependable day-to-day customer operations.",
+      "Partnered cross-functionally with product and data science teams to refine conversation flows, evaluate model response quality, and harden production reliability."
     ],
     "technologies": [
-      { "name": "Python", "iconKey": "terminal" },
-      { "name": "OpenAI", "iconKey": "ai" },
-      { "name": "Anthropic Claude", "iconKey": "sparkles" },
-      { "name": "FastAPI / Microservices", "iconKey": "server" },
-      { "name": "Azure DevOps", "iconKey": "cloud" },
-      { "name": "Docker", "iconKey": "docker" },
+      { "name": "Python", "iconKey": "python" },
+      { "name": "OpenAI GPT-4", "iconKey": "openai" },
+      { "name": "Anthropic Claude", "iconKey": "claude" },
+      { "name": "FastAPI / Microservices", "iconKey": "fastapi" },
       { "name": "Node.js", "iconKey": "nodejs" },
-      { "name": "TypeScript", "iconKey": "typescript" }
+      { "name": "Express.js", "iconKey": "express" },
+      { "name": "Vanilla JavaScript", "iconKey": "javascript" },
+      { "name": "Azure DevOps", "iconKey": "azure-devops" },
+      { "name": "Docker", "iconKey": "docker" }
     ],
-    "projectsLinked": ["Enterprise Conversational AI Platform"],
+    "projectsLinked": ["Enterprise Conversational AI & Financial Platform"],
     "promotions": [],
     "companyUrl": "https://www.bajajfinserv.in",
     "order": 1
@@ -36,63 +37,91 @@
     "logo": "",
     "role": "Senior Software Engineer",
     "employmentType": "full-time",
-    "location": "Mohali, India (TODO-VERIFY: exact dates)",
-    "start": "2024-07-01T00:00:00.000Z",
-    "end": "2026-05-31T23:59:59.000Z",
-    "summary": "Led full-stack engineering across high-traffic MERN, Next.js, and Node.js products—owning API design, relational and document database performance, and frontend architecture for client-facing web platforms.",
+    "location": "Mohali, Punjab, India",
+    "start": "2026-01-14T00:00:00.000Z",
+    "end": "2026-05-20T23:59:59.000Z",
+    "summary": "Led end-to-end full-stack and backend architecture across AI wellness and real-time gaming products using React, Next.js, Node.js, Express, NestJS, PostgreSQL, and Redis—cutting deployment time by 30% while delivering Cuesz AI workflows and UNO multiplayer backend APIs.",
     "achievements": [
-      "Engineered and shipped TODO-VERIFY (e.g., 4+) end-to-end Next.js and Node.js applications serving TODO-VERIFY (e.g., 50k+ monthly active users).",
-      "Refactored MongoDB and PostgreSQL query layers with targeted compound indexes and Redis caching, cutting P95 API latency by TODO-VERIFY (e.g., 48%).",
-      "Established strict TypeScript, Zod validation, and reusable design-system primitives that accelerated feature delivery across a team of TODO-VERIFY (e.g., 6) engineers.",
-      "Partnered directly with product and QA stakeholders on technical discovery, code reviews, and zero-downtime cloud deployments."
+      "Engineered full-stack AI workflows for Cuesz (React, Node.js, Express), managing AI prompt pipelines for personalized workout plans, nutrition/food plans, and recovery restore programs.",
+      "Architected backend services and real-time REST/WebSocket APIs for the UNO multiplayer game, ensuring deterministic turn state and low-latency gameplay.",
+      "Integrated WebSockets (Socket.io), BullMQ message queues, HubSpot CRM, and Stripe/PayPal payment gateways while enforcing CI/CD standards that cut deployment time by 30%.",
+      "Mentored junior and mid-level engineers through structured code reviews, pair programming, JWT + RBAC security hardening, and Agile sprint leadership."
     ],
     "technologies": [
-      { "name": "Next.js", "iconKey": "nextjs" },
       { "name": "React", "iconKey": "react" },
-      { "name": "TypeScript", "iconKey": "typescript" },
+      { "name": "Next.js", "iconKey": "nextjs" },
       { "name": "Node.js", "iconKey": "nodejs" },
-      { "name": "MongoDB", "iconKey": "mongodb" },
+      { "name": "Express.js", "iconKey": "express" },
+      { "name": "NestJS", "iconKey": "nestjs" },
       { "name": "PostgreSQL", "iconKey": "postgresql" },
       { "name": "Redis", "iconKey": "redis" },
-      { "name": "AWS", "iconKey": "aws" }
+      { "name": "WebSockets", "iconKey": "websockets" }
     ],
-    "projectsLinked": ["Full-Stack SaaS Delivery Suite"],
+    "projectsLinked": ["Cuesz — AI Fitness, Nutrition & Recovery Platform", "UNO Multiplayer Game Backend"],
     "promotions": [],
     "companyUrl": "https://www.chicmicstudios.com",
     "order": 2
   },
   {
     "id": "exp-talentelgia",
-    "company": "Talentelgia Technologies",
+    "company": "Talentelgia Technologies Pvt. Ltd.",
     "logo": "",
     "role": "Senior Software Engineer L1",
     "employmentType": "full-time",
-    "location": "Mohali, India (TODO-VERIFY: exact dates)",
-    "start": "2022-01-10T00:00:00.000Z",
-    "end": "2024-06-30T23:59:59.000Z",
-    "summary": "Progressed across 5 engineering levels from Software Engineering Intern to Senior Software Engineer L1—building full-stack MERN applications, mentoring junior engineers, and leading module architecture.",
+    "location": "Mohali, Punjab, India",
+    "start": "2022-01-03T00:00:00.000Z",
+    "end": "2025-12-30T23:59:59.000Z",
+    "summary": "Progressed across 5 engineering levels from Software Engineering Intern to Senior Software Engineer L1 over nearly 4 years—leading teams, owning direct client communication, and shipping high-traffic full-stack products across React, Next.js, Node.js, NestJS, Laravel, Electron, PostgreSQL, MySQL, and MongoDB.",
     "achievements": [
-      "Earned 4 consecutive promotions across 5 career levels from Intern to Senior Software Engineer L1 within TODO-VERIFY (e.g., 2.5 years) based on delivery ownership.",
-      "Delivered TODO-VERIFY (e.g., 10+) production MERN features including real-time dashboards, role-based admin consoles, and third-party webhook integrations.",
-      "Improved frontend Core Web Vitals and bundle efficiency by TODO-VERIFY (e.g., 30%) through code-splitting, memoized state flows, and API pagination.",
-      "Mentored TODO-VERIFY (e.g., 5+) interns and junior engineers via structured PR reviews, architecture walkthroughs, and onboarding playbooks."
+      "Achieved 40% faster application load times and 99.9% production uptime across concurrent SaaS, logistics, real estate, and fintech client engagements through Redis caching and query indexing.",
+      "Led team delivery and direct client communication across Soren Logistics (React/Laravel/MySQL), ValetEase Parking (Next.js/React Native/NestJS/PostgreSQL), Drawal Management System (React/Node/Express/MySQL/Electron), HubSpot-Hubstaff Sync, NotionAddon, and RealtyPulsePro.",
+      "Integrated global payment gateways (Stripe, Paddle, PayPal, Razorpay) and transactional email delivery via Nodemailer and SendGrid across multi-tenant client products.",
+      "Recognized with 4 consecutive honors—Bright Beginner (2023), IT Team Spirit of the Quarter (Q2 2023–24), Valuable Contributor (Q1 2024), and Outstanding Achiever (Q2 2024)—while mentoring junior engineers."
     ],
     "technologies": [
       { "name": "React", "iconKey": "react" },
+      { "name": "Next.js", "iconKey": "nextjs" },
       { "name": "Node.js", "iconKey": "nodejs" },
-      { "name": "Express", "iconKey": "server" },
-      { "name": "MongoDB", "iconKey": "mongodb" },
+      { "name": "NestJS", "iconKey": "nestjs" },
       { "name": "TypeScript", "iconKey": "typescript" },
-      { "name": "Tailwind CSS", "iconKey": "tailwind" },
-      { "name": "Git", "iconKey": "git" }
+      { "name": "PostgreSQL", "iconKey": "postgresql" },
+      { "name": "MongoDB", "iconKey": "mongodb" },
+      { "name": "MySQL", "iconKey": "sql" }
     ],
-    "projectsLinked": ["Enterprise MERN Portals"],
+    "projectsLinked": [
+      "ValetEase Parking Management Platform",
+      "Soren Logistics Platform",
+      "Drawal Management System",
+      "HubSpot ↔ Hubstaff Data Sync Platform",
+      "NotionAddon Workspace Extension",
+      "RealtyPulsePro Real Estate Platform"
+    ],
     "promotions": [
-      { "level": "Intern", "date": "Jan 2022", "note": "MERN onboarding & UI modules (TODO-VERIFY)" },
-      { "level": "Trainee", "date": "Jul 2022", "note": "Full-stack feature delivery (TODO-VERIFY)" },
-      { "level": "Associate SE", "date": "Jan 2023", "note": "Owned REST API & React modules (TODO-VERIFY)" },
-      { "level": "Software Engineer", "date": "Jul 2023", "note": "Cross-project delivery & PR reviews (TODO-VERIFY)" },
-      { "level": "Senior SE L1", "date": "Jan 2024", "note": "Architecture lead & mentoring (TODO-VERIFY)" }
+      {
+        "level": "Software Intern",
+        "date": "Jan 2022 – Jun 2022",
+        "note": "Completed 6-month MERN & full-stack internship with Internship Completion Certificate"
+      },
+      {
+        "level": "Junior Software Engineer",
+        "date": "Jul 2022 – Jun 2023",
+        "note": "Owned React & Node.js modules; awarded 2023 R&R Bright Beginner Certificate"
+      },
+      {
+        "level": "Software Engineer L1",
+        "date": "Jul 2023 – Jun 2024",
+        "note": "Led frontend & full-stack client builds; won IT Team Spirit, Valuable Contributor & Outstanding Achiever"
+      },
+      {
+        "level": "Software Engineer L2",
+        "date": "Jul 2024 – Jun 2025",
+        "note": "Team leader & client communicator across Next.js, NestJS, PostgreSQL & Electron platforms"
+      },
+      {
+        "level": "Senior Software Engineer L1",
+        "date": "Jul 2025 – Dec 2025",
+        "note": "Architected multi-project client systems, mentored squads & drove zero-defect Agile delivery"
+      }
     ],
     "companyUrl": "https://www.talentelgia.com",
     "order": 3

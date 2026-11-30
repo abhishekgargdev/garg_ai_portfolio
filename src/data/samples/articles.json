@@ -10,7 +10,7 @@
     "readingTime": 6,
     "publishedAt": "2026-02-18T09:00:00.000Z",
     "status": "published",
-    "linkedinUrl": "https://www.linkedin.com/in/abhishekgarg/",
+    "linkedinUrl": "https://www.linkedin.com/in/abhishek-garg-89b9611b3",
     "seo": {
       "title": "Fault-Tolerant Multi-Provider LLM Gateways in Node.js",
       "description": "Production architecture patterns for multi-key rotation, cooldown circuits, and strict Zod validation on LLM outputs.",
@@ -34,7 +34,7 @@
     "readingTime": 5,
     "publishedAt": "2026-01-24T10:30:00.000Z",
     "status": "published",
-    "linkedinUrl": "https://www.linkedin.com/in/abhishekgarg/",
+    "linkedinUrl": "https://www.linkedin.com/in/abhishek-garg-89b9611b3",
     "seo": {
       "title": "Sub-50ms Reads with Next.js App Router & Upstash Redis",
       "description": "Tag-based Redis caching and instant invalidation patterns for Next.js App Router applications.",
@@ -82,7 +82,7 @@
     "readingTime": 4,
     "publishedAt": "2025-11-05T11:00:00.000Z",
     "status": "published",
-    "linkedinUrl": "https://www.linkedin.com/in/abhishekgarg/",
+    "linkedinUrl": "https://www.linkedin.com/in/abhishek-garg-89b9611b3",
     "seo": {
       "title": "Clean Layered Architecture in Next.js App Router",
       "description": "Structure Next.js API routes cleanly using thin handlers, domain services, repositories, and Zod single-source types.",

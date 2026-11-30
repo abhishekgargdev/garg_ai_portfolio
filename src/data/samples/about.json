@@ -1,5 +1,5 @@
 {
-  "summary": "I am a **Senior Software Engineer** currently working as a **Senior AI Engineer at Bajaj Finserv**, where I architect and ship LLM-powered product workflows backed by dependable full-stack systems.\n\nOver the course of my engineering career across Talentelgia, Chicmic Studios, and Bajaj Finserv, I have specialized in the **MERN stack, Next.js, TypeScript, and Node.js**, designing high-throughput APIs, cleanly layered databases with MongoDB and PostgreSQL, and responsive front-end applications.\n\nI care deeply about maintainability, measurable latency, and pragmatic system design—turning ambitious AI concepts into production software that engineering teams can operate with confidence.",
+  "summary": "I am **Abhishek Garg**, a **Senior Software Engineer** currently serving as a **Senior AI Engineer at Bajaj Finserv**, where I architect production-grade conversational AI systems powered by Python microservices, OpenAI GPT-4, and Anthropic Claude alongside reliable Vanilla JS, Node.js, and Express product workflows.\n\nFrom Kaithal, Haryana to leading cross-functional engineering squads across **Talentelgia Technologies**, **Chicmic Studios**, and **Bajaj Finserv**, I have spent 4+ years building high-traffic full-stack applications across the **MERN stack, Next.js, NestJS, TypeScript, Laravel, PostgreSQL, MySQL, and Redis**. At Talentelgia, I progressed through **5 career levels—from Software Intern to Senior Software Engineer L1**—while managing teams, owning client communication, and delivering measurable outcomes including a **40% faster load time** and **99.9% production uptime**.\n\nArmed with an **MCA from Chandigarh University (8.06 CGPA)** and a **B.A. in Mathematics from Kurukshetra University (1st Rank in Mathematics, 2nd Overall)**, I combine mathematical rigor with pragmatic system design to turn complex product and AI ideas into clean, dependable software.",
   "highlights": [
     {
       "label": "Years Experience",
@@ -7,56 +7,57 @@
       "suffix": "+"
     },
     {
-      "label": "Production Projects",
-      "value": 20,
+      "label": "Production & AI Projects",
+      "value": 15,
       "suffix": "+"
     },
     {
-      "label": "Core Technologies",
-      "value": 10,
-      "suffix": "+"
+      "label": "Career Promotions",
+      "value": 5,
+      "suffix": " Levels"
     },
     {
-      "label": "Engineering Orgs",
-      "value": 3,
-      "suffix": ""
+      "label": "Load Time Reduction",
+      "value": 40,
+      "suffix": "%"
     }
   ],
   "strengths": [
     {
       "title": "Applied AI & LLM Systems",
-      "description": "Multi-provider LLM orchestration, structured output validation, RAG pipelines, and resilient rate-limit fallbacks.",
+      "description": "Architecting conversational AI backends, Python microservices, OpenAI GPT-4 & Anthropic Claude integrations, RAG pipelines, and prompt orchestration.",
       "icon": "cpu"
     },
     {
       "title": "Full-Stack Architecture",
-      "description": "End-to-end Next.js App Router, React, and TypeScript systems engineered with strict layering and predictable state.",
+      "description": "Shipping scalable React, Next.js, TypeScript, Electron, and React Native interfaces backed by Node.js, Express, NestJS, and Laravel.",
       "icon": "layers"
     },
     {
-      "title": "Backend & API Reliability",
-      "description": "Node.js services, MongoDB and PostgreSQL indexing, Redis caching, and secure authentication built for scale.",
+      "title": "Databases & Distributed Caching",
+      "description": "Designing high-throughput MongoDB, PostgreSQL, and MySQL schemas with Redis caching, WebSockets, and BullMQ message queues.",
       "icon": "server"
     },
     {
-      "title": "Cloud & Delivery Discipline",
-      "description": "Containerized Docker workflows, AWS deployments, automated validation, and performance-conscious UI delivery.",
+      "title": "Engineering Leadership & Delivery",
+      "description": "Leading agile teams, owning direct client communication, mentoring developers, and automating CI/CD deployments with Docker and Azure DevOps.",
       "icon": "shield"
     }
   ],
   "currentFocus": [
-    "Production LLM orchestration & multi-provider routing at Bajaj Finserv",
-    "Next.js App Router streaming & edge-cached full-stack architecture",
-    "High-reliability Node.js, TypeScript, MongoDB & PostgreSQL pipelines",
-    "Observability, evaluation harnesses & low-latency AI UX patterns"
+    "Production conversational AI & multi-model LLM routing at Bajaj Finserv",
+    "Maintaining scalable Node.js, Express & Vanilla JS financial product APIs",
+    "Next.js App Router, TypeScript, PostgreSQL & MongoDB full-stack architecture",
+    "Low-latency RAG evaluation, guardrails & resilient backend observability"
   ],
-  "location": "India (TODO-VERIFY: City)",
+  "location": "Kaithal, Haryana, India (Working in Pune · Open to Relocation)",
   "languages": [
     "English",
     "Hindi"
   ],
   "funFacts": [
-    "TODO-VERIFY: Add a personal engineering or hobby fun fact in Admin About settings.",
-    "Prefers strict TypeScript, clear architecture boundaries, and zero-flake deployments."
+    "Awarded the Shield of Honor and invited as Distinguished Guest Speaker at Chandigarh University (2022) after placing Top 5 nationally for a JARVIS AI assistant project.",
+    "Ranked 1st in Mathematics and 2nd Overall in aggregate during B.A. at Kurukshetra University after schooling at Gurukul Kurukshetra.",
+    "Earned 4 consecutive recognitions at Talentelgia Technologies—Bright Beginner, IT Team Spirit of the Quarter, Valuable Contributor, and Outstanding Achiever."
   ]
 }

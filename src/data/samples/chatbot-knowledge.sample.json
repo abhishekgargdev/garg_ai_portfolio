@@ -1,106 +1,106 @@
 [
   {
     "question": "Who is Abhishek Garg?",
-    "answer": "Abhishek Garg is a Senior AI and Full Stack Engineer specializing in MERN, Next.js, TypeScript, Node.js, and production LLM integrations.",
+    "answer": "Abhishek Garg is a Senior AI Engineer at Bajaj Finserv and Senior Full Stack Software Engineer with 4+ years of experience across React, Next.js, Node.js, NestJS, TypeScript, Python microservices, and production LLM systems.",
     "tags": ["bio", "profile", "intro"],
     "active": true,
     "visibility": "public"
   },
   {
     "question": "What is Abhishek's core tech stack?",
-    "answer": "His primary stack includes TypeScript, Next.js (App Router), React, Node.js, Express, MongoDB, Mongoose, Upstash Redis, Tailwind CSS, and LLM orchestration with Gemini, OpenAI, and multi-provider routing.",
+    "answer": "His primary stack includes React.js, Next.js, TypeScript, JavaScript (ES6+), Node.js, Express.js, NestJS, Python (FastAPI), PostgreSQL, MongoDB, MySQL, Redis, Docker, AWS, Azure DevOps, and LLM APIs (OpenAI GPT-4, Anthropic Claude, Google Gemini).",
     "tags": ["skills", "stack", "technologies"],
     "active": true,
     "visibility": "public"
   },
   {
     "question": "How many years of engineering experience does Abhishek have?",
-    "answer": "Abhishek is a Senior Full Stack & AI Engineer. Exact total years and career start date are maintained in the live Career Clock and Experience timeline (TODO-VERIFY exact start date in Admin Profile).",
+    "answer": "Abhishek has 4+ years of industry experience since January 2022—spanning Talentelgia Technologies (Jan 2022 – Dec 2025 across 5 levels from Intern to Senior SE L1), Chicmic Studios (Jan – May 2026), and Bajaj Finserv (Jun 2026 – Present).",
     "tags": ["experience", "years", "seniority"],
     "active": true,
     "visibility": "public"
   },
   {
-    "question": "Is Abhishek open to new opportunities or freelance work?",
-    "answer": "Abhishek's live availability status is listed in his Profile availability badge. For specific timelines, roles, or advisory engagements, please send him a direct message here.",
-    "tags": ["availability", "hiring", "work", "freelance"],
+    "question": "Is Abhishek open to new opportunities or relocation?",
+    "answer": "Yes, Abhishek is open to relocation across India and senior AI / Full Stack engineering or advisory opportunities. You can send him a direct inquiry right through this chat or the Contact section.",
+    "tags": ["availability", "hiring", "work", "relocation"],
     "active": true,
     "visibility": "public"
   },
   {
-    "question": "Where is Abhishek based and does he work remotely?",
-    "answer": "Abhishek is based in India (TODO-VERIFY exact city and remote/relocation preference in Admin Profile) and collaborates with distributed teams across time zones.",
-    "tags": ["location", "remote", "timezone"],
+    "question": "Where is Abhishek from and where is he based?",
+    "answer": "Abhishek is from Kaithal, Haryana, India, and is currently working in Pune, Maharashtra (with prior engineering stints in Mohali, Punjab). He is open to relocation and remote collaboration.",
+    "tags": ["location", "kaithal", "pune", "remote"],
     "active": true,
     "visibility": "public"
   },
   {
     "question": "What kind of AI and LLM systems has Abhishek built?",
-    "answer": "He builds production LLM workflows including retrieval-augmented generation (RAG), multi-provider API key rotation and fallback routers, structured Zod-validated extraction, ATS resume pipelines, and conversational assistants.",
+    "answer": "At Bajaj Finserv he builds conversational AI chatbot backends using Python microservices, OpenAI GPT-4, and Anthropic Claude. At Chicmic Studios he built Cuesz AI prompt workflows for workout, food, and restore plans, alongside independent projects like PostForge AI and Pathway.",
     "tags": ["ai", "llm", "rag", "agents"],
     "active": true,
     "visibility": "public"
   },
   {
-    "question": "Does Abhishek build end-to-end Next.js and MERN applications?",
-    "answer": "Yes. He architects full-stack systems from MongoDB schema design and Redis caching layers to Next.js App Router API routes, authentication, background cron jobs, and responsive React interfaces.",
-    "tags": ["nextjs", "mern", "fullstack", "architecture"],
+    "question": "What key company projects has Abhishek delivered?",
+    "answer": "Across Talentelgia, Chicmic Studios, and Bajaj Finserv, he delivered Soren Logistics (React/Laravel/MySQL), ValetEase Parking (Next.js/NestJS/PostgreSQL/React Native), Drawal Management System (React/Node/Express/MySQL/Electron), HubSpot-Hubstaff Sync, NotionAddon, RealtyPulsePro, Cuesz AI, UNO Game Backend, and Bajaj Finserv's Conversational AI & Node/Express web products.",
+    "tags": ["projects", "company", "fullstack"],
     "active": true,
     "visibility": "public"
   },
   {
     "question": "How can I download Abhishek's resume?",
-    "answer": "You can download his latest ATS-friendly PDF resume directly through the Resume link on the portfolio or by asking me for the resume link.",
+    "answer": "You can download his latest ATS-friendly PDF, DOCX, or plain-text resume from the Resume page (/resume) or via the Download Resume button in the hero section.",
     "tags": ["resume", "cv", "pdf"],
     "active": true,
     "visibility": "public"
   },
   {
     "question": "How do I contact Abhishek directly?",
-    "answer": "You can send a message right inside this chat (I will confirm your details before sending) or use the Contact section on the portfolio. He typically replies within 24 hours.",
+    "answer": "You can send a message right inside this chat (I will confirm your details before sending), email abhishekgarg959@gmail.com, or use the Contact section on the portfolio. He typically replies within 24 hours.",
     "tags": ["contact", "email", "message"],
     "active": true,
     "visibility": "public"
   },
   {
     "question": "What are Abhishek's notice period and expected compensation?",
-    "answer": "Notice period and compensation details are discussed directly with Abhishek (TODO-VERIFY public notice period policy if you want it shared). I can forward your inquiry to him right now.",
+    "answer": "Notice period and compensation details are discussed directly with Abhishek based on role scope and location. I can forward your inquiry to him right now.",
     "tags": ["notice-period", "salary", "compensation", "hiring"],
     "active": true,
     "visibility": "public"
   },
   {
     "question": "Does Abhishek write technical articles?",
-    "answer": "Yes, Abhishek publishes engineering articles on full-stack architecture, Next.js performance, TypeScript patterns, and production AI systems in the Articles section.",
+    "answer": "Yes, Abhishek publishes engineering articles on multi-provider LLM gateways, Next.js + Upstash Redis caching, MongoDB indexing, and clean layered TypeScript architecture in the Articles section.",
     "tags": ["articles", "blog", "writing"],
     "active": true,
     "visibility": "public"
   },
   {
     "question": "What is Abhishek's educational background?",
-    "answer": "His formal degrees and academic credentials are listed in the Education section of the portfolio (TODO-VERIFY institution, degree, and graduation year in Admin Education).",
-    "tags": ["education", "degree", "college"],
+    "answer": "Abhishek holds an MCA from Chandigarh University (2020–2022, 8.06 CGPA, Shield of Honor & CUCAT Scholar), a B.A. in Mathematics from Kurukshetra University (2017–2020, 71% Distinction, 1st in Mathematics & 2nd Overall), and completed Class X (8.1 CGPA) & XII (68%) at Gurukul Kurukshetra.",
+    "tags": ["education", "degree", "college", "mca"],
     "active": true,
     "visibility": "public"
   },
   {
-    "question": "Has Abhishek earned cloud or engineering certifications?",
-    "answer": "Published certifications and verifiable credential links are listed in the Certifications section (TODO-VERIFY active certification IDs and dates in Admin Certifications).",
-    "tags": ["certifications", "credentials"],
+    "question": "What awards and certifications has Abhishek earned?",
+    "answer": "He earned the Shield of Honor (Chandigarh University, 2022), 1st Rank in Math & 2nd Overall (Kurukshetra University), 4 Talentelgia awards (Bright Beginner, IT Team Spirit of the Quarter, Valuable Contributor, Outstanding Achiever), and 12 certifications across AWS, Docker/Kubernetes, DevOps, Python, MERN, Go, and SQL.",
+    "tags": ["certifications", "awards", "achievements"],
     "active": true,
     "visibility": "public"
   },
   {
     "question": "What role types is Abhishek most interested in?",
-    "answer": "Senior / Staff Full Stack Engineer, Senior AI Engineer, and Founding Engineer roles involving TypeScript, Next.js, Node.js, and production AI systems (TODO-VERIFY exact target role list).",
+    "answer": "Senior Software Engineer, Senior AI / LLM Engineer, Lead Full Stack Engineer, and Founding Engineer roles working with TypeScript, React, Next.js, Node.js, NestJS, Python, and production AI systems.",
     "tags": ["roles", "career", "hiring"],
     "active": true,
     "visibility": "public"
   },
   {
-    "question": "Can Abhishek help with architecture reviews or technical consulting?",
-    "answer": "Yes, he considers selective architecture reviews and AI integration advisory engagements depending on schedule (TODO-VERIFY consulting availability). Share your project details via the message flow and he will respond.",
-    "tags": ["consulting", "advisory", "architecture"],
+    "question": "Where can I find Abhishek's GitHub and LinkedIn?",
+    "answer": "You can connect with Abhishek on LinkedIn (linkedin.com/in/abhishek-garg-89b9611b3) and explore his code on GitHub (github.com/abhishekgargdev).",
+    "tags": ["github", "linkedin", "socials"],
     "active": true,
     "visibility": "public"
   }

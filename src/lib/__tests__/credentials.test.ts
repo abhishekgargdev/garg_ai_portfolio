@@ -79,12 +79,12 @@ test('filterAndSortCertifications filters by issuer and sorts newest/oldest', ()
   assert.ok(Date.parse(newest[0].issueDate) >= Date.parse(newest[newest.length - 1].issueDate));
   assert.ok(Date.parse(oldest[0].issueDate) <= Date.parse(oldest[oldest.length - 1].issueDate));
 
-  const awsOnly = filterAndSortCertifications(parsed, 'Amazon Web Services', 'newest');
-  assert.equal(awsOnly.length, 1);
-  assert.equal(awsOnly[0].issuer, 'Amazon Web Services');
+  const cuOnly = filterAndSortCertifications(parsed, 'Chandigarh University', 'newest');
+  assert.equal(cuOnly.length, 1);
+  assert.equal(cuOnly[0].issuer, 'Chandigarh University');
 
   const issuers = getUniqueIssuers(parsed);
-  assert.equal(issuers.length, 4);
+  assert.equal(issuers.length, 5);
 });
 
 test('parseMetricForCountUp handles integer metrics with prefix/suffix and non-numeric values', () => {

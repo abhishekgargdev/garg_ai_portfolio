@@ -5,13 +5,19 @@
     {
       "platform": "github",
       "label": "GitHub",
-      "url": "TODO-VERIFY: https://github.com/abhishekgarg",
+      "url": "https://github.com/abhishekgargdev",
       "visible": true
     },
     {
       "platform": "linkedin",
       "label": "LinkedIn",
-      "url": "TODO-VERIFY: https://linkedin.com/in/abhishekgarg",
+      "url": "https://www.linkedin.com/in/abhishek-garg-89b9611b3",
+      "visible": true
+    },
+    {
+      "platform": "website",
+      "label": "Portfolio",
+      "url": "https://abhishek-garg-portfolio-pearl.vercel.app",
       "visible": true
     },
     {
@@ -31,6 +37,7 @@
     "skills",
     "achievements",
     "certifications",
+    "testimonials",
     "articles",
     "contact"
   ],
@@ -44,16 +51,19 @@
     "skills": true,
     "achievements": true,
     "certifications": true,
+    "testimonials": true,
     "articles": true,
     "contact": true
   },
   "seo": {
     "title": "Abhishek Garg — Senior AI & Full Stack Engineer",
-    "description": "Portfolio of Abhishek Garg, Senior AI / Full Stack Engineer specializing in MERN, Next.js, TypeScript, Node.js, and production LLM integrations.",
+    "description": "Portfolio of Abhishek Garg, Senior AI Engineer at Bajaj Finserv & Senior Full Stack Developer specializing in MERN, Next.js, TypeScript, Node.js, NestJS, Python, and production LLM systems.",
     "keywords": [
       "Abhishek Garg",
-      "Senior Full Stack Engineer",
-      "AI Engineer",
+      "Senior Software Engineer",
+      "Senior AI Engineer",
+      "Bajaj Finserv",
+      "Full Stack Developer",
       "Next.js",
       "TypeScript",
       "Node.js",
@@ -61,6 +71,6 @@
       "LLM Integrations"
     ],
     "ogImage": "/opengraph-image",
-    "jobTitle": "Senior AI / Full Stack Engineer"
+    "jobTitle": "Senior AI & Full Stack Engineer"
   }
 }

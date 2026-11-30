@@ -55,13 +55,19 @@ export const DEFAULT_SOCIALS: SocialLink[] = [
   {
     platform: 'github',
     label: 'GitHub',
-    url: 'TODO-VERIFY: https://github.com/abhishekgarg',
+    url: 'https://github.com/abhishekgargdev',
     visible: true,
   },
   {
     platform: 'linkedin',
     label: 'LinkedIn',
-    url: 'TODO-VERIFY: https://linkedin.com/in/abhishekgarg',
+    url: 'https://www.linkedin.com/in/abhishek-garg-89b9611b3',
+    visible: true,
+  },
+  {
+    platform: 'website',
+    label: 'Portfolio',
+    url: 'https://abhishek-garg-portfolio-pearl.vercel.app',
     visible: true,
   },
   {
@@ -149,19 +155,26 @@ export const DEFAULT_SEO_PAGES: PageSeoEntry[] = [
 export const DEFAULT_SEO_JSON_LD: SeoJsonLdPerson = {
   name: 'Abhishek Garg',
   jobTitle: 'Senior AI / Full Stack Engineer',
-  url: '',
+  url: 'https://abhishek-garg-portfolio-pearl.vercel.app',
   image: '/opengraph-image',
   email: 'abhishekgarg959@gmail.com',
   description:
-    'Senior AI / Full Stack Engineer building scalable MERN, Next.js, TypeScript, Node.js, and production LLM applications.',
-  worksFor: 'TODO-VERIFY: Current Organization',
-  addressLocality: 'India',
-  sameAs: [],
+    'Senior AI Engineer at Bajaj Finserv & Senior Full Stack Developer building scalable MERN, Next.js, TypeScript, Node.js, and production LLM applications.',
+  worksFor: 'Bajaj Finserv',
+  addressLocality: 'Kaithal, Haryana, India',
+  sameAs: [
+    'https://github.com/abhishekgargdev',
+    'https://www.linkedin.com/in/abhishek-garg-89b9611b3',
+  ],
   knowsAbout: [
     'Next.js',
+    'React.js',
     'TypeScript',
     'Node.js',
+    'NestJS',
+    'Python',
     'MongoDB',
+    'PostgreSQL',
     'Redis',
     'LLM Integrations',
     'System Design',

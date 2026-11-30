@@ -684,12 +684,13 @@ HARD FACTUAL RULES:
       header: {
         fullName: evidence.profile.fullName,
         headline: input.target.targetJobTitle || evidence.profile.headline,
-        email: env.ADMIN_EMAIL || '',
-        phone: '',
-        location: evidence.about.location || '',
+        email: env.ADMIN_EMAIL || 'abhishekgarg959@gmail.com',
+        phone: '+91-8708292063',
+        location: evidence.about.location || 'Kaithal, Haryana, India (Working in Pune · Open to Relocation)',
         linkedinUrl: findSocialUrl(evidence.profile, 'linkedin'),
         githubUrl: findSocialUrl(evidence.profile, 'github'),
-        portfolioUrl: getPublicSiteUrl(),
+        portfolioUrl:
+          findSocialUrl(evidence.profile, 'website') || getPublicSiteUrl(),
         nationality: '',
         visaStatus: '',
         includeRefereesLine: input.target.country === 'au_nz',

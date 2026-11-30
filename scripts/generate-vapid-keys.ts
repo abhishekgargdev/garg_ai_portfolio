@@ -2,9 +2,9 @@
  * Generates a fresh VAPID keypair for Admin Web Push notifications.
  * Run: npx tsx scripts/generate-vapid-keys.ts
  */
-import webpush from 'web-push';
+import { generateVAPIDKeys } from 'web-push';
 
-const keys = webpush.generateVAPIDKeys();
+const keys = generateVAPIDKeys();
 
 console.log('# Add these to your .env / Vercel Environment Variables:');
 console.log(`NEXT_PUBLIC_VAPID_PUBLIC_KEY=${keys.publicKey}`);

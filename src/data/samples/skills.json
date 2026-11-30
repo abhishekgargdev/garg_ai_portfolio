@@ -5,10 +5,10 @@
     "icon": "code",
     "order": 0,
     "skills": [
-      { "name": "JavaScript", "iconKey": "javascript", "level": 5, "yearsUsed": 5, "featured": true },
+      { "name": "JavaScript (ES6+)", "iconKey": "javascript", "level": 5, "yearsUsed": 5, "featured": true },
       { "name": "TypeScript", "iconKey": "typescript", "level": 5, "yearsUsed": 4, "featured": true },
       { "name": "Python", "iconKey": "python", "level": 4, "yearsUsed": 2.5, "featured": true },
-      { "name": "Go", "iconKey": "go", "level": 3, "yearsUsed": 1.5, "featured": false },
+      { "name": "Go (Golang)", "iconKey": "go", "level": 3, "yearsUsed": 1.5, "featured": false },
       { "name": "SQL", "iconKey": "sql", "level": 4, "yearsUsed": 4, "featured": false },
       { "name": "C++", "iconKey": "cplusplus", "level": 3, "yearsUsed": 2, "featured": false },
       { "name": "C", "iconKey": "c", "level": 3, "yearsUsed": 2, "featured": false }
@@ -20,10 +20,12 @@
     "icon": "layout",
     "order": 1,
     "skills": [
-      { "name": "React", "iconKey": "react", "level": 5, "yearsUsed": 5, "featured": true },
+      { "name": "React.js", "iconKey": "react", "level": 5, "yearsUsed": 5, "featured": true },
       { "name": "Next.js", "iconKey": "nextjs", "level": 5, "yearsUsed": 3.5, "featured": true },
       { "name": "Tailwind CSS", "iconKey": "tailwindcss", "level": 5, "yearsUsed": 3.5, "featured": true },
-      { "name": "Redux", "iconKey": "redux", "level": 4, "yearsUsed": 3.5, "featured": false },
+      { "name": "Redux Toolkit / Saga", "iconKey": "redux", "level": 4, "yearsUsed": 3.5, "featured": false },
+      { "name": "Electron.js", "iconKey": "react", "level": 4, "yearsUsed": 2, "featured": false },
+      { "name": "React Native", "iconKey": "react", "level": 4, "yearsUsed": 2, "featured": false },
       { "name": "Framer Motion", "iconKey": "framer", "level": 4, "yearsUsed": 2.5, "featured": false },
       { "name": "HTML5", "iconKey": "html5", "level": 5, "yearsUsed": 5, "featured": false },
       { "name": "CSS3", "iconKey": "css", "level": 5, "yearsUsed": 5, "featured": false }
@@ -36,12 +38,13 @@
     "order": 2,
     "skills": [
       { "name": "Node.js", "iconKey": "nodejs", "level": 5, "yearsUsed": 5, "featured": true },
-      { "name": "Express", "iconKey": "express", "level": 5, "yearsUsed": 5, "featured": true },
-      { "name": "NestJS", "iconKey": "nestjs", "level": 4, "yearsUsed": 2.5, "featured": false },
+      { "name": "Express.js", "iconKey": "express", "level": 5, "yearsUsed": 5, "featured": true },
+      { "name": "NestJS", "iconKey": "nestjs", "level": 4, "yearsUsed": 2.5, "featured": true },
       { "name": "FastAPI", "iconKey": "fastapi", "level": 4, "yearsUsed": 1.5, "featured": true },
-      { "name": "REST APIs", "iconKey": "rest", "level": 5, "yearsUsed": 5, "featured": true },
+      { "name": "Laravel", "iconKey": "server", "level": 3, "yearsUsed": 1.5, "featured": false },
+      { "name": "RESTful APIs", "iconKey": "rest", "level": 5, "yearsUsed": 5, "featured": true },
       { "name": "GraphQL", "iconKey": "graphql", "level": 4, "yearsUsed": 2.5, "featured": false },
-      { "name": "WebSockets", "iconKey": "websockets", "level": 4, "yearsUsed": 3, "featured": false }
+      { "name": "WebSockets (Socket.io)", "iconKey": "websockets", "level": 4, "yearsUsed": 3, "featured": false }
     ]
   },
   {
@@ -50,11 +53,12 @@
     "icon": "database",
     "order": 3,
     "skills": [
-      { "name": "MongoDB", "iconKey": "mongodb", "level": 5, "yearsUsed": 5, "featured": true },
       { "name": "PostgreSQL", "iconKey": "postgresql", "level": 4, "yearsUsed": 3.5, "featured": true },
+      { "name": "MongoDB", "iconKey": "mongodb", "level": 5, "yearsUsed": 5, "featured": true },
+      { "name": "MySQL", "iconKey": "sql", "level": 4, "yearsUsed": 3.5, "featured": true },
       { "name": "Redis", "iconKey": "redis", "level": 4, "yearsUsed": 3, "featured": true },
       { "name": "Mongoose", "iconKey": "mongoose", "level": 5, "yearsUsed": 5, "featured": true },
-      { "name": "Prisma", "iconKey": "prisma", "level": 4, "yearsUsed": 2.5, "featured": false },
+      { "name": "Prisma ORM", "iconKey": "prisma", "level": 4, "yearsUsed": 2.5, "featured": false },
       { "name": "Upstash Redis", "iconKey": "upstash", "level": 4, "yearsUsed": 1.5, "featured": false }
     ]
   },
@@ -64,9 +68,10 @@
     "icon": "cloud",
     "order": 4,
     "skills": [
-      { "name": "AWS", "iconKey": "aws", "level": 4, "yearsUsed": 3.5, "featured": true },
       { "name": "Docker", "iconKey": "docker", "level": 4, "yearsUsed": 3.5, "featured": true },
-      { "name": "CI/CD", "iconKey": "cicd", "level": 4, "yearsUsed": 3.5, "featured": false },
+      { "name": "Kubernetes", "iconKey": "kubernetes", "level": 3, "yearsUsed": 2, "featured": false },
+      { "name": "AWS (S3, Lambda, CloudFormation)", "iconKey": "aws", "level": 4, "yearsUsed": 3.5, "featured": true },
+      { "name": "CI/CD Pipelines", "iconKey": "cicd", "level": 4, "yearsUsed": 3.5, "featured": false },
       { "name": "Azure DevOps", "iconKey": "azure-devops", "level": 4, "yearsUsed": 1.5, "featured": true },
       { "name": "Vercel", "iconKey": "vercel", "level": 5, "yearsUsed": 3.5, "featured": false },
       { "name": "Nginx", "iconKey": "nginx", "level": 4, "yearsUsed": 3, "featured": false },
@@ -81,9 +86,9 @@
     "skills": [
       { "name": "System Design", "iconKey": "system-design", "level": 5, "yearsUsed": 3.5, "featured": true },
       { "name": "Microservices", "iconKey": "microservices", "level": 4, "yearsUsed": 3.5, "featured": true },
-      { "name": "Message Queues", "iconKey": "queues", "level": 4, "yearsUsed": 3, "featured": true },
-      { "name": "Apache Kafka", "iconKey": "kafka", "level": 3, "yearsUsed": 1.5, "featured": false },
-      { "name": "RabbitMQ", "iconKey": "rabbitmq", "level": 4, "yearsUsed": 2.5, "featured": false }
+      { "name": "BullMQ / Message Queues", "iconKey": "queues", "level": 4, "yearsUsed": 3, "featured": true },
+      { "name": "RabbitMQ", "iconKey": "rabbitmq", "level": 4, "yearsUsed": 2.5, "featured": false },
+      { "name": "Apache Kafka", "iconKey": "kafka", "level": 3, "yearsUsed": 1.5, "featured": false }
     ]
   },
   {
@@ -92,12 +97,12 @@
     "icon": "brain",
     "order": 6,
     "skills": [
-      { "name": "OpenAI API", "iconKey": "openai", "level": 5, "yearsUsed": 2.5, "featured": true },
-      { "name": "Claude API", "iconKey": "claude", "level": 5, "yearsUsed": 2, "featured": true },
-      { "name": "Gemini", "iconKey": "gemini", "level": 4, "yearsUsed": 1.5, "featured": true },
-      { "name": "RAG", "iconKey": "rag", "level": 4, "yearsUsed": 2, "featured": true },
-      { "name": "Prompt Engineering", "iconKey": "prompt-engineering", "level": 5, "yearsUsed": 2.5, "featured": true },
-      { "name": "LangChain", "iconKey": "langchain", "level": 4, "yearsUsed": 1.5, "featured": false }
+      { "name": "OpenAI GPT-4 API", "iconKey": "openai", "level": 5, "yearsUsed": 2.5, "featured": true },
+      { "name": "Anthropic Claude API", "iconKey": "claude", "level": 5, "yearsUsed": 2, "featured": true },
+      { "name": "Google Gemini API", "iconKey": "gemini", "level": 4, "yearsUsed": 1.5, "featured": true },
+      { "name": "LangChain", "iconKey": "langchain", "level": 4, "yearsUsed": 1.5, "featured": false },
+      { "name": "RAG Pipelines", "iconKey": "rag", "level": 4, "yearsUsed": 2, "featured": true },
+      { "name": "Prompt Engineering", "iconKey": "prompt-engineering", "level": 5, "yearsUsed": 2.5, "featured": true }
     ]
   },
   {
@@ -106,11 +111,11 @@
     "icon": "shield",
     "order": 7,
     "skills": [
-      { "name": "Jest", "iconKey": "jest", "level": 4, "yearsUsed": 4, "featured": true },
+      { "name": "Unit Testing & TDD", "iconKey": "jest", "level": 4, "yearsUsed": 4, "featured": true },
       { "name": "Playwright", "iconKey": "playwright", "level": 4, "yearsUsed": 2, "featured": true },
-      { "name": "OWASP", "iconKey": "owasp", "level": 4, "yearsUsed": 3, "featured": true },
-      { "name": "Vitest", "iconKey": "vitest", "level": 4, "yearsUsed": 2, "featured": false },
-      { "name": "JWT & Auth", "iconKey": "jwt", "level": 5, "yearsUsed": 4.5, "featured": false }
+      { "name": "JWT / RBAC / Auth", "iconKey": "jwt", "level": 5, "yearsUsed": 4.5, "featured": true },
+      { "name": "OWASP Security", "iconKey": "owasp", "level": 4, "yearsUsed": 3, "featured": true },
+      { "name": "Vitest", "iconKey": "vitest", "level": 4, "yearsUsed": 2, "featured": false }
     ]
   },
   {
@@ -120,8 +125,8 @@
     "order": 8,
     "skills": [
       { "name": "Stripe", "iconKey": "stripe", "level": 4, "yearsUsed": 3, "featured": true },
-      { "name": "Razorpay", "iconKey": "razorpay", "level": 4, "yearsUsed": 3, "featured": true },
-      { "name": "Webhooks", "iconKey": "webhooks", "level": 5, "yearsUsed": 4, "featured": true },
+      { "name": "PayPal / Paddle / Razorpay", "iconKey": "razorpay", "level": 4, "yearsUsed": 3, "featured": true },
+      { "name": "HubSpot & Notion APIs", "iconKey": "webhooks", "level": 5, "yearsUsed": 4, "featured": true },
       { "name": "Cloudinary", "iconKey": "cloudinary", "level": 4, "yearsUsed": 3, "featured": false },
       { "name": "OpenAPI / Swagger", "iconKey": "swagger", "level": 4, "yearsUsed": 3.5, "featured": false }
     ]
@@ -134,8 +139,8 @@
     "skills": [
       { "name": "Git", "iconKey": "git", "level": 5, "yearsUsed": 5, "featured": true },
       { "name": "GitHub", "iconKey": "github", "level": 5, "yearsUsed": 5, "featured": false },
-      { "name": "Agile", "iconKey": "agile", "level": 5, "yearsUsed": 5, "featured": true },
-      { "name": "Jira", "iconKey": "jira", "level": 4, "yearsUsed": 4.5, "featured": true },
+      { "name": "Agile / Scrum Leadership", "iconKey": "agile", "level": 5, "yearsUsed": 5, "featured": true },
+      { "name": "Jira / Trello", "iconKey": "jira", "level": 4, "yearsUsed": 4.5, "featured": true },
       { "name": "Postman", "iconKey": "postman", "level": 5, "yearsUsed": 5, "featured": false }
     ]
   }

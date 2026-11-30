@@ -79,9 +79,10 @@ export type CaptchaProviderValue = (typeof CAPTCHA_PROVIDERS)[number];
 
 export const DEFAULT_CONTACT_INFO = {
   email: 'abhishekgarg959@gmail.com',
-  location: 'India (IST · UTC+5:30)',
+  phone: '+91-8708292063',
+  location: 'Kaithal, Haryana, India (Working in Pune · Open to Relocation)',
   availability: 'Open to Senior AI / Full Stack leadership, advisory & select collaborations',
   responseTime: 'Typically responds within 24 hours',
-  linkedinUrl: 'TODO-VERIFY: https://linkedin.com/in/abhishekgarg',
-  githubUrl: 'TODO-VERIFY: https://github.com/abhishekgarg',
+  linkedinUrl: 'https://www.linkedin.com/in/abhishek-garg-89b9611b3',
+  githubUrl: 'https://github.com/abhishekgargdev',
 } as const;

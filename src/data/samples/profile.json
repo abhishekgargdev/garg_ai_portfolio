@@ -2,40 +2,45 @@
   "fullName": "Abhishek Garg",
   "headline": "Senior Software Engineer · Senior AI Engineer at Bajaj Finserv",
   "roles": [
-    "SENIOR SOFTWARE ENGINEER",
     "SENIOR AI ENGINEER · BAJAJ FINSERV",
+    "SENIOR SOFTWARE ENGINEER",
     "FULL STACK DEVELOPER",
-    "MERN STACK",
-    "REACT.JS",
-    "NODE.JS",
-    "NEXT.JS",
+    "MERN STACK ARCHITECT",
+    "REACT.JS & NEXT.JS",
+    "NODE.JS & NESTJS",
+    "PYTHON & LLM SYSTEMS",
     "TYPESCRIPT"
   ],
   "typewriterLines": [
-    "Senior AI Engineer at Bajaj Finserv building production LLM systems.",
-    "Bridging LLM-powered product experiences with rock-solid backend architecture.",
-    "Architecting scalable full-stack platforms with Next.js, TypeScript, Node.js, MongoDB & PostgreSQL."
+    "Senior AI Engineer at Bajaj Finserv building production LLM & Python conversational systems.",
+    "4+ years shipping scalable full-stack platforms with React, Next.js, Node.js, NestJS & TypeScript.",
+    "Progressed through 5 levels from Intern to Senior Software Engineer L1—leading teams and client delivery."
   ],
   "profileImage": {
     "url": "/images/profile-avatar.jpg",
-    "publicId": "TODO-VERIFY: abhishek-portfolio/profile/avatar",
+    "publicId": "",
     "alt": "Abhishek Garg — Senior Software Engineer and Senior AI Engineer at Bajaj Finserv"
   },
   "resume": {
-    "url": "TODO-VERIFY: https://res.cloudinary.com/your-cloud/raw/upload/abhishek-garg-resume.pdf",
-    "publicId": "TODO-VERIFY: abhishek-portfolio/resume/abhishek-garg-resume",
+    "url": "",
+    "publicId": "",
     "enabled": true
   },
   "socials": [
     {
       "platform": "github",
-      "url": "TODO-VERIFY: https://github.com/abhishekgarg",
+      "url": "https://github.com/abhishekgargdev",
       "icon": "github"
     },
     {
       "platform": "linkedin",
-      "url": "TODO-VERIFY: https://linkedin.com/in/abhishekgarg",
+      "url": "https://www.linkedin.com/in/abhishek-garg-89b9611b3",
       "icon": "linkedin"
+    },
+    {
+      "platform": "website",
+      "url": "https://abhishek-garg-portfolio-pearl.vercel.app",
+      "icon": "globe"
     },
     {
       "platform": "email",
@@ -92,7 +97,7 @@
   ],
   "availability": {
     "status": "open",
-    "label": "Open to opportunities"
+    "label": "Open to Relocation & Senior AI / Full Stack Roles"
   },
   "ctaPrimary": {
     "label": "Download Resume",

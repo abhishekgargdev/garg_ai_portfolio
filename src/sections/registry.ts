@@ -552,16 +552,16 @@ registerSection({
   ],
   sampleJson: [
     {
-      title: 'TODO-VERIFY: Portfolio System Architecture',
+      title: 'PostForge AI — Portfolio System Architecture',
       subtitle: 'Next.js App Router, MongoDB, Upstash Redis, and multi-provider AI routing',
       category: 'architecture',
       summary:
-        'TODO-VERIFY: Replace with verified project or architectural overview. Demonstrates the config-driven section schema, version snapshots, and live preview.',
+        'Layered Route Handler -> Service -> Repository architecture powering Abhishek Garg’s portfolio, Resume Studio, and grounded AI assistant.',
       tags: ['Next.js', 'TypeScript', 'MongoDB', 'Redis'],
       featured: true,
       coverImage: '',
-      externalUrl: '',
-      status: 'draft',
+      externalUrl: 'https://abhishek-garg-portfolio-pearl.vercel.app',
+      status: 'published',
       visible: true,
       order: 0,
     },
