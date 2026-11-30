@@ -20,7 +20,7 @@ import {
 } from '@/constants/linkedin';
 import { MISSING_IMAGE_POLICIES } from '@/constants/linkedin-images';
 import { linkedinPostImageConfigSchema } from '@/lib/validators/linkedin-images';
-import { isSafePublicHttpsUrl } from '@/lib/crypto';
+import { isSafePublicHttpsUrl } from '@/lib/url-safety';
 
 const optionalPublicHttpsUrl = z
   .string()
