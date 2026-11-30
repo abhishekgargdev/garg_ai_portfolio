@@ -1,0 +1,332 @@
+openapi: 3.1.0
+info:
+  title: Abhishek Garg Portfolio Platform API
+  version: 1.0.0
+  description: >
+    REST API for Abhishek Garg's public portfolio, single-admin CMS, AI router,
+    LinkedIn publishing automation, mailbox cleanup, resume studio, learning coach,
+    chatbot, activity calendar, and daily Vercel cron engine.
+servers:
+  - url: http://localhost:3000
+    description: Local development server
+  - url: https://abhishekgarg.dev
+    description: Production server (replace with NEXT_PUBLIC_SITE_URL)
+
+components:
+  securitySchemes:
+    AdminCookieAuth:
+      type: apiKey
+      in: cookie
+      name: ag_admin_session
+    CronBearerAuth:
+      type: http
+      scheme: bearer
+      description: Must match CRON_SECRET via constant-time comparison.
+  schemas:
+    ApiError:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        details:
+          nullable: true
+      required: [code, message]
+    ApiEnvelope:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          nullable: true
+        error:
+          oneOf:
+            - $ref: '#/components/schemas/ApiError'
+            - type: 'null'
+        meta:
+          type: object
+          nullable: true
+          additionalProperties: true
+      required: [success, data, error, meta]
+
+paths:
+  /api/health:
+    get:
+      tags: [System]
+      summary: Runtime health check
+      responses:
+        '200':
+          description: Service status envelope
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiEnvelope'
+
+  /api/public/profile:
+    get:
+      tags: [Public]
+      summary: Get public profile and hero payload (cached 60s)
+      responses:
+        '200':
+          description: Profile envelope
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiEnvelope'
+
+  /api/public/settings:
+    get:
+      tags: [Public]
+      summary: Get public site settings, sectionOrder, visibility, navigation, and socials
+      responses:
+        '200':
+          description: Public settings envelope
+
+  /api/public/projects:
+    get:
+      tags: [Public]
+      summary: List published projects with filter, search, and pagination
+      parameters:
+        - name: type
+          in: query
+          schema: { type: string, enum: [all, live, personal] }
+        - name: q
+          in: query
+          schema: { type: string }
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+      responses:
+        '200':
+          description: Paginated projects envelope
+
+  /api/public/projects/{slug}:
+    get:
+      tags: [Public]
+      summary: Get project case study by slug
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Project detail envelope
+        '404':
+          description: Project not found
+
+  /api/public/articles:
+    get:
+      tags: [Public]
+      summary: List published articles with category/tag/search filtering
+      responses:
+        '200':
+          description: Paginated articles envelope
+
+  /api/public/contact:
+    post:
+      tags: [Public]
+      summary: Submit public contact inquiry (rate-limited, honeypot + optional captcha)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, subject, message]
+              properties:
+                name: { type: string }
+                email: { type: string, format: email }
+                subject: { type: string }
+                message: { type: string }
+                website: { type: string, description: Honeypot field (must be empty) }
+      responses:
+        '201':
+          description: Inquiry accepted
+        '429':
+          description: Rate limit exceeded
+
+  /api/public/resume/download:
+    get:
+      tags: [Public]
+      summary: Download default published resume in PDF, DOCX, or TXT format
+      parameters:
+        - name: format
+          in: query
+          schema: { type: string, enum: [pdf, docx, txt], default: pdf }
+      responses:
+        '200':
+          description: Binary resume file download
+
+  /api/public/chat/message:
+    post:
+      tags: [Public]
+      summary: Send a message to the grounded portfolio chatbot
+      responses:
+        '200':
+          description: Assistant response envelope
+
+  /api/public/calendar:
+    get:
+      tags: [Public]
+      summary: Fetch public activity calendar items for a date range
+      responses:
+        '200':
+          description: Calendar events envelope
+
+  /api/admin/auth/login:
+    post:
+      tags: [Auth]
+      summary: Authenticate single admin (password + optional TOTP 2FA)
+      responses:
+        '200':
+          description: Session cookie issued
+        '401':
+          description: Invalid credentials
+        '429':
+          description: Login lockout active (5 attempts / 15 min)
+
+  /api/admin/auth/logout:
+    post:
+      tags: [Auth]
+      summary: Clear admin session cookie
+      responses:
+        '200':
+          description: Signed out
+
+  /api/admin/auth/session:
+    get:
+      tags: [Auth]
+      summary: Inspect current admin authentication state
+      responses:
+        '200':
+          description: Session state envelope
+
+  /api/admin/dashboard/summary:
+    get:
+      tags: [Admin]
+      security: [{ AdminCookieAuth: [] }]
+      summary: Fetch admin dashboard KPIs, cron status, and recent activity
+      responses:
+        '200':
+          description: Dashboard summary envelope
+
+  /api/admin/{section}:
+    get:
+      tags: [Admin CMS]
+      security: [{ AdminCookieAuth: [] }]
+      summary: List items for any registered section in src/sections/registry.ts
+      parameters:
+        - name: section
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Section list envelope
+    post:
+      tags: [Admin CMS]
+      security: [{ AdminCookieAuth: [] }]
+      summary: Create a new validated item in a registered section
+      parameters:
+        - name: section
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '201':
+          description: Created section item
+
+  /api/admin/queries:
+    get:
+      tags: [Admin Engage]
+      security: [{ AdminCookieAuth: [] }]
+      summary: List incoming contact queries with status, spam, and search filters
+      responses:
+        '200':
+          description: Queries list envelope
+
+  /api/admin/linkedin/posts:
+    get:
+      tags: [Admin LinkedIn]
+      security: [{ AdminCookieAuth: [] }]
+      summary: List LinkedIn drafts, scheduled posts, and published history
+      responses:
+        '200':
+          description: Posts list envelope
+
+  /api/admin/celebrations:
+    get:
+      tags: [Admin Celebrations]
+      security: [{ AdminCookieAuth: [] }]
+      summary: List built-in and custom celebration definitions with computed/verified dates
+      responses:
+        '200':
+          description: Celebrations envelope
+
+  /api/admin/connections:
+    get:
+      tags: [Admin Connections]
+      security: [{ AdminCookieAuth: [] }]
+      summary: List connected Google and LinkedIn OAuth accounts and recent cron history
+      responses:
+        '200':
+          description: Connections overview envelope
+
+  /api/admin/connections/run-daily:
+    post:
+      tags: [Admin Connections]
+      security: [{ AdminCookieAuth: [] }]
+      summary: Manually trigger the unified daily cron orchestrator (supports dryRun)
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                task:
+                  type: string
+                  enum:
+                    - all
+                    - token-health
+                    - celebration-verify
+                    - linkedin-ideas
+                    - linkedin-generate
+                    - linkedin-publish
+                    - mailbox-cleanup
+                    - learning-daily
+                    - chatbot-retention
+                    - linkedin-housekeeping
+                    - backup-weekly
+                dryRun:
+                  type: boolean
+                  default: false
+      responses:
+        '200':
+          description: Cron run result envelope
+
+  /api/cron/daily:
+    get:
+      tags: [Cron]
+      security: [{ CronBearerAuth: [] }]
+      summary: Unified daily Vercel cron entry point (supports ?task=...&dryRun=true)
+      parameters:
+        - name: task
+          in: query
+          schema: { type: string, default: all }
+        - name: dryRun
+          in: query
+          schema: { type: boolean, default: false }
+      responses:
+        '200':
+          description: Unified daily cron execution summary
+        '401':
+          description: Invalid or missing CRON_SECRET
+    post:
+      tags: [Cron]
+      security: [{ CronBearerAuth: [] }]
+      summary: Unified daily cron entry point (POST with query or JSON body)
+      responses:
+        '200':
+          description: Unified daily cron execution summary
