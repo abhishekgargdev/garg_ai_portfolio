@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { getPublicSiteUrl } from '@/config/env';
+import { getEnv, getPublicSiteUrl } from '@/config/env';
 import { ERROR_CODES } from '@/constants/errors';
 import {
   LINKEDIN_MAX_HASHTAGS,
@@ -29,7 +29,7 @@ import { linkedinRepository } from '@/repositories/linkedin.repository';
 import { newsRepository } from '@/repositories/news.repository';
 import { targetRepository } from '@/repositories/target.repository';
 import { canAutoScheduleLinkedinPost } from '@/services/news.service';
-import { tokenService } from '@/services/token.service';
+import { resolveOAuthRedirectUri, tokenService } from '@/services/token.service';
 import type {
   ArticleCreateInput,
   ArticleRecord,
@@ -145,24 +145,14 @@ export function computeTokenExpiryInfo(expiresAt: string | null): {
 }
 
 /**
- * Resolves the LinkedIn OAuth redirect URI, supporting runtime preview origins cleanly.
+ * Resolves the LinkedIn OAuth redirect URI, honoring `LINKEDIN_REDIRECT_URI` when configured.
  */
 export function resolveLinkedinRedirectUri(requestedOrigin?: string | null): string {
-  if (requestedOrigin) {
-    try {
-      const parsed = new URL(requestedOrigin);
-      const isHttps = parsed.protocol === 'https:';
-      const isLocal =
-        parsed.protocol === 'http:' &&
-        (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1');
-      if (isHttps || isLocal) {
-        return `${parsed.origin}${API_ROUTES.ADMIN_LINKEDIN_CALLBACK}`;
-      }
-    } catch {
-      // Fallback to public site URL
-    }
-  }
-  return `${getPublicSiteUrl()}${API_ROUTES.ADMIN_LINKEDIN_CALLBACK}`;
+  return resolveOAuthRedirectUri(
+    API_ROUTES.ADMIN_LINKEDIN_CALLBACK,
+    requestedOrigin,
+    getEnv().LINKEDIN_REDIRECT_URI,
+  );
 }
 
 /**

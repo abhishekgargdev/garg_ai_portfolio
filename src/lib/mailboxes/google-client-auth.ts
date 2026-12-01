@@ -40,10 +40,48 @@ function notifyListeners() {
   }
 }
 
+function resolveFirebaseConfig() {
+  return {
+    apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY || firebaseConfig.apiKey,
+    authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || firebaseConfig.authDomain,
+    projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || firebaseConfig.projectId,
+    storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || firebaseConfig.storageBucket,
+    messagingSenderId:
+      process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || firebaseConfig.messagingSenderId,
+    appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID || firebaseConfig.appId,
+  };
+}
+
+function normalizeFirebaseAuthError(err: unknown): Error {
+  const code =
+    err && typeof err === 'object' && 'code' in err ? String((err as { code?: unknown }).code) : '';
+  switch (code) {
+    case 'auth/unauthorized-domain':
+      return new Error(
+        'This domain is not authorized in Firebase Authentication. Add it under Firebase Console → Authentication → Settings → Authorized domains, or use Google OAuth (Offline Refresh).',
+      );
+    case 'auth/popup-blocked':
+      return new Error('Sign-in popup was blocked by your browser. Allow popups and try again.');
+    case 'auth/popup-closed-by-user':
+    case 'auth/cancelled-popup-request':
+      return new Error('Google sign-in popup was closed before completing authorization.');
+    case 'auth/operation-not-allowed':
+      return new Error(
+        'Google Sign-In is not enabled in Firebase Console → Authentication → Sign-in method.',
+      );
+    default:
+      return err instanceof Error ? err : new Error('Unable to complete Google sign-in.');
+  }
+}
+
 function getFirebaseAuthInstance(): Auth {
   if (cachedAuth) return cachedAuth;
+  const config = resolveFirebaseConfig();
+  if (!config.apiKey || !config.authDomain) {
+    throw new Error('Firebase client auth configuration is missing.');
+  }
   const existing = getApps();
-  cachedApp = existing.length > 0 ? existing[0] : initializeApp(firebaseConfig);
+  cachedApp = existing.length > 0 ? existing[0] : initializeApp(config);
   cachedAuth = getAuth(cachedApp);
   return cachedAuth;
 }
@@ -118,6 +156,8 @@ export async function connectGmailWithPopup(options: {
     memoryTokenStore.set(email, entry);
     notifyListeners();
     return entry;
+  } catch (err) {
+    throw normalizeFirebaseAuthError(err);
   } finally {
     isSigningIn = false;
   }

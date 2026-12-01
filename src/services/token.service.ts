@@ -140,9 +140,31 @@ export function isGoogleOAuthConfigured(): boolean {
 }
 
 /**
- * Resolves a safe redirect URI for OAuth callbacks, accepting valid HTTPS or localhost origins.
+ * Resolves a safe redirect URI for OAuth callbacks.
+ * Honors an explicit env override (`GOOGLE_OAUTH_REDIRECT_URI` / `LINKEDIN_REDIRECT_URI`) when valid,
+ * otherwise derives the callback URL from the active HTTPS or localhost origin.
  */
-export function resolveOAuthRedirectUri(path: string, requestedOrigin?: string | null): string {
+export function resolveOAuthRedirectUri(
+  path: string,
+  requestedOrigin?: string | null,
+  explicitOverride?: string | null,
+): string {
+  const override = explicitOverride?.trim();
+  if (override) {
+    try {
+      const parsed = new URL(override);
+      const isHttps = parsed.protocol === 'https:';
+      const isLocal =
+        parsed.protocol === 'http:' &&
+        (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1');
+      if (isHttps || isLocal) {
+        return parsed.toString();
+      }
+    } catch {
+      // Fallback to origin / public site URL
+    }
+  }
+
   if (requestedOrigin) {
     try {
       const parsed = new URL(requestedOrigin);
@@ -986,8 +1008,13 @@ export class TokenService {
         google: resolveOAuthRedirectUri(
           API_ROUTES.ADMIN_CONNECTIONS_OAUTH_GOOGLE_CALLBACK,
           requestedOrigin,
+          getEnv().GOOGLE_OAUTH_REDIRECT_URI,
         ),
-        linkedin: resolveOAuthRedirectUri(API_ROUTES.ADMIN_LINKEDIN_CALLBACK, requestedOrigin),
+        linkedin: resolveOAuthRedirectUri(
+          API_ROUTES.ADMIN_LINKEDIN_CALLBACK,
+          requestedOrigin,
+          getEnv().LINKEDIN_REDIRECT_URI,
+        ),
       },
     };
   }
@@ -1027,6 +1054,7 @@ export class TokenService {
     const redirectUri = resolveOAuthRedirectUri(
       API_ROUTES.ADMIN_CONNECTIONS_OAUTH_GOOGLE_CALLBACK,
       params.origin,
+      getEnv().GOOGLE_OAUTH_REDIRECT_URI,
     );
     const stateId = generateOAuthStateId();
     const { codeVerifier, codeChallenge, codeChallengeMethod } = generatePkcePair();
@@ -1229,7 +1257,11 @@ export class TokenService {
     origin?: string;
     reconnectAccountId?: string;
   }): Promise<{ authUrl: string; redirectUri: string }> {
-    const redirectUri = resolveOAuthRedirectUri(API_ROUTES.ADMIN_LINKEDIN_CALLBACK, params.origin);
+    const redirectUri = resolveOAuthRedirectUri(
+      API_ROUTES.ADMIN_LINKEDIN_CALLBACK,
+      params.origin,
+      getEnv().LINKEDIN_REDIRECT_URI,
+    );
     const stateId = generateOAuthStateId();
     const stateRecord: StoredLinkedinOAuthState = {
       provider: 'linkedin',

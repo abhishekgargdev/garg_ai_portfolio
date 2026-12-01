@@ -51,8 +51,9 @@ All runtime environment variables are validated through Zod in [`src/config/env.
 | --- | --- | --- |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | `587` / `false` | Nodemailer SMTP credentials for contact alerts, query replies, token reminders, and digests |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `CLOUDINARY_BASE_FOLDER` | `abhishek-garg-portfolio` | Cloudinary media storage & weekly backup snapshots |
-| `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET`, `LINKEDIN_API_VERSION` | `202502` | LinkedIn 3-legged OAuth 2.0 credentials |
-| `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET` | `""` | Google OAuth 2.0 credentials for Gmail mailbox connections |
+| `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET`, `LINKEDIN_API_VERSION`, `LINKEDIN_REDIRECT_URI` | `202502` / `""` | LinkedIn 3-legged OAuth 2.0 credentials and optional explicit callback override (`/api/admin/linkedin/callback`). See [`docs/OAUTH-INTEGRATIONS.md`](./OAUTH-INTEGRATIONS.md) |
+| `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, `GOOGLE_OAUTH_REDIRECT_URI` | `""` | Google OAuth 2.0 (PKCE) credentials and optional explicit callback override (`/api/admin/connections/oauth/google/callback`). See [`docs/OAUTH-INTEGRATIONS.md`](./OAUTH-INTEGRATIONS.md) |
+| `NEXT_PUBLIC_FIREBASE_*` (`API_KEY`, `AUTH_DOMAIN`, `PROJECT_ID`, `STORAGE_BUCKET`, `MESSAGING_SENDER_ID`, `APP_ID`) | `firebase-applet-config.json` | Optional client overrides for Firebase popup auth in `/admin/mailboxes` |
 | `NEWS_MODE` | `ai-grounded` | `ai-grounded` or `rss-only` for the LinkedIn News Engine |
 | `CALENDARIFIC_API_KEY` | `""` | Optional holiday verification API key |
 | `CAPTCHA_PROVIDER`, `CAPTCHA_SECRET_KEY`, `NEXT_PUBLIC_CAPTCHA_PROVIDER`, `NEXT_PUBLIC_CAPTCHA_SITE_KEY` | `none` | Optional Turnstile or hCaptcha protection on public contact form |

@@ -295,26 +295,36 @@ export function ConnectionsWorkspace() {
         </div>
       </header>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-xs">
-        <label className="inline-flex min-h-9 cursor-pointer items-center gap-2 text-[var(--text-secondary)]">
-          <input
-            type="checkbox"
-            checked={permanentDeleteOptIn}
-            onChange={(e) => setPermanentDeleteOptIn(e.target.checked)}
-            className="h-4 w-4 rounded border-[var(--border-strong)] accent-[var(--accent-solid)]"
-          />
+      <div className="space-y-2.5 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <label className="inline-flex min-h-9 cursor-pointer items-center gap-2 text-[var(--text-secondary)]">
+            <input
+              type="checkbox"
+              checked={permanentDeleteOptIn}
+              onChange={(e) => setPermanentDeleteOptIn(e.target.checked)}
+              className="h-4 w-4 rounded border-[var(--border-strong)] accent-[var(--accent-solid)]"
+            />
+            <span>
+              Request permanent delete Gmail scope (<code>https://mail.google.com/</code>) on next
+              Google connect
+            </span>
+          </label>
+          <div className="flex flex-wrap items-center gap-2 text-[var(--text-muted)]">
+            <Badge variant={data.oauthConfigured.google ? 'success' : 'warning'}>
+              Google OAuth: {data.oauthConfigured.google ? 'Configured' : 'Missing Env'}
+            </Badge>
+            <Badge variant={data.oauthConfigured.linkedin ? 'success' : 'warning'}>
+              LinkedIn OAuth: {data.oauthConfigured.linkedin ? 'Configured' : 'Missing Env'}
+            </Badge>
+          </div>
+        </div>
+        <div className="flex flex-col gap-1 border-t border-[var(--border-subtle)] pt-2 text-[11px] text-[var(--text-muted)] sm:flex-row sm:flex-wrap sm:gap-x-6">
           <span>
-            Request permanent delete Gmail scope (<code>https://mail.google.com/</code>) on next
-            Google connect
+            Google Callback: <code className="text-[var(--text-secondary)]">{data.redirectUris.google}</code>
           </span>
-        </label>
-        <div className="flex flex-wrap items-center gap-2 text-[var(--text-muted)]">
-          <Badge variant={data.oauthConfigured.google ? 'success' : 'warning'}>
-            Google OAuth: {data.oauthConfigured.google ? 'Configured' : 'Missing Env'}
-          </Badge>
-          <Badge variant={data.oauthConfigured.linkedin ? 'success' : 'warning'}>
-            LinkedIn OAuth: {data.oauthConfigured.linkedin ? 'Configured' : 'Missing Env'}
-          </Badge>
+          <span>
+            LinkedIn Callback: <code className="text-[var(--text-secondary)]">{data.redirectUris.linkedin}</code>
+          </span>
         </div>
       </div>
 

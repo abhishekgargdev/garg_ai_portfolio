@@ -33,7 +33,11 @@ import { GoogleSignInButton } from './google-sign-in-button';
 export interface AccountCardsStripProps {
   accounts: MailboxAccountRecord[];
   connectingEmail: string | null;
-  onConnectGmail: (options: { permanentDeleteOptIn: boolean; loginHint?: string }) => Promise<void>;
+  onConnectGmail: (options: {
+    permanentDeleteOptIn: boolean;
+    loginHint?: string;
+    mode?: 'oauth' | 'firebase';
+  }) => Promise<void>;
   onChangeColor: (accountId: string, colorTag: MailboxColorTagId) => Promise<void>;
   onDisconnect: (accountId: string) => Promise<void>;
 }
@@ -60,8 +64,8 @@ export function AccountCardsStrip({
   const [disconnectTarget, setDisconnectTarget] = useState<MailboxAccountRecord | null>(null);
   const [isDisconnecting, setIsDisconnecting] = useState(false);
 
-  const handleConfirmConnect = async () => {
-    await onConnectGmail({ permanentDeleteOptIn });
+  const handleConfirmConnect = async (mode: 'oauth' | 'firebase' = 'oauth') => {
+    await onConnectGmail({ permanentDeleteOptIn, mode });
     setConnectModalOpen(false);
     setPermanentDeleteOptIn(false);
   };
@@ -293,10 +297,18 @@ export function AccountCardsStrip({
             <Button variant="ghost" size="sm" onClick={() => setConnectModalOpen(false)}>
               Cancel
             </Button>
-            <GoogleSignInButton
-              onClick={handleConfirmConnect}
+            <Button
+              variant="secondary"
+              size="sm"
               isLoading={connectingEmail === '__new__'}
-              label="Sign in with Google"
+              onClick={() => void handleConfirmConnect('firebase')}
+            >
+              Firebase Popup (Session)
+            </Button>
+            <GoogleSignInButton
+              onClick={() => void handleConfirmConnect('oauth')}
+              isLoading={connectingEmail === '__new__'}
+              label="Connect with Google OAuth"
             />
           </div>
         </div>

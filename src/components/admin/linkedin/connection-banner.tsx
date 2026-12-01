@@ -31,6 +31,7 @@ export function ConnectionBanner({ status, isLoading, onRefresh }: ConnectionBan
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin) return;
       const data = event.data as { type?: string; message?: string; memberName?: string } | null;
       if (!data || typeof data.type !== 'string') return;
       if (data.type === 'LINKEDIN_OAUTH_SUCCESS') {

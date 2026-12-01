@@ -6,7 +6,7 @@ import { History, Inbox, Link2, ShieldCheck } from 'lucide-react';
 import { ErrorState, Tabs, useToast } from '@/components/ui';
 import type { MailboxColorTagId } from '@/constants/mailboxes';
 import { ADMIN_ROUTES, API_ROUTES } from '@/constants/routes';
-import { http } from '@/lib/http';
+import { HttpClientError, http } from '@/lib/http';
 import {
   clearInMemoryMailboxToken,
   connectGmailWithPopup,
@@ -57,51 +57,126 @@ export function MailboxesWorkspace() {
   useEffect(() => {
     void loadOverview();
     const unsub = initMailboxGoogleAuth(() => setAuthVersion((v) => v + 1));
-    return unsub;
-  }, [loadOverview]);
+
+    const handleOAuthMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin) return;
+      const msg = event.data as { type?: string; message?: string; email?: string } | null;
+      if (!msg || typeof msg.type !== 'string') return;
+
+      if (msg.type === 'GOOGLE_OAUTH_SUCCESS') {
+        setConnectingEmail(null);
+        toast({
+          title: msg.email ? `Connected ${msg.email}` : 'Google account connected',
+          description: 'Offline refresh token encrypted and synced with Mailboxes.',
+          variant: 'success',
+        });
+        setAuthVersion((v) => v + 1);
+        void loadOverview();
+      } else if (msg.type === 'GOOGLE_OAUTH_ERROR') {
+        setConnectingEmail(null);
+        toast({
+          title: 'Gmail connection failed',
+          description: msg.message || 'Google authorization failed.',
+          variant: 'error',
+        });
+      }
+    };
+
+    window.addEventListener('message', handleOAuthMessage);
+    return () => {
+      unsub();
+      window.removeEventListener('message', handleOAuthMessage);
+    };
+  }, [loadOverview, toast]);
+
+  const connectWithFirebasePopup = async (options: {
+    permanentDeleteOptIn: boolean;
+    loginHint?: string;
+  }) => {
+    const session = await connectGmailWithPopup(options);
+    await http.post<MailboxAccountRecord>(
+      API_ROUTES.ADMIN_MAILBOXES,
+      {
+        provider: 'gmail',
+        email: session.email,
+        displayName: session.displayName,
+        avatarUrl: session.avatarUrl,
+        scopes: session.scopes,
+        permanentDeleteOptIn: options.permanentDeleteOptIn,
+        accessToken: session.accessToken,
+      },
+      {
+        headers: {
+          Authorization: `Bearer ${session.accessToken}`,
+        },
+      },
+    );
+
+    toast({
+      title: `Connected ${session.email}`,
+      description: options.permanentDeleteOptIn
+        ? 'Authorized with Gmail modify + permanent delete opt-in.'
+        : 'Authorized with least-privilege gmail.modify (trash-only) scope.',
+      variant: 'success',
+    });
+    setAuthVersion((v) => v + 1);
+    await loadOverview();
+  };
 
   const handleConnectGmail = async (options: {
     permanentDeleteOptIn: boolean;
     loginHint?: string;
+    mode?: 'oauth' | 'firebase';
   }) => {
     setConnectingEmail(options.loginHint ?? '__new__');
     try {
-      const session = await connectGmailWithPopup(options);
-      await http.post<MailboxAccountRecord>(
-        API_ROUTES.ADMIN_MAILBOXES,
-        {
-          provider: 'gmail',
-          email: session.email,
-          displayName: session.displayName,
-          avatarUrl: session.avatarUrl,
-          scopes: session.scopes,
-          permanentDeleteOptIn: options.permanentDeleteOptIn,
-          accessToken: session.accessToken,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${session.accessToken}`,
-          },
-        },
-      );
+      if (options.mode === 'firebase') {
+        await connectWithFirebasePopup(options);
+        setConnectingEmail(null);
+        return;
+      }
 
-      toast({
-        title: `Connected ${session.email}`,
-        description: options.permanentDeleteOptIn
-          ? 'Authorized with Gmail modify + permanent delete opt-in.'
-          : 'Authorized with least-privilege gmail.modify (trash-only) scope.',
-        variant: 'success',
-      });
-      setAuthVersion((v) => v + 1);
-      await loadOverview();
+      try {
+        const params = new URLSearchParams({ origin: window.location.origin });
+        if (options.loginHint) params.set('loginHint', options.loginHint);
+        if (options.permanentDeleteOptIn) params.set('permanentDeleteOptIn', 'true');
+
+        const res = await http.get<{ authUrl: string; redirectUri: string }>(
+          `${API_ROUTES.ADMIN_CONNECTIONS_OAUTH_GOOGLE}?${params.toString()}`,
+        );
+        const popup = window.open(
+          res.data.authUrl,
+          'google_oauth_popup',
+          'width=620,height=740,menubar=no,toolbar=no,status=no',
+        );
+        if (!popup) {
+          throw new Error('Popup was blocked by your browser. Allow popups and try again.');
+        }
+
+        const timer = window.setInterval(() => {
+          if (popup.closed) {
+            window.clearInterval(timer);
+            setConnectingEmail(null);
+            void loadOverview();
+          }
+        }, 600);
+        return;
+      } catch (oauthErr) {
+        // Fall back to Firebase client popup only if server-side Google OAuth is not configured
+        if (oauthErr instanceof HttpClientError && oauthErr.code === 'CONFIG_MISSING') {
+          await connectWithFirebasePopup(options);
+          setConnectingEmail(null);
+          return;
+        }
+        throw oauthErr;
+      }
     } catch (err) {
+      setConnectingEmail(null);
       toast({
         title: 'Gmail connection failed',
         description: err instanceof Error ? err.message : 'Unable to complete Google OAuth popup.',
         variant: 'error',
       });
-    } finally {
-      setConnectingEmail(null);
     }
   };
 
