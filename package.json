@@ -12,6 +12,7 @@
     "test": "tsx --test --test-concurrency=1 src/lib/__tests__/*.test.ts",
     "test:e2e": "node -e \"console.error('Playwright E2E tests require @playwright/test + browser binaries; install locally and run npx playwright test.'); process.exit(1);\"",
     "audit:routes": "tsx scripts/audit-routes.ts",
+    "seed": "tsx --env-file=.env scripts/seed.ts",
     "check": "npm run typecheck && npm run lint && npm run test && npm run audit:routes"
   },
   "dependencies": {

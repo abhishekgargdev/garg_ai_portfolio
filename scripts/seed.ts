@@ -1,6 +1,13 @@
+import fsSync from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import mongoose from 'mongoose';
+
+const ENV_FILE_PATH = path.resolve(process.cwd(), '.env');
+if (!process.env.MONGODB_URI && fsSync.existsSync(ENV_FILE_PATH)) {
+  process.loadEnvFile?.(ENV_FILE_PATH);
+}
+
 import { connectDB } from '../src/lib/db';
 import { SectionItemModel } from '../src/models/section-item.model';
 import { getSectionConfig } from '../src/sections/registry';
