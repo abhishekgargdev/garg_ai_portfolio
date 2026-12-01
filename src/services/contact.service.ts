@@ -18,10 +18,27 @@ import { isMailerConfigured, sendMail } from '@/lib/mailer';
 import { checkRateLimit, hashIdentifier } from '@/lib/rateLimit';
 import { getRedis } from '@/lib/redis';
 import { contactRepository } from '@/repositories/contact.repository';
+import { notificationRepository } from '@/repositories/notification.repository';
 import { queryRepository } from '@/repositories/query.repository';
+import { systemRepository } from '@/repositories/system.repository';
 import type { ContactFormInput, ContactSubmissionResult } from '@/types/contact';
 
 const CONTACT_IDEMPOTENCY_TTL_SECONDS = 86_400; // 24 hours
+
+/**
+ * Resolves deduplicated admin/owner notification recipient emails, honoring the
+ * Contact Email configured in Admin Settings alongside ADMIN_EMAIL and SMTP_USER.
+ */
+export async function resolveOwnerNotificationRecipients(): Promise<string[]> {
+  const { ADMIN_EMAIL, SMTP_USER } = getEnv();
+  const settings = await systemRepository.getSettings().catch(() => null);
+  const candidates = [settings?.contactEmail, ADMIN_EMAIL, SMTP_USER]
+    .map((val) => (typeof val === 'string' ? val.trim().toLowerCase() : ''))
+    .filter((val) => val.includes('@'));
+
+  const unique = Array.from(new Set(candidates));
+  return unique.length > 0 ? unique : [DEFAULT_CONTACT_INFO.email];
+}
 
 export interface SubmitContactMeta {
   clientIp: string;
@@ -137,8 +154,8 @@ export const contactService = {
     let notificationSent = false;
 
     if (!isLikelySpam && isMailerConfigured()) {
-      const { ADMIN_EMAIL, SMTP_USER } = getEnv();
-      const ownerRecipient = ADMIN_EMAIL || SMTP_USER || DEFAULT_CONTACT_INFO.email;
+      const ownerRecipients = await resolveOwnerNotificationRecipients();
+      const replyToAddress = ownerRecipients[0] || DEFAULT_CONTACT_INFO.email;
       const siteUrl = getPublicSiteUrl();
       const adminQueryUrl = `${siteUrl}${ADMIN_ROUTES.QUERY_DETAIL(saved.id)}`;
       const formattedTimestamp = new Date(saved.createdAt).toUTCString();
@@ -147,22 +164,9 @@ export const contactService = {
           ? `${sanitizedMessage.slice(0, 277)}...`
           : sanitizedMessage;
 
-      const [confirmationOutcome, notificationOutcome] = await Promise.allSettled([
-        sendMail({
-          to: sanitizedEmail,
-          subject: `Thanks for reaching out — ${input.subject} | Abhishek Garg`,
-          template: 'contact-ack',
-          data: {
-            name: sanitizedName,
-            subject: input.subject,
-            receivedAt: formattedTimestamp,
-            referenceId: saved.id,
-            messagePreview,
-          },
-          replyTo: ownerRecipient,
-        }),
-        sendMail({
-          to: ownerRecipient,
+      try {
+        await sendMail({
+          to: ownerRecipients,
           subject: `[Portfolio Inquiry] ${input.subject} — ${sanitizedName}`,
           template: 'new-query-notification',
           data: {
@@ -179,22 +183,50 @@ export const contactService = {
             adminQueryUrl,
           },
           replyTo: sanitizedEmail,
-        }),
-      ]);
-
-      confirmationSent = confirmationOutcome.status === 'fulfilled';
-      notificationSent = notificationOutcome.status === 'fulfilled';
-
-      if (!confirmationSent || !notificationSent) {
-        logger.warn('One or more contact notification emails failed', {
+        });
+        notificationSent = true;
+      } catch (err) {
+        logger.warn('Admin contact notification email failed', {
           queryId: saved.id,
-          confirmationSent,
-          notificationSent,
+          recipients: ownerRecipients,
+          error: err instanceof Error ? err.message : String(err),
+        });
+      }
+
+      try {
+        await sendMail({
+          to: sanitizedEmail,
+          subject: `Thanks for reaching out — ${input.subject} | Abhishek Garg`,
+          template: 'contact-ack',
+          data: {
+            name: sanitizedName,
+            subject: input.subject,
+            receivedAt: formattedTimestamp,
+            referenceId: saved.id,
+            messagePreview,
+          },
+          replyTo: replyToAddress,
+        });
+        confirmationSent = true;
+      } catch (err) {
+        logger.warn('Visitor contact confirmation email failed', {
+          queryId: saved.id,
+          error: err instanceof Error ? err.message : String(err),
         });
       }
     }
 
     if (!isLikelySpam) {
+      await notificationRepository
+        .create({
+          type: 'query',
+          severity: 'info',
+          title: `New inquiry from ${sanitizedName}`,
+          message: `${input.subject}: ${sanitizedMessage.slice(0, 140)}`,
+          href: ADMIN_ROUTES.QUERY_DETAIL(saved.id),
+        })
+        .catch(() => undefined);
+
       void import('@/services/push.service')
         .then(({ pushService }) =>
           pushService.sendPush({

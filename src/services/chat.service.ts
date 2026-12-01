@@ -38,7 +38,7 @@ import {
   type PortfolioKnowledgeSnapshot,
   type RetrievedKnowledgeResult,
 } from '@/services/chatKnowledge.service';
-import { contactService } from '@/services/contact.service';
+import { contactService, resolveOwnerNotificationRecipients } from '@/services/contact.service';
 import { resolveSafeResumeUrl } from '@/services/profile.service';
 import type {
   ChatButtonEvent,
@@ -743,10 +743,10 @@ export class ChatService {
           })
           .catch(() => undefined);
 
-        const adminEmail = getEnv().ADMIN_EMAIL;
-        if (settings.emailNotifications?.onBudgetWarning && adminEmail && isMailerConfigured()) {
+        const ownerRecipients = await resolveOwnerNotificationRecipients();
+        if (settings.emailNotifications?.onBudgetWarning && ownerRecipients.length > 0 && isMailerConfigured()) {
           await sendMail({
-            to: adminEmail,
+            to: ownerRecipients,
             subject: `[Chatbot Alert] Daily AI budget reached ${pct}%`,
             template: 'generic-reply',
             data: {
@@ -1451,11 +1451,11 @@ export class ChatService {
           })
           .catch(() => undefined);
 
-        const adminEmail = getEnv().ADMIN_EMAIL;
-        if (settings.emailNotifications?.onQuery && adminEmail && isMailerConfigured()) {
+        const ownerRecipients = await resolveOwnerNotificationRecipients();
+        if (settings.emailNotifications?.onQuery && ownerRecipients.length > 0 && isMailerConfigured()) {
           const siteUrl = getPublicSiteUrl();
           await sendMail({
-            to: adminEmail,
+            to: ownerRecipients,
             subject: `[Portfolio Chat] New inquiry from ${pending.name}: ${pending.subject}`,
             template: 'chat-query-notification',
             data: {

@@ -176,8 +176,8 @@ export function AdminShell({ adminEmail, children }: AdminShellProps) {
 
       <div className="flex min-h-screen">
         {/* Desktop Grouped Sidebar */}
-        <aside className="hidden w-64 shrink-0 border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] lg:flex lg:flex-col">
-          <div className="flex h-16 items-center justify-between border-b border-[var(--border-subtle)] px-4">
+        <aside className="hidden w-64 shrink-0 border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col">
+          <div className="flex h-16 shrink-0 items-center justify-between border-b border-[var(--border-subtle)] px-4">
             <Link
               href={ADMIN_ROUTES.DASHBOARD}
               className="flex min-w-0 items-center gap-2.5 text-sm font-bold tracking-tight text-[var(--text-primary)]"
@@ -196,12 +196,12 @@ export function AdminShell({ adminEmail, children }: AdminShellProps) {
 
           <nav
             aria-label="Admin sidebar navigation"
-            className="flex-1 overflow-y-auto px-3 py-4"
+            className="admin-sidebar-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-4"
           >
             {renderNavGroups()}
           </nav>
 
-          <div className="border-t border-[var(--border-subtle)] p-3">
+          <div className="shrink-0 border-t border-[var(--border-subtle)] p-3">
             <p className="truncate px-2 pb-2 text-[11px] text-[var(--text-muted)]">{adminEmail}</p>
             <Button
               variant="ghost"

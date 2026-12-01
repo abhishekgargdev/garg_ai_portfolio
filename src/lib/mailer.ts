@@ -17,11 +17,7 @@ export function isMailerConfigured(): boolean {
   return Boolean(SMTP_HOST && SMTP_USER && SMTP_PASS);
 }
 
-function getTransporter(): Transporter {
-  if (pooledTransporter) {
-    return pooledTransporter;
-  }
-
+function createTransporter(): Transporter {
   const { SMTP_HOST, SMTP_PORT, SMTP_SECURE, SMTP_USER, SMTP_PASS } = getEnv();
   if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS) {
     throw new AppError(
@@ -31,10 +27,7 @@ function getTransporter(): Transporter {
     );
   }
 
-  pooledTransporter = nodemailer.createTransport({
-    pool: true,
-    maxConnections: 5,
-    maxMessages: 100,
+  return nodemailer.createTransport({
     host: SMTP_HOST,
     port: SMTP_PORT,
     secure: SMTP_SECURE === 'true',
@@ -43,7 +36,12 @@ function getTransporter(): Transporter {
       pass: SMTP_PASS,
     },
   });
+}
 
+function getTransporter(): Transporter {
+  if (!pooledTransporter) {
+    pooledTransporter = createTransporter();
+  }
   return pooledTransporter;
 }
 
@@ -81,7 +79,11 @@ export async function sendMail(input: SendMailInput): Promise<{ messageId: strin
     logger.info('Email dispatched', { template: input.template, messageId: info.messageId });
     return { messageId: info.messageId };
   } catch (err) {
-    logger.error('Failed to send email', { template: input.template, error: err });
+    pooledTransporter = null;
+    logger.error('Failed to send email', {
+      template: input.template,
+      error: err instanceof Error ? err.message : String(err),
+    });
     throw new AppError(ERROR_CODES.EMAIL_ERROR, 'Failed to send email', 502);
   }
 }
