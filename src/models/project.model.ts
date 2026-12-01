@@ -146,7 +146,7 @@ const projectTestimonialMongooseSchema = new Schema(
 const projectMongooseSchema = createPortfolioSchema(
   {
     title: { type: String, required: true, trim: true, maxlength: 140 },
-    slug: { type: String, required: true, unique: true, lowercase: true, trim: true, index: true },
+    slug: { type: String, required: true, unique: true, lowercase: true, trim: true },
     type: { type: String, enum: PROJECT_TYPES, required: true, index: true },
     tagline: { type: String, required: true, trim: true, maxlength: 220 },
     featured: { type: Boolean, default: false, index: true },

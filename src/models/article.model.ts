@@ -35,7 +35,7 @@ export interface ArticleDocument extends Document {
 const articleSchema = new Schema<ArticleDocument>(
   {
     title: { type: String, required: true, trim: true, maxlength: 180 },
-    slug: { type: String, required: true, unique: true, trim: true, lowercase: true, index: true },
+    slug: { type: String, required: true, unique: true, trim: true, lowercase: true },
     excerpt: { type: String, required: true, trim: true, maxlength: 400 },
     content: { type: String, default: '', maxlength: 40_000 },
     contentMarkdown: { type: String, default: '', maxlength: 40_000 },

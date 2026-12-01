@@ -37,7 +37,7 @@ export interface ContentIdeaDocument extends Document {
 
 const contentIdeaSchema = new Schema<ContentIdeaDocument>(
   {
-    urlHash: { type: String, required: true, unique: true, index: true },
+    urlHash: { type: String, required: true, unique: true },
     sourceType: {
       type: String,
       enum: CONTENT_IDEA_SOURCE_TYPES,

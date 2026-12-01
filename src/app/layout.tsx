@@ -56,7 +56,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" data-theme="dark" className={rubik.variable} suppressHydrationWarning>
-      <body className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] antialiased">
+      <body
+        className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] antialiased"
+        suppressHydrationWarning
+      >
         <ToastProvider>
           <PwaProvider>
             <GlobalLoader />

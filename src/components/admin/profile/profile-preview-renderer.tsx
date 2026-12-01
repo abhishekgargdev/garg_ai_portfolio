@@ -4,11 +4,15 @@ import { useMemo } from 'react';
 import { HeroSection } from '@/components/public/hero/hero-section';
 import { AboutSection } from '@/components/public/about/about-section';
 import { CareerClockSection } from '@/components/public/career-clock/career-clock-section';
-import {
-  DEFAULT_ABOUT_DATA,
-  DEFAULT_CAREER_CLOCK_DATA,
-  DEFAULT_PROFILE_DATA,
-} from '@/models';
+import aboutSample from '@/data/samples/about.json';
+import careerClockSample from '@/data/samples/career-clock.json';
+import profileSample from '@/data/samples/profile.json';
+import type { AboutData, CareerClockData } from '@/types/about';
+import type { ProfileData } from '@/types/profile';
+
+const DEFAULT_ABOUT_DATA = aboutSample as AboutData;
+const DEFAULT_CAREER_CLOCK_DATA = careerClockSample as CareerClockData;
+const DEFAULT_PROFILE_DATA = profileSample as ProfileData;
 import {
   DEFAULT_SECTION_ORDER,
   DEFAULT_SECTION_VISIBILITY,
