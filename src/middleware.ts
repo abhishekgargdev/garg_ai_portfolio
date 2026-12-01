@@ -122,6 +122,8 @@ export async function middleware(req: NextRequest) {
       email: session.email,
       role: 'admin',
       rememberMe: session.rememberMe,
+      sv: session.sv,
+      sid: session.sid,
     });
     attachSessionCookie(response, refreshed, { rememberMe: session.rememberMe });
   }

@@ -1,16 +1,15 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft, Lock } from 'lucide-react';
 import { DEFAULT_CONTACT_INFO } from '@/constants/contact';
-import { ADMIN_ROUTES, API_ROUTES, PUBLIC_ROUTES } from '@/constants/routes';
+import { API_ROUTES, PUBLIC_ROUTES } from '@/constants/routes';
 import { Button, FormField, Input, useToast } from '@/components/ui';
 import { http } from '@/lib/http';
+import { sanitizeAdminRedirectPath } from '@/lib/validators/auth';
 
 export default function AdminLoginPage() {
-  const router = useRouter();
   const toast = useToast();
   const [email, setEmail] = useState<string>(DEFAULT_CONTACT_INFO.email);
   const [password, setPassword] = useState('');
@@ -23,8 +22,12 @@ export default function AdminLoginPage() {
     try {
       await http.post(API_ROUTES.ADMIN_LOGIN, { email, password, rememberMe });
       toast.success('Signed in', 'Welcome back to the admin console.');
-      router.push(ADMIN_ROUTES.QUERIES);
-      router.refresh();
+      const nextParam =
+        typeof window !== 'undefined'
+          ? new URLSearchParams(window.location.search).get('next')
+          : null;
+      const target = sanitizeAdminRedirectPath(nextParam);
+      window.location.assign(target);
     } catch (err) {
       toast.error(
         'Sign-in failed',

@@ -8,6 +8,7 @@ import {
   SESSION_MAX_AGE_SECONDS,
   SESSION_REMEMBER_MAX_AGE_SECONDS,
 } from '@/constants/routes';
+import { getJwtSecretBytes } from '@/lib/auth-edge';
 import { connectDB, isDatabaseConfigured } from '@/lib/db';
 import { getRedis } from '@/lib/redis';
 import { SettingsModel } from '@/models/settings.model';
@@ -18,19 +19,7 @@ let inMemorySessionVersion = 1;
 const inMemoryActiveSessions = new Map<string, Omit<ActiveAdminSessionDto, 'current'>>();
 
 function getSecretKey(): Uint8Array {
-  const { JWT_SECRET, ADMIN_PASSWORD, NODE_ENV } = getEnv();
-  const raw =
-    JWT_SECRET ||
-    (NODE_ENV === 'production'
-      ? ''
-      : crypto
-          .createHash('sha256')
-          .update(`dev-session:${ADMIN_PASSWORD || 'local-admin'}`)
-          .digest('hex'));
-  if (!raw) {
-    throw new Error('JWT_SECRET must be set in production');
-  }
-  return new TextEncoder().encode(raw);
+  return getJwtSecretBytes();
 }
 
 export function timingSafeStringEqual(a: string, b: string): boolean {

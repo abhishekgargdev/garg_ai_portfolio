@@ -7,30 +7,21 @@ import {
 } from '@/constants/routes';
 import type { AdminSessionPayload } from '@/types/auth';
 
-const globalForJwt = globalThis as unknown as { __agEphemeralJwtSecret?: Uint8Array };
-
 /**
  * Resolves JWT signing key bytes from server environment.
- * In non-production environments without JWT_SECRET set, uses a per-process WebCrypto random key
- * rather than a hardcoded static string.
+ * Uses the exact same key derivation in both Edge middleware and Node auth routes.
  */
 export function getJwtSecretBytes(): Uint8Array {
-  const secret = process.env.JWT_SECRET;
-  if (secret && secret.trim().length >= 16) {
-    return new TextEncoder().encode(secret.trim());
+  const secret = process.env.JWT_SECRET?.trim();
+  if (secret) {
+    return new TextEncoder().encode(secret);
   }
 
   if (process.env.NODE_ENV === 'production') {
-    throw new Error('JWT_SECRET must be set to at least 16 characters in production');
+    throw new Error('JWT_SECRET must be set in production');
   }
 
-  if (!globalForJwt.__agEphemeralJwtSecret) {
-    const bytes = new Uint8Array(32);
-    globalThis.crypto.getRandomValues(bytes);
-    globalForJwt.__agEphemeralJwtSecret = bytes;
-  }
-
-  return globalForJwt.__agEphemeralJwtSecret;
+  return new TextEncoder().encode(`dev-session:${process.env.ADMIN_PASSWORD || 'local-admin'}`);
 }
 
 /**
@@ -53,6 +44,8 @@ export async function signAdminToken(
     email: payload.email,
     role: payload.role,
     rememberMe: Boolean(payload.rememberMe),
+    ...(typeof payload.sv === 'number' ? { sv: payload.sv } : {}),
+    ...(typeof payload.sid === 'string' ? { sid: payload.sid } : {}),
   })
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
@@ -80,6 +73,8 @@ export async function verifyAdminToken(token: string): Promise<AdminSessionPaylo
       email: payload.email,
       role: 'admin',
       rememberMe: Boolean(payload.rememberMe),
+      sv: typeof payload.sv === 'number' ? payload.sv : undefined,
+      sid: typeof payload.sid === 'string' ? payload.sid : undefined,
       iat: payload.iat,
       exp: payload.exp,
     };
