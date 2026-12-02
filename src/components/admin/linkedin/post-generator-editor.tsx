@@ -452,8 +452,11 @@ export function PostGeneratorEditor({
     setIsUploading(true);
     try {
       const formData = new FormData();
+      const cleanedName = file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').trim();
+      const fallbackAlt = mediaAlt.trim() || title.trim() || cleanedName || 'LinkedIn post visual';
       formData.append('file', file);
       formData.append('folder', 'portfolio/linkedin');
+      formData.append('alt', fallbackAlt);
       const res = await fetch(API_ROUTES.ADMIN_UPLOAD, {
         method: 'POST',
         body: formData,

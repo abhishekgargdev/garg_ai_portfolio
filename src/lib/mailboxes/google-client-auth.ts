@@ -90,9 +90,17 @@ function getFirebaseAuthInstance(): Auth {
  * Subscribes to Firebase auth state and clears in-memory Gmail tokens when signed out.
  */
 export function initMailboxGoogleAuth(onChange?: () => void): () => void {
-  const auth = getFirebaseAuthInstance();
   if (onChange) listeners.add(onChange);
 
+  // Avoid loading external Google/Firebase scripts & iframes in the Network tab
+  // unless Firebase has already been initialized in this session.
+  if (getApps().length === 0) {
+    return () => {
+      if (onChange) listeners.delete(onChange);
+    };
+  }
+
+  const auth = getFirebaseAuthInstance();
   const unsubscribeAuth = onAuthStateChanged(auth, (user) => {
     if (!user && !isSigningIn) {
       memoryTokenStore.clear();

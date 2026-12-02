@@ -4,7 +4,9 @@ import Image from 'next/image';
 import { useState } from 'react';
 import {
   AlertTriangle,
+  Check,
   CheckCircle2,
+  Copy,
   Mail,
   Plus,
   RefreshCw,
@@ -33,6 +35,7 @@ import { GoogleSignInButton } from './google-sign-in-button';
 export interface AccountCardsStripProps {
   accounts: MailboxAccountRecord[];
   connectingEmail: string | null;
+  googleRedirectUri?: string;
   onConnectGmail: (options: {
     permanentDeleteOptIn: boolean;
     loginHint?: string;
@@ -55,6 +58,7 @@ const STATUS_BADGE_MAP: Record<
 export function AccountCardsStrip({
   accounts,
   connectingEmail,
+  googleRedirectUri,
   onConnectGmail,
   onChangeColor,
   onDisconnect,
@@ -63,6 +67,18 @@ export function AccountCardsStrip({
   const [permanentDeleteOptIn, setPermanentDeleteOptIn] = useState(false);
   const [disconnectTarget, setDisconnectTarget] = useState<MailboxAccountRecord | null>(null);
   const [isDisconnecting, setIsDisconnecting] = useState(false);
+  const [copiedUri, setCopiedUri] = useState(false);
+
+  const handleCopyRedirectUri = async () => {
+    if (!googleRedirectUri) return;
+    try {
+      await navigator.clipboard.writeText(googleRedirectUri);
+      setCopiedUri(true);
+      window.setTimeout(() => setCopiedUri(false), 1800);
+    } catch {
+      // Ignore clipboard permissions errors
+    }
+  };
 
   const handleConfirmConnect = async (mode: 'oauth' | 'firebase' = 'oauth') => {
     await onConnectGmail({ permanentDeleteOptIn, mode });
@@ -292,6 +308,31 @@ export function AccountCardsStrip({
               description="Only enable if you explicitly plan to run rules with the irreversible Delete action. Otherwise keep off."
             />
           </div>
+
+          {googleRedirectUri && (
+            <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 text-xs space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-medium text-[var(--text-primary)]">
+                  Authorized OAuth Redirect URI
+                </span>
+                <button
+                  type="button"
+                  onClick={() => void handleCopyRedirectUri()}
+                  className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--accent-teal)] hover:underline cursor-pointer"
+                >
+                  {copiedUri ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+                  {copiedUri ? 'Copied' : 'Copy URI'}
+                </button>
+              </div>
+              <code className="block break-all rounded bg-[var(--bg-surface)] px-2 py-1 text-[11px] text-[var(--text-secondary)]">
+                {googleRedirectUri}
+              </code>
+              <p className="text-[11px] text-[var(--text-muted)]">
+                Ensure this exact URI is listed under Google Cloud Console → OAuth 2.0 Client →
+                Authorized redirect URIs to prevent <code>redirect_uri_mismatch</code>.
+              </p>
+            </div>
+          )}
 
           <div className="flex flex-wrap items-center justify-end gap-2 pt-2">
             <Button variant="ghost" size="sm" onClick={() => setConnectModalOpen(false)}>

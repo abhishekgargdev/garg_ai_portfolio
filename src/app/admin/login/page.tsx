@@ -3,7 +3,6 @@
 import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Lock } from 'lucide-react';
-import { DEFAULT_CONTACT_INFO } from '@/constants/contact';
 import { API_ROUTES, PUBLIC_ROUTES } from '@/constants/routes';
 import { Button, FormField, Input, useToast } from '@/components/ui';
 import { http } from '@/lib/http';
@@ -11,7 +10,7 @@ import { sanitizeAdminRedirectPath } from '@/lib/validators/auth';
 
 export default function AdminLoginPage() {
   const toast = useToast();
-  const [email, setEmail] = useState<string>(DEFAULT_CONTACT_INFO.email);
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
@@ -57,25 +56,25 @@ export default function AdminLoginPage() {
           <FormField label="Admin Email" htmlFor="admin-email" required>
             <Input
               id="admin-email"
+              name="admin-email"
               type="email"
               required
+              autoComplete="off"
               disabled={isLoading}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              placeholder="Enter admin email"
             />
           </FormField>
 
-          <FormField
-            label="Password"
-            htmlFor="admin-password"
-            required
-            hint="Uses ADMIN_PASSWORD from server env (in local preview without ADMIN_PASSWORD set, any 4+ character password signs in)."
-          >
+          <FormField label="Password" htmlFor="admin-password" required>
             <Input
               id="admin-password"
+              name="admin-password"
               type="password"
               required
               minLength={4}
+              autoComplete="new-password"
               disabled={isLoading}
               value={password}
               onChange={(e) => setPassword(e.target.value)}

@@ -152,4 +152,5 @@ export interface MailboxesOverviewData {
   rules: CleanupRuleRecord[];
   settings: MailboxAutomationSettings;
   recentRunsCount: number;
+  googleRedirectUri?: string;
 }

@@ -144,20 +144,42 @@ export function isGoogleOAuthConfigured(): boolean {
  * Honors an explicit env override (`GOOGLE_OAUTH_REDIRECT_URI` / `LINKEDIN_REDIRECT_URI`) when valid,
  * otherwise derives the callback URL from the active HTTPS or localhost origin.
  */
+function isLocalHostname(hostname: string): boolean {
+  return hostname === 'localhost' || hostname === '127.0.0.1';
+}
+
 export function resolveOAuthRedirectUri(
   path: string,
   requestedOrigin?: string | null,
   explicitOverride?: string | null,
 ): string {
-  const override = explicitOverride?.trim();
+  let validRequestedOrigin: URL | null = null;
+  if (requestedOrigin) {
+    try {
+      const parsedOrigin = new URL(requestedOrigin);
+      const isHttps = parsedOrigin.protocol === 'https:';
+      const isLocal = parsedOrigin.protocol === 'http:' && isLocalHostname(parsedOrigin.hostname);
+      if (isHttps || isLocal) {
+        validRequestedOrigin = parsedOrigin;
+      }
+    } catch {
+      validRequestedOrigin = null;
+    }
+  }
+
+  const override = explicitOverride?.trim().replace(/^['"]|['"]$/g, '');
   if (override) {
     try {
       const parsed = new URL(override);
       const isHttps = parsed.protocol === 'https:';
-      const isLocal =
-        parsed.protocol === 'http:' &&
-        (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1');
-      if (isHttps || isLocal) {
+      const isLocal = parsed.protocol === 'http:' && isLocalHostname(parsed.hostname);
+      const overrideIsLocal = isLocalHostname(parsed.hostname);
+      const requestedIsRemoteHttps =
+        Boolean(validRequestedOrigin) &&
+        validRequestedOrigin!.protocol === 'https:' &&
+        !isLocalHostname(validRequestedOrigin!.hostname);
+
+      if ((isHttps || isLocal) && !(overrideIsLocal && requestedIsRemoteHttps)) {
         return parsed.toString();
       }
     } catch {
@@ -165,19 +187,8 @@ export function resolveOAuthRedirectUri(
     }
   }
 
-  if (requestedOrigin) {
-    try {
-      const parsed = new URL(requestedOrigin);
-      const isHttps = parsed.protocol === 'https:';
-      const isLocal =
-        parsed.protocol === 'http:' &&
-        (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1');
-      if (isHttps || isLocal) {
-        return `${parsed.origin}${path}`;
-      }
-    } catch {
-      // Fallback to canonical site URL
-    }
+  if (validRequestedOrigin) {
+    return `${validRequestedOrigin.origin}${path}`;
   }
   return `${getPublicSiteUrl()}${path}`;
 }

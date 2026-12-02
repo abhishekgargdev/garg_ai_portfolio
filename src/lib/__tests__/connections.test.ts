@@ -13,6 +13,7 @@ import { getRedis } from '@/lib/redis';
 import { connectedAccountRepository } from '@/repositories/connected-account.repository';
 import {
   ProviderTokenError,
+  resolveOAuthRedirectUri,
   TokenService,
   type TokenAlertPayload,
 } from '@/services/token.service';
@@ -413,5 +414,25 @@ describe('Connected Accounts & Token Manager', () => {
     );
     assert.ok(!safe.includes('abc123.xyz'));
     assert.ok(!safe.includes('1//0gSecretTokenValue'));
+  });
+
+  it('resolves OAuth redirect URIs across local overrides and remote HTTPS origins', () => {
+    const callbackPath = '/api/admin/connections/oauth/google/callback';
+    assert.equal(
+      resolveOAuthRedirectUri(
+        callbackPath,
+        'http://localhost:3000',
+        '"http://localhost:3000/api/admin/connections/oauth/google/callback"',
+      ),
+      'http://localhost:3000/api/admin/connections/oauth/google/callback',
+    );
+    assert.equal(
+      resolveOAuthRedirectUri(
+        callbackPath,
+        'https://portfolio.example.com',
+        'http://localhost:3000/api/admin/connections/oauth/google/callback',
+      ),
+      'https://portfolio.example.com/api/admin/connections/oauth/google/callback',
+    );
   });
 });

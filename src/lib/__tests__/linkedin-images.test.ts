@@ -7,13 +7,17 @@ import {
   detectImageMimeFromMagicBytes,
   evaluateImageDimensions,
   formatPromptForTool,
+  linkedinImagesService,
   sanitizeAndInspectImageBuffer,
 } from '@/services/linkedinImages.service';
+import { linkedinRepository } from '@/repositories/linkedin.repository';
 import {
   imageStyleProfileUpdateSchema,
   linkedinImagePromptSchema,
   patchPostImageSchema,
 } from '@/lib/validators/linkedin-images';
+import { linkedinPostCreateSchema } from '@/lib/validators/linkedin';
+import { resetEnvCache } from '@/config/env';
 import { LINKEDIN_IMAGE_UPLOAD_LIMITS } from '@/constants/linkedin-images';
 
 describe('LinkedIn Post Image Validation & EXIF Sanitization', () => {
@@ -124,5 +128,43 @@ describe('LinkedIn Post Image Validation & EXIF Sanitization', () => {
       colorPalette: ['#0B1220', '#2DD4BF', '#38BDF8'],
     });
     assert.equal(styleOk.success, true);
+  });
+
+  it('auto-resolves accessible alt text when uploading a LinkedIn post image without altText', async () => {
+    const prevMongo = process.env.MONGODB_URI;
+    process.env.MONGODB_URI = '';
+    resetEnvCache();
+    try {
+      const created = await linkedinRepository.createPost(
+        linkedinPostCreateSchema.parse({
+          title: 'Zero-Downtime Architecture Notes',
+          body: 'Sharing production deployment patterns with zero-downtime blue/green cutovers.',
+        }),
+      );
+      const pngBuffer = await sharp({
+        create: {
+          width: 1200,
+          height: 628,
+          channels: 3,
+          background: { r: 15, g: 23, b: 42 },
+        },
+      })
+        .png()
+        .toBuffer();
+
+      const uploaded = await linkedinImagesService.uploadPostImage({
+        postId: created.id,
+        buffer: pngBuffer,
+        altText: '',
+        originalName: 'architecture-diagram.png',
+      });
+
+      assert.equal(uploaded.post.image?.status, 'attached');
+      assert.equal(uploaded.post.image?.altText, 'architecture diagram');
+      assert.equal(uploaded.post.mediaAlt, 'architecture diagram');
+    } finally {
+      process.env.MONGODB_URI = prevMongo;
+      resetEnvCache();
+    }
   });
 });

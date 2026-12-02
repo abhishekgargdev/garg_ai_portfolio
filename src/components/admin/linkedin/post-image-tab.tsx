@@ -248,9 +248,21 @@ export function PostImageTab({
     try {
       const form = new FormData();
       form.append('file', file);
-      if (altText.trim()) {
-        form.append('altText', altText.trim().slice(0, LINKEDIN_IMAGE_UPLOAD_LIMITS.ALT_TEXT_MAX_CHARS));
-      }
+      const cleanedFileName = file.name
+        .replace(/\.[^.]+$/, '')
+        .replace(/[-_]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      const effectiveAlt = (
+        altText.trim().length >= 4
+          ? altText.trim()
+          : postTitle.trim().length >= 4
+            ? postTitle.trim()
+            : cleanedFileName.length >= 4
+              ? cleanedFileName
+              : 'LinkedIn post visual'
+      ).slice(0, LINKEDIN_IMAGE_UPLOAD_LIMITS.ALT_TEXT_MAX_CHARS);
+      form.append('altText', effectiveAlt);
 
       const res = await fetch(API_ROUTES.ADMIN_LINKEDIN_POST_IMAGE(id), {
         method: 'POST',

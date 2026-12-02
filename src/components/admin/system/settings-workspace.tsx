@@ -34,7 +34,7 @@ import {
   Textarea,
 } from '@/components/ui';
 import { useToast } from '@/components/ui/toast';
-import { API_ROUTES } from '@/constants/routes';
+import { API_ROUTES, THEME_STORAGE_KEY } from '@/constants/routes';
 import type { PortfolioSectionKey } from '@/constants/sections';
 import { CRON_JOB_KEYS, CRON_JOB_META, type CronJobKey } from '@/constants/system';
 import { useApi } from '@/hooks/use-api';
@@ -102,6 +102,21 @@ export function SettingsWorkspace() {
     setSaving(true);
     try {
       await http.put<SystemSettingsDto>(API_ROUTES.ADMIN_SETTINGS, payload);
+      if (
+        payload.themeDefault === 'dark' ||
+        payload.themeDefault === 'light' ||
+        payload.themeDefault === 'system'
+      ) {
+        const resolved =
+          payload.themeDefault === 'system'
+            ? window.matchMedia('(prefers-color-scheme: light)').matches
+              ? 'light'
+              : 'dark'
+            : payload.themeDefault;
+        document.documentElement.setAttribute('data-theme', resolved);
+        window.localStorage.setItem(THEME_STORAGE_KEY, resolved);
+        window.dispatchEvent(new CustomEvent('portfolio:theme-sync', { detail: resolved }));
+      }
       toast({ variant: 'success', title: `${label} saved` });
       await mutate();
     } catch (err) {

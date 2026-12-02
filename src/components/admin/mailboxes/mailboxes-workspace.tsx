@@ -281,6 +281,7 @@ export function MailboxesWorkspace() {
       <AccountCardsStrip
         accounts={overview.accounts}
         connectingEmail={connectingEmail}
+        googleRedirectUri={overview.googleRedirectUri}
         onConnectGmail={handleConnectGmail}
         onChangeColor={handleChangeColor}
         onDisconnect={handleDisconnect}

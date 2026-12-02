@@ -513,14 +513,21 @@ export const linkedinImagesService = {
       throw new AppError(ERROR_CODES.NOT_FOUND, 'LinkedIn post not found.', 404);
     }
 
-    const cleanAlt = clampAltText(params.altText);
-    if (cleanAlt.length < 4) {
-      throw new AppError(
-        ERROR_CODES.VALIDATION_ERROR,
-        'Accessible alt text (4 to 125 characters) is required before attaching an image.',
-        400,
-      );
-    }
+    const providedAlt = clampAltText(params.altText);
+    const cleanedFileName = (params.originalName ?? '')
+      .replace(/\.[^/.]+$/, '')
+      .replace(/[-_]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    const candidates = [
+      providedAlt,
+      clampAltText(post.image?.altText ?? ''),
+      clampAltText(post.mediaAlt ?? ''),
+      clampAltText(cleanedFileName),
+      clampAltText(post.title ?? ''),
+      'LinkedIn post visual',
+    ];
+    const cleanAlt = candidates.find((candidate) => candidate.length >= 4) ?? 'LinkedIn post visual';
 
     if (!params.buffer || params.buffer.byteLength === 0) {
       throw new AppError(ERROR_CODES.VALIDATION_ERROR, 'Image file is empty.', 400);
