@@ -4,8 +4,8 @@ import { getEnv } from '@/config/env';
 import { ERROR_CODES } from '@/constants/errors';
 import { AppError } from '@/lib/errors';
 import { logger } from '@/lib/logger';
-import { renderEmailBundle } from '@/lib/emails/render';
 import type { EmailTemplateName } from '@/lib/emails/templates';
+import { emailTemplateService } from '@/services/email-template.service';
 
 let pooledTransporter: Transporter | null = null;
 
@@ -62,7 +62,10 @@ export interface SendMailInput {
 export async function sendMail(input: SendMailInput): Promise<{ messageId: string }> {
   const transporter = getTransporter();
   const { SMTP_FROM, SMTP_USER } = getEnv();
-  const { html, text } = renderEmailBundle(input.template, input.data);
+  const { html, text } = await emailTemplateService.resolveEmailBundleAsync(
+    input.template,
+    input.data,
+  );
 
   try {
     const info = await transporter.sendMail({
