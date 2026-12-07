@@ -23,7 +23,8 @@ import {
   computeTokenExpiryInfo,
   formatLinkedinPostText,
 } from '@/services/linkedin.service';
-import { enforceConnectionNoteLimit } from '@/services/target.service';
+import { enforceConnectionNoteLimit, targetService } from '@/services/target.service';
+import { resetEnvCache } from '@/config/env';
 
 test('AES-256-GCM encryptSecret / decryptSecret round-trips access tokens', () => {
   const original = 'AQV-linkedin-sample-oauth-token-1234567890';
@@ -163,4 +164,54 @@ test('LinkedIn & Target Zod schemas validate payloads and reject invalid inputs'
     }).success,
     false,
   );
+});
+
+test('targetService.importTargets validates batches, skips duplicates, and inserts multiple companies', async () => {
+  const prevMongo = process.env.MONGODB_URI;
+  process.env.MONGODB_URI = '';
+  resetEnvCache();
+  const actor = {
+    email: 'admin@abhishekgarg.dev',
+    ipHash: 'test-ip',
+    userAgent: 'unit-test',
+  };
+
+  try {
+    const uniqueNameA = `BulkTargetA-${Date.now()}`;
+    const uniqueNameB = `BulkTargetB-${Date.now()}`;
+
+    const badDryRun = await targetService.importTargets(
+      {
+        items: [
+          { company: uniqueNameA, priority: 'high' },
+          { company: '', rssFeeds: ['http://bad.local/rss'] },
+        ],
+        dryRun: true,
+      },
+      actor,
+    );
+    assert.equal(badDryRun.committed, false);
+    assert.equal(badDryRun.invalidCount, 1);
+    assert.equal(badDryRun.errors[0]?.rowIndex, 2);
+
+    const committed = await targetService.importTargets(
+      {
+        items: [
+          { company: uniqueNameA, priority: 'high', status: 'watching' },
+          { company: uniqueNameB, priority: 'medium', status: 'applied' },
+          { company: uniqueNameA, priority: 'low' }, // intra-batch duplicate
+        ],
+        skipDuplicates: true,
+        dryRun: false,
+      },
+      actor,
+    );
+    assert.equal(committed.committed, true);
+    assert.equal(committed.createdCount, 2);
+    assert.equal(committed.skippedDuplicates, 1);
+    assert.equal(committed.errors.length, 0);
+  } finally {
+    process.env.MONGODB_URI = prevMongo;
+    resetEnvCache();
+  }
 });

@@ -8,9 +8,12 @@ import { fetchTargetCompanyNewsIdeas } from '@/lib/linkedin/sources/news-engine'
 import { auditLogRepository } from '@/repositories/audit-log.repository';
 import { linkedinRepository } from '@/repositories/linkedin.repository';
 import { targetRepository } from '@/repositories/target.repository';
+import { targetCreateSchema } from '@/lib/validators/linkedin';
 import type { ServiceActor } from '@/services/linkedin.service';
 import type {
   ContentIdeaRecord,
+  TargetBulkImportResult,
+  TargetBulkImportRowError,
   TargetCreateInput,
   TargetOutreachInput,
   TargetOutreachResult,
@@ -257,5 +260,92 @@ export const targetService = {
       };
 
     return { idea: saved, target };
+  },
+
+  /**
+   * Validates and optionally bulk-inserts multiple target companies from JSON.
+   */
+  async importTargets(
+    input: { items: unknown[]; skipDuplicates?: boolean; dryRun?: boolean },
+    actor: ServiceActor,
+  ): Promise<TargetBulkImportResult> {
+    const skipDuplicates = input.skipDuplicates !== false;
+    const dryRun = Boolean(input.dryRun);
+    const existing = await targetRepository.listTargets();
+    const seenCompanies = new Set(existing.map((t) => t.company.trim().toLowerCase()));
+
+    const errors: TargetBulkImportRowError[] = [];
+    const validToInsert: TargetCreateInput[] = [];
+    const duplicateCompanies: string[] = [];
+
+    input.items.forEach((rawItem, idx) => {
+      const parsed = targetCreateSchema.safeParse(rawItem);
+      const rawCompany =
+        rawItem && typeof rawItem === 'object' && 'company' in rawItem
+          ? String((rawItem as { company?: unknown }).company ?? '').trim()
+          : '';
+
+      if (!parsed.success) {
+        errors.push({
+          rowIndex: idx + 1,
+          company: rawCompany || `Row #${idx + 1}`,
+          issues: parsed.error.issues.map(
+            (issue) => `${issue.path.length > 0 ? `${issue.path.join('.')}: ` : ''}${issue.message}`,
+          ),
+        });
+        return;
+      }
+
+      const normalizedName = parsed.data.company.trim().toLowerCase();
+      if (skipDuplicates && seenCompanies.has(normalizedName)) {
+        duplicateCompanies.push(parsed.data.company);
+        return;
+      }
+
+      seenCompanies.add(normalizedName);
+      validToInsert.push(parsed.data);
+    });
+
+    if (dryRun || errors.length > 0) {
+      return {
+        total: input.items.length,
+        validCount: validToInsert.length,
+        invalidCount: errors.length,
+        skippedDuplicates: duplicateCompanies.length,
+        duplicateCompanies,
+        createdCount: 0,
+        committed: false,
+        created: [],
+        errors,
+      };
+    }
+
+    const created: TargetRecord[] = [];
+    for (const item of validToInsert) {
+      created.push(await targetRepository.createTarget(item));
+    }
+
+    if (created.length > 0) {
+      await auditLogRepository.record({
+        action: 'target.update',
+        outcome: 'success',
+        actorEmail: actor.email,
+        ipHash: actor.ipHash,
+        userAgent: actor.userAgent,
+        reason: `Imported ${created.length} target company record(s) via JSON (${duplicateCompanies.length} duplicate(s) skipped)`,
+      });
+    }
+
+    return {
+      total: input.items.length,
+      validCount: validToInsert.length,
+      invalidCount: 0,
+      skippedDuplicates: duplicateCompanies.length,
+      duplicateCompanies,
+      createdCount: created.length,
+      committed: true,
+      created,
+      errors: [],
+    };
   },
 };

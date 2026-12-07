@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState, type DragEvent } from 'react';
 import {
   Building2,
+  FileJson,
   Kanban,
   Plus,
   Search,
@@ -33,6 +34,7 @@ import { cn } from '@/lib/utils';
 import type { TargetRecord } from '@/types/linkedin';
 import { TargetDetailDrawer } from './target-detail-drawer';
 import { TargetFormModal } from './target-form-modal';
+import { TargetJsonImportModal } from './target-json-import-modal';
 import { TargetsSkeleton } from './targets-skeleton';
 
 const STATUS_META: Record<TargetCompanyStatus, { label: string; accent: string }> = {
@@ -56,6 +58,7 @@ export function TargetsWorkspace() {
   const [search, setSearch] = useState('');
   const [priorityFilter, setPriorityFilter] = useState<'all' | TargetPriority>('all');
   const [modalOpen, setModalOpen] = useState(false);
+  const [importModalOpen, setImportModalOpen] = useState(false);
   const [editingTarget, setEditingTarget] = useState<TargetRecord | null>(null);
   const [selectedTargetId, setSelectedTargetId] = useState<string | null>(null);
   const [draggedId, setDraggedId] = useState<string | null>(null);
@@ -145,6 +148,14 @@ export function TargetsWorkspace() {
               <span>LinkedIn Studio</span>
             </Link>
             <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => setImportModalOpen(true)}
+              leftIcon={<FileJson className="h-4 w-4 text-[var(--accent-teal)]" />}
+            >
+              Import JSON
+            </Button>
+            <Button
               variant="primary"
               size="sm"
               onClick={() => {
@@ -222,17 +233,27 @@ export function TargetsWorkspace() {
           title="No target companies match"
           description="Add a target company to monitor its engineering blog, news, contacts, and tailored LinkedIn content ideas."
           action={
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={() => {
-                setEditingTarget(null);
-                setModalOpen(true);
-              }}
-              leftIcon={<Plus className="h-4 w-4" />}
-            >
-              Add Target Company
-            </Button>
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => setImportModalOpen(true)}
+                leftIcon={<FileJson className="h-4 w-4 text-[var(--accent-teal)]" />}
+              >
+                Import JSON
+              </Button>
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={() => {
+                  setEditingTarget(null);
+                  setModalOpen(true);
+                }}
+                leftIcon={<Plus className="h-4 w-4" />}
+              >
+                Add Target Company
+              </Button>
+            </div>
           }
         />
       ) : viewMode === 'kanban' ? (
@@ -407,6 +428,14 @@ export function TargetsWorkspace() {
         initialTarget={editingTarget}
         onClose={() => setModalOpen(false)}
         onSaved={() => {
+          void targetsApi.mutate();
+        }}
+      />
+
+      <TargetJsonImportModal
+        open={importModalOpen}
+        onClose={() => setImportModalOpen(false)}
+        onImported={() => {
           void targetsApi.mutate();
         }}
       />

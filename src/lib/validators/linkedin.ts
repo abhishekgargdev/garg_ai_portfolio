@@ -341,3 +341,12 @@ export const targetOutreachSchema = z.object({
   targetRole: z.string().trim().max(120).optional().default(''),
   angle: z.string().trim().max(400).optional().default(''),
 });
+
+export const targetBulkImportSchema = z.object({
+  items: z
+    .array(z.unknown())
+    .min(1, 'Provide at least one target company object')
+    .max(100, 'At most 100 target companies can be imported in one request'),
+  skipDuplicates: z.boolean().optional().default(true),
+  dryRun: z.boolean().optional().default(false),
+});

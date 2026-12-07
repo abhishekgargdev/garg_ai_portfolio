@@ -187,6 +187,7 @@ export const API_ROUTES = {
   ADMIN_PUSH_ITEM: (id: string) => `/api/admin/push/${encodeURIComponent(id)}`,
   ADMIN_PUSH_TEST: '/api/admin/push/test',
   ADMIN_TARGETS: '/api/admin/targets',
+  ADMIN_TARGETS_IMPORT: '/api/admin/targets/import',
   ADMIN_TARGET_ITEM: (id: string) => `/api/admin/targets/${encodeURIComponent(id)}`,
   ADMIN_TARGET_NEWS: (id: string) => `/api/admin/targets/${encodeURIComponent(id)}/news`,
   ADMIN_TARGET_OUTREACH: (id: string) => `/api/admin/targets/${encodeURIComponent(id)}/outreach`,

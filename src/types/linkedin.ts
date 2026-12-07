@@ -406,3 +406,21 @@ export interface TargetOutreachResult {
   followUpMessage: string;
   provider: string;
 }
+
+export interface TargetBulkImportRowError {
+  rowIndex: number;
+  company: string;
+  issues: string[];
+}
+
+export interface TargetBulkImportResult {
+  total: number;
+  validCount: number;
+  invalidCount: number;
+  skippedDuplicates: number;
+  duplicateCompanies: string[];
+  createdCount: number;
+  committed: boolean;
+  created: TargetRecord[];
+  errors: TargetBulkImportRowError[];
+}
