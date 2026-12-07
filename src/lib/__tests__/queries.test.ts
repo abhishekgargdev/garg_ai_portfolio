@@ -185,9 +185,9 @@ describe('Email Template Studio service & schema', () => {
       assert.ok(builtIns.some((t) => t.key === 'contact-ack' && t.isSystem && !t.customized));
 
       const preview = emailTemplateService.previewDraft({
-        subjectTemplate: 'Welcome <%= userName %>',
+        subjectTemplate: 'Welcome <%- userName %>',
         htmlTemplate: '<p>Hi <%= userName %> (<%= role %>)</p>',
-        textTemplate: 'Hi <%= userName %> - <%= role %>',
+        textTemplate: 'Hi <%- userName %> - <%- role %>',
         sampleDataJson: '{"userName":"Riya <Admin>","role":"AI Engineer"}',
       });
       assert.equal(preview.renderError, null);

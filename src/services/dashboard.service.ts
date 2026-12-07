@@ -13,6 +13,7 @@ import {
   type ContentAuditSnapshot,
 } from '@/repositories/dashboard.repository';
 import { notificationRepository } from '@/repositories/notification.repository';
+import { queryRepository } from '@/repositories/query.repository';
 import type {
   NotificationMarkReadInput,
   QuickReplyInput,
@@ -217,6 +218,7 @@ export const dashboardService = {
       aiUsageToday,
       auditSnapshot,
       learningToday,
+      queryCounts,
     ] = await Promise.all([
       dashboardRepository.getVisitsOverTime('30d', connected),
       dashboardRepository.getProjectViewsRanking('30d', connected),
@@ -228,6 +230,7 @@ export const dashboardService = {
       resolveAiProviderHealth(connected),
       dashboardRepository.getContentAuditSnapshot(connected),
       dashboardRepository.getLearningToday(connected),
+      queryRepository.getCounts(),
     ]);
 
     const points30 = visits30.points;
@@ -284,6 +287,7 @@ export const dashboardService = {
         newQueriesSparkline: queryStats.daily,
         sectionPublishCounts,
       },
+      queryCounts,
       unreadQueries: queryStats.latestUnread,
       upcomingLinkedInPosts,
       cronStatus,

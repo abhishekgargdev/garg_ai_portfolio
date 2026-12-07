@@ -7,8 +7,10 @@ import { DASHBOARD_REFRESH_INTERVAL_MS, type AnalyticsRange } from '@/constants/
 import { useApi } from '@/hooks/use-api';
 import { DashboardSkeleton, ErrorState } from '@/components/ui';
 import { DashboardGreeting } from './dashboard-greeting';
+import { ExecutiveSummaryCard } from './executive-summary-card';
 import { KpiCardsGrid } from './kpi-cards-grid';
 import { AnalyticsChartsGrid } from './analytics-charts-grid';
+import { OverviewInsightsCharts } from './overview-insights-charts';
 import { UnreadQueriesWidget } from './unread-queries-widget';
 import { LinkedInCalendarWidget } from './linkedin-calendar-widget';
 import { AiUsageHealthWidget, CronStatusWidget } from './cron-and-ai-widgets';
@@ -67,6 +69,8 @@ export function AdminDashboardView() {
         lastUpdatedIso={data.generatedAt}
       />
 
+      <ExecutiveSummaryCard summary={data} analytics={analytics.data} range={range} />
+
       <KpiCardsGrid kpis={data.kpis} />
 
       <AnalyticsChartsGrid
@@ -74,6 +78,12 @@ export function AdminDashboardView() {
         isLoading={analytics.isLoading}
         error={analytics.error}
         onRetry={() => void analytics.mutate()}
+      />
+
+      <OverviewInsightsCharts
+        sectionPublishCounts={data.kpis.sectionPublishCounts}
+        queryCounts={data.queryCounts}
+        aiUsageToday={data.aiUsageToday}
       />
 
       {/* Operational Widgets Row 1: Unread Queries + Upcoming LinkedIn Posts */}

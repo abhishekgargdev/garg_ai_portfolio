@@ -10,6 +10,7 @@ import type {
 } from '@/constants/dashboard';
 import type { ContactQueryStatusValue, ContactSubjectValue } from '@/constants/contact';
 import type { DeviceType } from '@/lib/validators/tracking';
+import type { QueryFolderCounts } from '@/types/queries';
 
 export type { AiKeyHealthState };
 
@@ -129,6 +130,7 @@ export interface DashboardSummaryData {
   source: 'database' | 'sample';
   adminName: string;
   kpis: DashboardKpis;
+  queryCounts: QueryFolderCounts;
   unreadQueries: UnreadQuerySummary[];
   upcomingLinkedInPosts: UpcomingLinkedInPost[];
   cronStatus: CronStatusSummary;

@@ -102,6 +102,8 @@ describe('Dashboard Service Logic', () => {
     assert.ok(summary.kpis.pageViews7d >= 0);
     assert.ok(summary.kpis.pageViews30d >= summary.kpis.pageViews7d);
     assert.ok(summary.kpis.sectionPublishCounts.length >= 4);
+    assert.ok(summary.queryCounts.all >= 0);
+    assert.ok(summary.queryCounts.new >= 0);
     assert.equal(summary.aiUsageToday.length, 3);
     assert.ok(summary.contentChecklist.length >= 5);
     assert.ok(summary.learningToday.topics.length <= 5);
