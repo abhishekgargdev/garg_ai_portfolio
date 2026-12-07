@@ -61,13 +61,19 @@ export function AdminShell({ adminEmail, children }: AdminShellProps) {
 
   const navItems = useMemo(() => getAdminNavItems(), []);
 
+  const isDashboardRoute = pathname === ADMIN_ROUTES.DASHBOARD;
+  const isLinkedinRoute = pathname.startsWith('/admin/linkedin');
+  const isQueriesRoute =
+    pathname.startsWith('/admin/queries') || pathname.startsWith('/admin/inbox');
+
   const reviewCountApi = useApi<{ pendingCount: number }>(
-    `${API_ROUTES.ADMIN_LINKEDIN_REVIEW}?countOnly=1`,
+    isDashboardRoute || isLinkedinRoute ? `${API_ROUTES.ADMIN_LINKEDIN_REVIEW}?countOnly=1` : null,
     { silentError: true },
   );
-  const summaryApi = useApi<DashboardSummaryData>(API_ROUTES.ADMIN_DASHBOARD_SUMMARY, {
-    silentError: true,
-  });
+  const summaryApi = useApi<DashboardSummaryData>(
+    isDashboardRoute || isQueriesRoute ? API_ROUTES.ADMIN_DASHBOARD_SUMMARY : null,
+    { silentError: true },
+  );
 
   const pendingReviewCount = reviewCountApi.data?.pendingCount ?? 0;
   const unreadQueriesCount = summaryApi.data?.kpis?.unreadQueriesCount ?? 0;
@@ -150,6 +156,7 @@ export function AdminShell({ adminEmail, children }: AdminShellProps) {
                   <Link
                     key={item.id}
                     href={item.href}
+                    prefetch={false}
                     aria-current={active ? 'page' : undefined}
                     onClick={onNavigate}
                     className={cn(

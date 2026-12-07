@@ -1,5 +1,12 @@
 import type { Metadata } from 'next';
-import { ChatsKnowledgeClient } from '@/components/admin/chats';
+import nextDynamic from 'next/dynamic';
+import { ErrorBoundary, TableSkeleton } from '@/components/ui';
+
+const ChatsKnowledgeClient = nextDynamic(
+  () =>
+    import('@/components/admin/chats/chats-knowledge-client').then((m) => m.ChatsKnowledgeClient),
+  { loading: () => <TableSkeleton rows={6} /> },
+);
 
 export const metadata: Metadata = {
   title: 'Chatbot Knowledge & Playground — Admin Console',
@@ -9,5 +16,9 @@ export const metadata: Metadata = {
 export const dynamic = 'force-dynamic';
 
 export default function AdminChatsKnowledgePage() {
-  return <ChatsKnowledgeClient />;
+  return (
+    <ErrorBoundary>
+      <ChatsKnowledgeClient />
+    </ErrorBoundary>
+  );
 }

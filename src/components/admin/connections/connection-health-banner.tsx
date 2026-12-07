@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { AlertCircle, AlertTriangle, ArrowRight } from 'lucide-react';
 import { CONNECTION_ALERT_STATUSES } from '@/constants/connections';
 import { ADMIN_ROUTES, API_ROUTES } from '@/constants/routes';
@@ -9,14 +10,24 @@ import { cn } from '@/lib/utils';
 import type { ConnectionsOverviewData } from '@/types/connections';
 
 /**
- * Top AdminShell warning banner rendered automatically whenever any connected account
- * is expiring soon, revoked, failing refresh, or needs reconnect.
+ * Top AdminShell warning banner rendered on Dashboard, Connections, Mailboxes, and LinkedIn routes
+ * whenever any connected account is expiring soon, revoked, failing refresh, or needs reconnect.
  */
 export function ConnectionHealthBanner() {
-  const { data } = useApi<ConnectionsOverviewData>(API_ROUTES.ADMIN_CONNECTIONS, {
-    refreshInterval: 60_000,
-    revalidateOnFocus: false,
-  });
+  const pathname = usePathname() || '';
+  const shouldFetchConnections =
+    pathname === ADMIN_ROUTES.DASHBOARD ||
+    pathname.startsWith(ADMIN_ROUTES.CONNECTIONS) ||
+    pathname.startsWith(ADMIN_ROUTES.MAILBOXES) ||
+    pathname.startsWith(ADMIN_ROUTES.LINKEDIN);
+
+  const { data } = useApi<ConnectionsOverviewData>(
+    shouldFetchConnections ? API_ROUTES.ADMIN_CONNECTIONS : null,
+    {
+      refreshInterval: 60_000,
+      revalidateOnFocus: false,
+    },
+  );
 
   if (!data || data.summary.attentionCount === 0) {
     return null;

@@ -1,5 +1,11 @@
-import { Suspense } from 'react';
-import { QueriesSkeleton, QueriesWorkspace } from '@/components/admin/queries';
+import dynamic from 'next/dynamic';
+import { QueriesSkeleton } from '@/components/admin/queries/queries-skeleton';
+import { ErrorBoundary } from '@/components/ui';
+
+const QueriesWorkspace = dynamic(
+  () => import('@/components/admin/queries/queries-workspace').then((m) => m.QueriesWorkspace),
+  { loading: () => <QueriesSkeleton /> },
+);
 
 export default async function AdminQueryDetailPage({
   params,
@@ -9,8 +15,8 @@ export default async function AdminQueryDetailPage({
   const { id } = await params;
 
   return (
-    <Suspense fallback={<QueriesSkeleton />}>
+    <ErrorBoundary>
       <QueriesWorkspace initialQueryId={id} />
-    </Suspense>
+    </ErrorBoundary>
   );
 }

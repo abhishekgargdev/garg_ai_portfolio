@@ -1,7 +1,11 @@
 import type { Metadata } from 'next';
-import { Suspense } from 'react';
-import { ChatsOverviewClient } from '@/components/admin/chats';
-import { TableSkeleton } from '@/components/ui';
+import nextDynamic from 'next/dynamic';
+import { ErrorBoundary, TableSkeleton } from '@/components/ui';
+
+const ChatsOverviewClient = nextDynamic(
+  () => import('@/components/admin/chats/chats-overview-client').then((m) => m.ChatsOverviewClient),
+  { loading: () => <TableSkeleton rows={6} /> },
+);
 
 export const metadata: Metadata = {
   title: 'AI Chats — Admin Console',
@@ -12,8 +16,8 @@ export const dynamic = 'force-dynamic';
 
 export default function AdminChatsPage() {
   return (
-    <Suspense fallback={<TableSkeleton rows={6} />}>
+    <ErrorBoundary>
       <ChatsOverviewClient />
-    </Suspense>
+    </ErrorBoundary>
   );
 }

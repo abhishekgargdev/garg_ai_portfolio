@@ -1,6 +1,11 @@
 import type { Metadata } from 'next';
-import { AuditLogWorkspace } from '@/components/admin/system';
-import { ErrorBoundary } from '@/components/ui';
+import dynamic from 'next/dynamic';
+import { ErrorBoundary, TableSkeleton } from '@/components/ui';
+
+const AuditLogWorkspace = dynamic(
+  () => import('@/components/admin/system/audit-log-workspace').then((m) => m.AuditLogWorkspace),
+  { loading: () => <TableSkeleton rows={8} /> },
+);
 
 export const metadata: Metadata = {
   title: 'Audit Log · Admin',

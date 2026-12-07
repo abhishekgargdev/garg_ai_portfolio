@@ -1,6 +1,11 @@
 import type { Metadata } from 'next';
-import { BackupWorkspace } from '@/components/admin/system';
-import { ErrorBoundary } from '@/components/ui';
+import dynamic from 'next/dynamic';
+import { CardGridSkeleton, ErrorBoundary } from '@/components/ui';
+
+const BackupWorkspace = dynamic(
+  () => import('@/components/admin/system/backup-workspace').then((m) => m.BackupWorkspace),
+  { loading: () => <CardGridSkeleton count={4} /> },
+);
 
 export const metadata: Metadata = {
   title: 'Backup & Restore · Admin',

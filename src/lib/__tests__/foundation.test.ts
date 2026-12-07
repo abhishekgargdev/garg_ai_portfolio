@@ -8,6 +8,7 @@ import { resolveOrderedVisibleSections } from '@/services/public-portfolio.servi
 import { extractReferrerHost, isBotUserAgent } from '@/services/tracking.service';
 import { serializeJsonLd } from '@/lib/seo';
 import { buildCloudinaryDownloadUrl, buildCloudinaryImageUrl } from '@/lib/cloudinary-url';
+import { getActiveApiCount, http, subscribeApiActivity } from '@/lib/http';
 import { computeNormalizedCropRect } from '@/lib/image-crop';
 import { profileSchema } from '@/lib/validators/profile';
 import { resolveSafeResumeUrl } from '@/services/profile.service';
@@ -33,7 +34,7 @@ function makeSampleItem(id: string, sectionKey: string): SectionDocumentBase {
  * tracking, Cloudinary URL transformation, and Profile Hero helpers.
  * Run with: npx tsx src/lib/__tests__/foundation.test.ts
  */
-function runTests(): void {
+async function runTests(): Promise<void> {
   // 1. sanitizeUrl blocks javascript: and data: XSS schemes
   assert.equal(sanitizeUrl('https://abhishekgarg.dev/projects'), 'https://abhishekgarg.dev/projects');
   assert.equal(sanitizeUrl('/admin'), '/admin');
@@ -158,7 +159,29 @@ function runTests(): void {
   assert.equal(zoomedCrop.srcX, 250);
   assert.equal(zoomedCrop.srcY, 100);
 
-  process.stdout.write('All foundation, public shell & hero unit tests passed (13/13).\n');
+  // 14. HTTP API activity tracker toggles active count cleanly around requests
+  assert.equal(getActiveApiCount(), 0);
+  const counts: number[] = [];
+  const unsub = subscribeApiActivity((count) => counts.push(count));
+  const origFetch = globalThis.fetch;
+  globalThis.fetch = (async () =>
+    new Response(JSON.stringify({ success: true, data: { ok: true }, error: null, meta: {} }), {
+      status: 200,
+      headers: { 'content-type': 'application/json' },
+    })) as typeof fetch;
+  try {
+    await http.get('/api/health');
+    assert.deepEqual(counts, [1, 0]);
+    assert.equal(getActiveApiCount(), 0);
+  } finally {
+    globalThis.fetch = origFetch;
+    unsub();
+  }
+
+  process.stdout.write('All foundation, public shell & hero unit tests passed (14/14).\n');
 }
 
-runTests();
+runTests().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

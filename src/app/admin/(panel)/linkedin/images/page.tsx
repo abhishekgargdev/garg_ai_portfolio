@@ -1,5 +1,14 @@
 import type { Metadata } from 'next';
-import { ImageWorklistWorkspace } from '@/components/admin/linkedin';
+import dynamic from 'next/dynamic';
+import { CardGridSkeleton, ErrorBoundary } from '@/components/ui';
+
+const ImageWorklistWorkspace = dynamic(
+  () =>
+    import('@/components/admin/linkedin/image-worklist-workspace').then(
+      (m) => m.ImageWorklistWorkspace,
+    ),
+  { loading: () => <CardGridSkeleton count={6} /> },
+);
 
 export const metadata: Metadata = {
   title: 'Post Images Worklist | Admin',
@@ -8,5 +17,9 @@ export const metadata: Metadata = {
 };
 
 export default function AdminLinkedinImagesPage() {
-  return <ImageWorklistWorkspace />;
+  return (
+    <ErrorBoundary>
+      <ImageWorklistWorkspace />
+    </ErrorBoundary>
+  );
 }

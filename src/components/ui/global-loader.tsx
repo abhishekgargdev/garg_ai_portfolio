@@ -12,7 +12,7 @@ export function GlobalLoader() {
   const reducedMotion = useReducedMotion();
 
   useEffect(() => {
-    const timer = setTimeout(() => setVisible(false), 420);
+    const timer = setTimeout(() => setVisible(false), 240);
     return () => clearTimeout(timer);
   }, []);
 

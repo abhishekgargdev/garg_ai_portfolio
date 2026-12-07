@@ -1,9 +1,15 @@
 import type { Metadata } from 'next';
-import { Suspense } from 'react';
-import {
-  AdminCalendarPageSkeleton,
-  AdminCalendarWorkspace,
-} from '@/components/admin/calendar';
+import dynamic from 'next/dynamic';
+import { AdminCalendarPageSkeleton } from '@/components/admin/calendar/calendar-skeletons';
+import { ErrorBoundary } from '@/components/ui';
+
+const AdminCalendarWorkspace = dynamic(
+  () =>
+    import('@/components/admin/calendar/admin-calendar-workspace').then(
+      (m) => m.AdminCalendarWorkspace,
+    ),
+  { loading: () => <AdminCalendarPageSkeleton /> },
+);
 
 export const metadata: Metadata = {
   title: 'Activity Calendar · Admin',
@@ -12,8 +18,8 @@ export const metadata: Metadata = {
 
 export default function AdminCalendarPage() {
   return (
-    <Suspense fallback={<AdminCalendarPageSkeleton />}>
+    <ErrorBoundary>
       <AdminCalendarWorkspace />
-    </Suspense>
+    </ErrorBoundary>
   );
 }

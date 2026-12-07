@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   AlertTriangle,
   Bell,
@@ -13,7 +13,7 @@ import {
   Inbox,
   ShieldAlert,
 } from 'lucide-react';
-import { API_ROUTES } from '@/constants/routes';
+import { ADMIN_ROUTES, API_ROUTES } from '@/constants/routes';
 import { DASHBOARD_REFRESH_INTERVAL_MS, type NotificationType } from '@/constants/dashboard';
 import { apiClient } from '@/lib/http';
 import { cn } from '@/lib/utils';
@@ -56,17 +56,20 @@ export interface NotificationCenterProps {
  * with optimistic mark-as-read and mark-all-read actions.
  */
 export function NotificationCenter({ onOpen }: NotificationCenterProps) {
+  const pathname = usePathname() || '';
   const router = useRouter();
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
   const [markingAll, setMarkingAll] = useState(false);
   const panelRef = useRef<HTMLDivElement | null>(null);
 
+  const shouldLoadNotifications = open || pathname === ADMIN_ROUTES.DASHBOARD;
+
   const { data, error, isLoading, mutate } = useApi<NotificationsResponseData>(
-    API_ROUTES.ADMIN_NOTIFICATIONS,
+    shouldLoadNotifications ? API_ROUTES.ADMIN_NOTIFICATIONS : null,
     {
       silentError: true,
-      refreshInterval: DASHBOARD_REFRESH_INTERVAL_MS,
+      refreshInterval: shouldLoadNotifications ? DASHBOARD_REFRESH_INTERVAL_MS : 0,
     },
   );
 

@@ -1,8 +1,14 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import useSWR, { type KeyedMutator, type MutatorOptions, type SWRConfiguration } from 'swr';
-import { http, HttpClientError, type HttpRequestOptions } from '@/lib/http';
+import {
+  getActiveApiCount,
+  http,
+  HttpClientError,
+  subscribeApiActivity,
+  type HttpRequestOptions,
+} from '@/lib/http';
 import type { ApiEnvelope } from '@/types/api';
 
 export interface ApiMeta {
@@ -208,4 +214,18 @@ export function useMutation<TData, TVars = unknown>(
   );
 
   return { trigger, isLoading, error };
+}
+
+/**
+ * Subscribes to global in-flight HTTP/API request activity.
+ */
+export function useApiActivity(): { activeCount: number; isLoading: boolean } {
+  const [activeCount, setActiveCount] = useState(() => getActiveApiCount());
+
+  useEffect(() => {
+    setActiveCount(getActiveApiCount());
+    return subscribeApiActivity(setActiveCount);
+  }, []);
+
+  return { activeCount, isLoading: activeCount > 0 };
 }

@@ -1,5 +1,18 @@
-import { ReviewQueueWorkspace } from '@/components/admin/linkedin';
+import dynamic from 'next/dynamic';
+import { ErrorBoundary, TableSkeleton } from '@/components/ui';
+
+const ReviewQueueWorkspace = dynamic(
+  () =>
+    import('@/components/admin/linkedin/review-queue-workspace').then(
+      (m) => m.ReviewQueueWorkspace,
+    ),
+  { loading: () => <TableSkeleton rows={5} /> },
+);
 
 export default function AdminLinkedinReviewPage() {
-  return <ReviewQueueWorkspace />;
+  return (
+    <ErrorBoundary>
+      <ReviewQueueWorkspace />
+    </ErrorBoundary>
+  );
 }

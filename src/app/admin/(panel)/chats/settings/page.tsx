@@ -1,5 +1,11 @@
 import type { Metadata } from 'next';
-import { ChatsSettingsClient } from '@/components/admin/chats';
+import nextDynamic from 'next/dynamic';
+import { ErrorBoundary, FormSkeleton } from '@/components/ui';
+
+const ChatsSettingsClient = nextDynamic(
+  () => import('@/components/admin/chats/chats-settings-client').then((m) => m.ChatsSettingsClient),
+  { loading: () => <FormSkeleton rows={5} /> },
+);
 
 export const metadata: Metadata = {
   title: 'Chatbot Settings & Privacy — Admin Console',
@@ -9,5 +15,9 @@ export const metadata: Metadata = {
 export const dynamic = 'force-dynamic';
 
 export default function AdminChatsSettingsPage() {
-  return <ChatsSettingsClient />;
+  return (
+    <ErrorBoundary>
+      <ChatsSettingsClient />
+    </ErrorBoundary>
+  );
 }
