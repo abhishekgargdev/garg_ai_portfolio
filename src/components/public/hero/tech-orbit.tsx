@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { useEffect, useState } from 'react';
 import {
   Atom,
   Box,
@@ -136,8 +137,25 @@ export function TechOrbit({ image, fullName, orbitTech }: TechOrbitProps) {
   const innerItems = visibleItems.slice(0, innerCount);
   const outerItems = visibleItems.slice(innerCount);
 
-  const safeImageUrl = sanitizeUrl(image.url) ?? '/images/profile-avatar.jpg';
-  const useCloudinaryLoader = isCloudinaryUrl(safeImageUrl);
+  const safeImageUrl = sanitizeUrl(image.url) || '/images/profile-avatar.jpg';
+  const [fallbackStage, setFallbackStage] = useState<'transformed' | 'direct' | 'local'>('transformed');
+
+  useEffect(() => {
+    setFallbackStage('transformed');
+  }, [safeImageUrl]);
+
+  const effectiveSrc =
+    fallbackStage === 'local' ? '/images/profile-avatar.jpg' : safeImageUrl;
+  const useCloudinaryLoader =
+    fallbackStage === 'transformed' && isCloudinaryUrl(effectiveSrc);
+
+  const handleImageError = () => {
+    setFallbackStage((prev) => {
+      if (prev === 'transformed' && isCloudinaryUrl(safeImageUrl)) return 'direct';
+      if (prev !== 'local' && effectiveSrc !== '/images/profile-avatar.jpg') return 'local';
+      return prev;
+    });
+  };
 
   const portraitCard = (
     <div className="ag-float relative z-10 h-44 w-44 sm:h-52 sm:w-52 lg:h-60 lg:w-60 rounded-full p-[3px] bg-accent-gradient shadow-[var(--shadow-glow)]">
@@ -147,14 +165,17 @@ export function TechOrbit({ image, fullName, orbitTech }: TechOrbitProps) {
       />
       <div className="relative h-full w-full overflow-hidden rounded-full bg-[var(--bg-surface)]">
         <Image
-          src={safeImageUrl}
+          key={`${effectiveSrc}-${fallbackStage}`}
+          src={effectiveSrc}
           alt={image.alt || fullName}
           fill
           priority
           sizes="(max-width: 640px) 176px, (max-width: 1024px) 208px, 240px"
           loader={useCloudinaryLoader ? cloudinaryPortraitLoader : undefined}
+          unoptimized={!useCloudinaryLoader && effectiveSrc.startsWith('http')}
           referrerPolicy="no-referrer"
           className="object-cover object-top"
+          onError={handleImageError}
         />
       </div>
     </div>

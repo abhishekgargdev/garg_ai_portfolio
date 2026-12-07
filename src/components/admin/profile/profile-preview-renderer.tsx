@@ -39,6 +39,21 @@ export function ProfilePreviewRenderer({ draft }: ProfilePreviewRendererProps) {
     }
 
     // Best-effort partial fallback so preview stays live while typing incomplete fields
+    const draftProfileImgUrl =
+      typeof draft.profileImageUrl === 'string' && draft.profileImageUrl.trim()
+        ? draft.profileImageUrl.trim()
+        : DEFAULT_PROFILE_DATA.profileImage.url;
+    const draftProfileImgAlt =
+      typeof draft.profileImageAlt === 'string' && draft.profileImageAlt.trim()
+        ? draft.profileImageAlt.trim()
+        : DEFAULT_PROFILE_DATA.profileImage.alt;
+    const draftAboutImgUrl =
+      typeof draft.aboutImageUrl === 'string' ? draft.aboutImageUrl.trim() : '';
+    const draftAboutImgAlt =
+      typeof draft.aboutImageAlt === 'string' && draft.aboutImageAlt.trim()
+        ? draft.aboutImageAlt.trim()
+        : DEFAULT_ABOUT_DATA.image?.alt || DEFAULT_PROFILE_DATA.fullName;
+
     return {
       profile: {
         ...DEFAULT_PROFILE_DATA,
@@ -50,6 +65,11 @@ export function ProfilePreviewRenderer({ draft }: ProfilePreviewRendererProps) {
           typeof draft.headline === 'string' && draft.headline.trim()
             ? draft.headline
             : DEFAULT_PROFILE_DATA.headline,
+        profileImage: {
+          url: draftProfileImgUrl,
+          publicId: '',
+          alt: draftProfileImgAlt,
+        },
         roles:
           Array.isArray(draft.roles) && draft.roles.length > 0
             ? (draft.roles as string[])
@@ -69,6 +89,9 @@ export function ProfilePreviewRenderer({ draft }: ProfilePreviewRendererProps) {
           typeof draft.aboutLocation === 'string' && draft.aboutLocation.trim()
             ? draft.aboutLocation
             : DEFAULT_ABOUT_DATA.location,
+        image: draftAboutImgUrl
+          ? { url: draftAboutImgUrl, publicId: '', alt: draftAboutImgAlt }
+          : DEFAULT_ABOUT_DATA.image,
       },
       careerClock: DEFAULT_CAREER_CLOCK_DATA,
       sectionOrder: [...DEFAULT_SECTION_ORDER],

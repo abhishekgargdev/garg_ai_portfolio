@@ -35,6 +35,7 @@ export function ImageUploader({
   const { toast } = useToast();
   const [uploading, setUploading] = useState(false);
   const [publicId, setPublicId] = useState<string | undefined>(undefined);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
 
   const handleFile = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -47,6 +48,7 @@ export function ImageUploader({
       formData.append('section', folder);
 
       const res = await apiClient.post<UploadPayload>(API_ROUTES.ADMIN_UPLOAD, formData);
+      setFailedSrc(null);
       setPublicId(res.data.publicId);
       onChange(res.data.url, res.data.publicId);
       toast({ variant: 'success', title: 'Asset uploaded to Cloudinary' });
@@ -88,13 +90,23 @@ export function ImageUploader({
       {value ? (
         <div className="relative overflow-hidden rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
           <div className="relative aspect-video w-full">
-            <Image
-              src={value}
-              alt="Uploaded media preview"
-              fill
-              referrerPolicy="no-referrer"
-              className="object-cover"
-            />
+            {failedSrc === value ? (
+              <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 px-4 text-center text-xs text-[var(--text-muted)]">
+                <ImagePlus className="h-5 w-5 opacity-60" />
+                <span>Unable to render image preview for this URL</span>
+              </div>
+            ) : (
+              <Image
+                key={value}
+                src={value}
+                alt="Uploaded media preview"
+                fill
+                unoptimized
+                referrerPolicy="no-referrer"
+                className="object-cover"
+                onError={() => setFailedSrc(value)}
+              />
+            )}
           </div>
           <div className="flex items-center justify-between gap-2 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2">
             <span className="truncate text-xs text-[var(--text-muted)]">{value}</span>

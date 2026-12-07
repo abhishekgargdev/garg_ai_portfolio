@@ -41,8 +41,15 @@ export const POST = withAdmin(async (req) => {
   const base64Data = Buffer.from(arrayBuffer).toString('base64');
   const dataUri = `data:${file.type};base64,${base64Data}`;
 
+  const requestedFolder = String(formData.get('folder') ?? formData.get('section') ?? '').trim();
+  const safeSubfolder = requestedFolder
+    .replace(/^portfolio\//i, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9-_]/g, '');
+  const cloudinaryFolder = safeSubfolder ? `portfolio/${safeSubfolder}` : 'portfolio/query-attachments';
+
   const uploaded = await cloudinary.uploader.upload(dataUri, {
-    folder: 'portfolio/query-attachments',
+    folder: cloudinaryFolder,
     resource_type: 'auto',
     use_filename: true,
     unique_filename: true,

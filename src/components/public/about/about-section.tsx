@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { useEffect, useState } from 'react';
 import Markdown from 'react-markdown';
 import {
   Code2,
@@ -62,6 +63,15 @@ function renderStrengthIcon(icon: AboutStrengthIconKey) {
  */
 export function AboutSection({ about }: AboutSectionProps) {
   const safeSecondImage = about.image ? sanitizeUrl(about.image.url) : null;
+  const [imageFallbackMode, setImageFallbackMode] = useState<'transformed' | 'direct' | 'hidden'>('transformed');
+
+  useEffect(() => {
+    setImageFallbackMode('transformed');
+  }, [safeSecondImage]);
+
+  const useCloudinarySecondLoader =
+    imageFallbackMode === 'transformed' && Boolean(safeSecondImage && isCloudinaryUrl(safeSecondImage));
+
   const displayLocation = about.location.replace(/\s*\(TODO-VERIFY:[^)]*\)/gi, '').trim();
   const visibleFunFacts = about.funFacts.filter((fact) => !fact.startsWith('TODO-VERIFY'));
 
@@ -110,16 +120,24 @@ export function AboutSection({ about }: AboutSectionProps) {
             </div>
 
             {/* Optional second editorial photo */}
-            {safeSecondImage && about.image && (
+            {safeSecondImage && about.image && imageFallbackMode !== 'hidden' && (
               <div className="relative h-56 w-full overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
                 <Image
+                  key={`${safeSecondImage}-${imageFallbackMode}`}
                   src={safeSecondImage}
                   alt={about.image.alt}
                   fill
                   sizes="(max-width: 1024px) 100vw, 50vw"
-                  loader={isCloudinaryUrl(safeSecondImage) ? cloudinaryPortraitLoader : undefined}
+                  loader={useCloudinarySecondLoader ? cloudinaryPortraitLoader : undefined}
+                  unoptimized={!useCloudinarySecondLoader && safeSecondImage.startsWith('http')}
                   referrerPolicy="no-referrer"
                   className="object-cover"
+                  onError={() =>
+                    setImageFallbackMode((prev) => {
+                      if (prev === 'transformed' && isCloudinaryUrl(safeSecondImage)) return 'direct';
+                      return 'hidden';
+                    })
+                  }
                 />
               </div>
             )}

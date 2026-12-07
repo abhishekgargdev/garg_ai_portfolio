@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
     optimizePackageImports: ['lucide-react', 'motion', 'recharts'],
   },
   images: {
+    unoptimized: true,
     remotePatterns: [
       {
         protocol: 'https',
@@ -61,7 +62,7 @@ const nextConfig: NextConfig = {
       "font-src 'self' https://fonts.gstatic.com data:",
       "img-src 'self' data: blob: https://res.cloudinary.com https://picsum.photos https://media.licdn.com https://images.unsplash.com https://avatars.githubusercontent.com https://lh3.googleusercontent.com https://www.google.com",
       "media-src 'self' blob: https://res.cloudinary.com",
-      "connect-src 'self' https://accounts.google.com https://oauth2.googleapis.com https://www.googleapis.com https://gmail.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://apis.google.com https://api.cloudinary.com",
+      "connect-src 'self' https://accounts.google.com https://oauth2.googleapis.com https://www.googleapis.com https://gmail.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://apis.google.com https://api.cloudinary.com https://res.cloudinary.com https://picsum.photos https://images.unsplash.com",
       "frame-src 'self' https://accounts.google.com https://*.firebaseapp.com https://www.youtube.com https://player.vimeo.com",
       "worker-src 'self'",
       "manifest-src 'self'",
