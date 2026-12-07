@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   ChevronRight,
   Command,
@@ -51,6 +51,13 @@ export function AdminShell({ adminEmail, children }: AdminShellProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const mainContentRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (mainContentRef.current) {
+      mainContentRef.current.scrollTop = 0;
+    }
+  }, [pathname]);
 
   const navItems = useMemo(() => getAdminNavItems(), []);
 
@@ -174,9 +181,9 @@ export function AdminShell({ adminEmail, children }: AdminShellProps) {
         Skip to main content
       </a>
 
-      <div className="flex min-h-screen">
+      <div className="flex h-[100dvh] overflow-hidden">
         {/* Desktop Grouped Sidebar */}
-        <aside className="hidden w-64 shrink-0 border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col">
+        <aside className="hidden w-64 shrink-0 border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] lg:flex lg:h-full lg:flex-col">
           <div className="flex h-16 shrink-0 items-center justify-between border-b border-[var(--border-subtle)] px-4">
             <Link
               href={ADMIN_ROUTES.DASHBOARD}
@@ -217,8 +224,8 @@ export function AdminShell({ adminEmail, children }: AdminShellProps) {
         </aside>
 
         {/* Main Content Column */}
-        <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/90 backdrop-blur-md">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+          <header className="shrink-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/90 backdrop-blur-md">
             <div className="flex h-16 items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6">
               <div className="flex min-w-0 items-center gap-2.5">
                 <button
@@ -314,14 +321,17 @@ export function AdminShell({ adminEmail, children }: AdminShellProps) {
             )}
           </header>
 
-          <ConnectionHealthBanner />
+          <div className="shrink-0">
+            <ConnectionHealthBanner />
+          </div>
 
           <main
+            ref={mainContentRef}
             id="main-content"
             tabIndex={-1}
-            className="mx-auto w-full max-w-[1440px] flex-1 px-3 py-5 sm:px-6 focus:outline-none"
+            className="admin-sidebar-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-5 sm:px-6 focus:outline-none"
           >
-            {children}
+            <div className="mx-auto w-full max-w-[1440px]">{children}</div>
           </main>
         </div>
       </div>

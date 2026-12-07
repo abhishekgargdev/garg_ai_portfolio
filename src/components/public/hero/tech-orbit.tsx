@@ -174,7 +174,7 @@ export function TechOrbit({ image, fullName, orbitTech }: TechOrbitProps) {
           loader={useCloudinaryLoader ? cloudinaryPortraitLoader : undefined}
           unoptimized={!useCloudinaryLoader && effectiveSrc.startsWith('http')}
           referrerPolicy="no-referrer"
-          className="object-cover object-top"
+          className="object-cover object-center"
           onError={handleImageError}
         />
       </div>

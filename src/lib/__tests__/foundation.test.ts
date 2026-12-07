@@ -8,6 +8,7 @@ import { resolveOrderedVisibleSections } from '@/services/public-portfolio.servi
 import { extractReferrerHost, isBotUserAgent } from '@/services/tracking.service';
 import { serializeJsonLd } from '@/lib/seo';
 import { buildCloudinaryDownloadUrl, buildCloudinaryImageUrl } from '@/lib/cloudinary-url';
+import { computeNormalizedCropRect } from '@/lib/image-crop';
 import { profileSchema } from '@/lib/validators/profile';
 import { resolveSafeResumeUrl } from '@/services/profile.service';
 import profileSample from '@/data/samples/profile.json';
@@ -130,7 +131,34 @@ function runTests(): void {
     'https://res.cloudinary.com/demo/raw/upload/fl_attachment:Abhishek-Garg-Resume/v1/r.pdf',
   );
 
-  process.stdout.write('All foundation, public shell & hero unit tests passed (12/12).\n');
+  // 13. computeNormalizedCropRect aligns top/face or bottom inside target aspect ratio
+  const topFaceCrop = computeNormalizedCropRect({
+    imgW: 1600,
+    imgH: 900,
+    targetRatio: 1,
+    panX: 50,
+    panY: 0,
+    zoom: 1,
+  });
+  assert.equal(topFaceCrop.srcW, 900);
+  assert.equal(topFaceCrop.srcH, 900);
+  assert.equal(topFaceCrop.srcX, 350);
+  assert.equal(topFaceCrop.srcY, 0);
+
+  const zoomedCrop = computeNormalizedCropRect({
+    imgW: 1000,
+    imgH: 1000,
+    targetRatio: 1,
+    panX: 50,
+    panY: 20,
+    zoom: 2,
+  });
+  assert.equal(zoomedCrop.srcW, 500);
+  assert.equal(zoomedCrop.srcH, 500);
+  assert.equal(zoomedCrop.srcX, 250);
+  assert.equal(zoomedCrop.srcY, 100);
+
+  process.stdout.write('All foundation, public shell & hero unit tests passed (13/13).\n');
 }
 
 runTests();
