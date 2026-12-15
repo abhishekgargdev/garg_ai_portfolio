@@ -197,12 +197,14 @@ export const API_ROUTES = {
   ADMIN_TARGET_POST_IDEA: (id: string) =>
     `/api/admin/targets/${encodeURIComponent(id)}/post-idea`,
   ADMIN_MAILBOXES: '/api/admin/mailboxes',
+  ADMIN_MAILBOX_ACCOUNTS_REFRESH: '/api/admin/mailboxes/accounts/refresh',
   ADMIN_MAILBOX_ACCOUNT: (id: string) => `/api/admin/mailboxes/accounts/${encodeURIComponent(id)}`,
   ADMIN_MAILBOX_MESSAGES: '/api/admin/mailboxes/messages',
   ADMIN_MAILBOX_MESSAGE_DETAIL: (accountId: string, messageId: string) =>
     `/api/admin/mailboxes/messages/${encodeURIComponent(messageId)}?accountId=${encodeURIComponent(accountId)}`,
   ADMIN_MAILBOX_MESSAGES_BULK: '/api/admin/mailboxes/messages/bulk',
   ADMIN_MAILBOX_RULES: '/api/admin/mailboxes/rules',
+  ADMIN_MAILBOX_RULES_RUN_ALL: '/api/admin/mailboxes/rules/run-all',
   ADMIN_MAILBOX_RULE_ITEM: (id: string) => `/api/admin/mailboxes/rules/${encodeURIComponent(id)}`,
   ADMIN_MAILBOX_RULE_TEST: (id: string) => `/api/admin/mailboxes/rules/${encodeURIComponent(id)}/test`,
   ADMIN_MAILBOX_RULE_RUN: (id: string) => `/api/admin/mailboxes/rules/${encodeURIComponent(id)}/run`,

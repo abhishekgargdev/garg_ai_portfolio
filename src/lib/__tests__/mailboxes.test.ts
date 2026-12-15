@@ -474,3 +474,108 @@ test('executeRule trashes across progressive sub-batches (>20 items) and runSche
   assert.equal(cronRunForRule.dryRun, false);
   assert.equal(cronRunForRule.trashed, 25);
 });
+
+test('refreshAccounts updates live profile counts, runAllActiveRules trashes immediately, and sender-all-trash query omits age/unread filters', async () => {
+  await mailboxRepository.updateSettings({
+    killSwitch: false,
+    hardCapPerRun: 100,
+    sendSummaryEmail: false,
+    summaryEmailTo: '',
+  });
+
+  // Verify specific-senders query compiles without older_than or is:unread filters
+  const senderQuery = buildGmailQueryFromRule({
+    fromContains: ['spam@alpha.com', 'promo@beta.com'],
+    fromDomains: [],
+    subjectContains: [],
+    categories: [],
+    hasLabel: [],
+    olderThanDays: 0,
+    unreadOnly: false,
+    excludeStarred: true,
+    excludeImportant: true,
+    excludeSenders: [],
+  });
+  assert.match(senderQuery, /\(from:spam@alpha\.com OR from:promo@beta\.com\)/);
+  assert.doesNotMatch(senderQuery, /older_than:/);
+  assert.doesNotMatch(senderQuery, /is:unread/);
+
+  // Disable previously seeded/created rules so runAllActiveRules isolates this test cleanly
+  const existingRules = await mailboxRepository.listRules();
+  for (const r of existingRules) {
+    if (r.enabled) await mailboxRepository.updateRule(r.id, { enabled: false });
+  }
+
+  const msgs = [
+    makeMessage({ id: 's-1', fromEmail: 'spam@alpha.com' }),
+    makeMessage({ id: 's-2', fromEmail: 'promo@beta.com' }),
+  ];
+  const mock = createMockProvider(msgs, 'bulk-clean@gmail.com');
+
+  const account = await mailboxService.connectAccount(
+    {
+      provider: 'gmail',
+      email: 'bulk-clean@gmail.com',
+      displayName: 'Bulk Clean',
+      avatarUrl: '',
+      scopes: ['https://www.googleapis.com/auth/gmail.modify'],
+      permanentDeleteOptIn: false,
+      accessToken: 'ya29.bulk-token-12345',
+    },
+    { 'bulk-clean@gmail.com': 'ya29.bulk-token-12345' },
+    { provider: mock.provider },
+  );
+
+  // Simulate error state and stale count before refreshAccounts
+  await mailboxRepository.updateAccountStatus(account.id, 'error', 'Stale', {
+    messagesTotal: 0,
+    threadsTotal: 0,
+  });
+
+  const refreshed = await mailboxService.refreshAccounts(
+    { 'bulk-clean@gmail.com': 'ya29.bulk-token-12345' },
+    { accountId: account.id, deps: { provider: mock.provider } },
+  );
+  assert.equal(refreshed.refreshedCount, 1);
+  assert.equal(refreshed.errors.length, 0);
+  const syncedAcc = refreshed.accounts.find((a) => a.id === account.id);
+  assert.equal(syncedAcc?.status, 'connected');
+  assert.equal(syncedAcc?.messagesTotal, 2);
+  assert.equal(syncedAcc?.threadsTotal, 2);
+
+  // Create one brand-new active rule with dryRun: true and verify runAllActiveRules(promoteDryRun: true) trashes immediately
+  await mailboxService.createRule({
+    name: 'Trash Alpha & Beta',
+    accountIds: [account.id],
+    allAccounts: false,
+    enabled: true,
+    conditions: {
+      fromContains: ['spam@alpha.com', 'promo@beta.com'],
+      fromDomains: [],
+      subjectContains: [],
+      categories: [],
+      hasLabel: [],
+      olderThanDays: 0,
+      unreadOnly: false,
+      excludeStarred: true,
+      excludeImportant: true,
+      excludeSenders: [],
+    },
+    action: 'trash',
+    maxPerRun: 50,
+    dryRun: true,
+  });
+
+  const runAllRes = await mailboxService.runAllActiveRules(
+    { 'bulk-clean@gmail.com': 'ya29.bulk-token-12345' },
+    {
+      accountId: account.id,
+      promoteDryRun: true,
+      deps: { provider: mock.provider },
+    },
+  );
+  assert.equal(runAllRes.rulesEvaluated, 1);
+  assert.equal(runAllRes.rulesExecuted, 1);
+  assert.equal(runAllRes.totalTrashed, 2);
+  assert.deepEqual(mock.calls.trashed, [['s-1', 's-2']]);
+});

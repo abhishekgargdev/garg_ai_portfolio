@@ -172,4 +172,27 @@ export const CLEANUP_RULE_PRESETS: CleanupRulePreset[] = [
       },
     },
   },
+  {
+    id: 'specific-senders-all-trash',
+    label: 'Trash all emails from specific senders',
+    description: 'Moves ALL messages (read & unread, any age) from the sender email addresses you add directly to Trash (30-day recoverable).',
+    rule: {
+      name: 'Trash all emails from selected senders',
+      action: 'trash',
+      maxPerRun: 100,
+      dryRun: false,
+      conditions: {
+        fromContains: [],
+        fromDomains: [],
+        subjectContains: [],
+        categories: [],
+        hasLabel: [],
+        olderThanDays: 0,
+        unreadOnly: false,
+        excludeStarred: true,
+        excludeImportant: true,
+        excludeSenders: [],
+      },
+    },
+  },
 ];

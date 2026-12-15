@@ -35,12 +35,14 @@ import { GoogleSignInButton } from './google-sign-in-button';
 export interface AccountCardsStripProps {
   accounts: MailboxAccountRecord[];
   connectingEmail: string | null;
+  refreshingAccountId: string | null;
   googleRedirectUri?: string;
   onConnectGmail: (options: {
     permanentDeleteOptIn: boolean;
     loginHint?: string;
     mode?: 'oauth' | 'firebase';
   }) => Promise<void>;
+  onRefreshAccounts: (accountId?: string) => Promise<void>;
   onChangeColor: (accountId: string, colorTag: MailboxColorTagId) => Promise<void>;
   onDisconnect: (accountId: string) => Promise<void>;
 }
@@ -58,11 +60,15 @@ const STATUS_BADGE_MAP: Record<
 export function AccountCardsStrip({
   accounts,
   connectingEmail,
+  refreshingAccountId,
   googleRedirectUri,
   onConnectGmail,
+  onRefreshAccounts,
   onChangeColor,
   onDisconnect,
 }: AccountCardsStripProps) {
+  const totalMessagesAll = accounts.reduce((sum, a) => sum + (a.messagesTotal || 0), 0);
+  const totalThreadsAll = accounts.reduce((sum, a) => sum + (a.threadsTotal || 0), 0);
   const [connectModalOpen, setConnectModalOpen] = useState(false);
   const [permanentDeleteOptIn, setPermanentDeleteOptIn] = useState(false);
   const [disconnectTarget, setDisconnectTarget] = useState<MailboxAccountRecord | null>(null);
@@ -101,21 +107,42 @@ export function AccountCardsStrip({
     <section aria-label="Connected Gmail accounts" className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-sm font-semibold text-[var(--text-primary)]">
-            Connected Accounts ({accounts.length})
-          </h2>
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+              Connected Accounts ({accounts.length})
+            </h2>
+            {accounts.length > 0 && (
+              <Badge variant="neutral">
+                {totalMessagesAll.toLocaleString()} msgs · {totalThreadsAll.toLocaleString()} threads
+              </Badge>
+            )}
+          </div>
           <p className="text-xs text-[var(--text-muted)]">
-            Connect multiple Gmail accounts with least-privilege scopes (`gmail.modify` by default).
+            Connect multiple Gmail accounts with least-privilege scopes (`gmail.modify` by default) or refresh live message counts.
           </p>
         </div>
-        <Button
-          variant="primary"
-          size="sm"
-          leftIcon={<Plus className="h-4 w-4" />}
-          onClick={() => setConnectModalOpen(true)}
-        >
-          Connect Gmail Account
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          {accounts.length > 0 && (
+            <Button
+              variant="secondary"
+              size="sm"
+              isLoading={refreshingAccountId === '__all__'}
+              disabled={refreshingAccountId !== null}
+              leftIcon={<RefreshCw className="h-3.5 w-3.5" />}
+              onClick={() => void onRefreshAccounts()}
+            >
+              Refresh Accounts
+            </Button>
+          )}
+          <Button
+            variant="primary"
+            size="sm"
+            leftIcon={<Plus className="h-4 w-4" />}
+            onClick={() => setConnectModalOpen(true)}
+          >
+            Connect Gmail Account
+          </Button>
+        </div>
       </div>
 
       {accounts.length === 0 ? (
@@ -200,6 +227,10 @@ export function AccountCardsStrip({
                       {account.messagesTotal.toLocaleString()} messages
                     </span>
                     <span aria-hidden="true">·</span>
+                    <span className="tabular-numerals">
+                      {account.threadsTotal.toLocaleString()} threads
+                    </span>
+                    <span aria-hidden="true">·</span>
                     <span>
                       {account.lastSyncAt
                         ? `Synced ${formatRelativeTime(account.lastSyncAt)}`
@@ -253,6 +284,17 @@ export function AccountCardsStrip({
                   </div>
 
                   <div className="flex items-center gap-1.5">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      title="Refresh live Gmail count & status"
+                      aria-label={`Refresh ${account.email}`}
+                      isLoading={refreshingAccountId === account.id || refreshingAccountId === '__all__'}
+                      disabled={refreshingAccountId !== null}
+                      onClick={() => void onRefreshAccounts(account.id)}
+                    >
+                      <RefreshCw className="h-3.5 w-3.5" />
+                    </Button>
                     <Button
                       variant="secondary"
                       size="sm"

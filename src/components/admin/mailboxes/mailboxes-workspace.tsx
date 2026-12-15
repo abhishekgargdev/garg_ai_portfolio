@@ -7,11 +7,7 @@ import { ErrorState, Tabs, useToast } from '@/components/ui';
 import type { MailboxColorTagId } from '@/constants/mailboxes';
 import { ADMIN_ROUTES, API_ROUTES } from '@/constants/routes';
 import { HttpClientError, http } from '@/lib/http';
-import {
-  clearInMemoryMailboxToken,
-  connectGmailWithPopup,
-  initMailboxGoogleAuth,
-} from '@/lib/mailboxes/google-client-auth';
+import { buildMailboxAuthHeaders, clearInMemoryMailboxToken, connectGmailWithPopup, initMailboxGoogleAuth } from '@/lib/mailboxes/google-client-auth';
 import type {
   CleanupRuleCreateInput,
   CleanupRuleRecord,
@@ -34,12 +30,14 @@ export function MailboxesWorkspace() {
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<MailboxTabId>('inbox');
   const [connectingEmail, setConnectingEmail] = useState<string | null>(null);
+  const [refreshingAccountId, setRefreshingAccountId] = useState<string | null>(null);
   const [authVersion, setAuthVersion] = useState(0);
   const [logsRefreshKey, setLogsRefreshKey] = useState(0);
 
   const [ruleDrawerOpen, setRuleDrawerOpen] = useState(false);
   const [editingRule, setEditingRule] = useState<CleanupRuleRecord | null>(null);
   const [prefillSender, setPrefillSender] = useState<string | null>(null);
+  const [initialPresetId, setInitialPresetId] = useState<string | null>(null);
 
   const loadOverview = useCallback(async () => {
     try {
@@ -221,6 +219,40 @@ export function MailboxesWorkspace() {
     }
   };
 
+  const handleRefreshAccounts = async (accountId?: string) => {
+    setRefreshingAccountId(accountId ?? '__all__');
+    try {
+      const res = await http.post<{
+        accounts: MailboxAccountRecord[];
+        refreshedCount: number;
+        errors: Array<{ accountId: string; email: string; message: string }>;
+      }>(
+        API_ROUTES.ADMIN_MAILBOX_ACCOUNTS_REFRESH,
+        accountId ? { accountId } : {},
+        { headers: buildMailboxAuthHeaders() },
+      );
+
+      setOverview((prev) => (prev ? { ...prev, accounts: res.data.accounts } : prev));
+      const errCount = res.data.errors.length;
+      toast({
+        title: `Refreshed ${res.data.refreshedCount} account(s)`,
+        description:
+          errCount > 0
+            ? `${errCount} account(s) need attention: ${res.data.errors[0].email} (${res.data.errors[0].message})`
+            : 'Live Gmail message & thread counts updated.',
+        variant: errCount > 0 ? 'warning' : 'success',
+      });
+    } catch (err) {
+      toast({
+        title: 'Account refresh failed',
+        description: err instanceof Error ? err.message : 'Unable to refresh Gmail accounts.',
+        variant: 'error',
+      });
+    } finally {
+      setRefreshingAccountId(null);
+    }
+  };
+
   const handleSaveRule = async (input: CleanupRuleCreateInput, editingId?: string) => {
     if (editingId) {
       await http.patch<CleanupRuleRecord>(API_ROUTES.ADMIN_MAILBOX_RULE_ITEM(editingId), input);
@@ -281,8 +313,10 @@ export function MailboxesWorkspace() {
       <AccountCardsStrip
         accounts={overview.accounts}
         connectingEmail={connectingEmail}
+        refreshingAccountId={refreshingAccountId}
         googleRedirectUri={overview.googleRedirectUri}
         onConnectGmail={handleConnectGmail}
+        onRefreshAccounts={handleRefreshAccounts}
         onChangeColor={handleChangeColor}
         onDisconnect={handleDisconnect}
       />
@@ -329,11 +363,19 @@ export function MailboxesWorkspace() {
           onOpenNewRule={() => {
             setEditingRule(null);
             setPrefillSender(null);
+            setInitialPresetId(null);
+            setRuleDrawerOpen(true);
+          }}
+          onOpenSenderTrashRule={() => {
+            setEditingRule(null);
+            setPrefillSender(null);
+            setInitialPresetId('specific-senders-all-trash');
             setRuleDrawerOpen(true);
           }}
           onEditRule={(rule) => {
             setEditingRule(rule);
             setPrefillSender(null);
+            setInitialPresetId(null);
             setRuleDrawerOpen(true);
           }}
         />
@@ -353,10 +395,12 @@ export function MailboxesWorkspace() {
           setRuleDrawerOpen(false);
           setEditingRule(null);
           setPrefillSender(null);
+          setInitialPresetId(null);
         }}
         accounts={overview.accounts}
         editingRule={editingRule}
         prefillSender={prefillSender}
+        initialPresetId={initialPresetId}
         onSave={handleSaveRule}
       />
     </div>

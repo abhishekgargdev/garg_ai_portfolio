@@ -33,6 +33,7 @@ export interface RuleBuilderDrawerProps {
   accounts: MailboxAccountRecord[];
   editingRule: CleanupRuleRecord | null;
   prefillSender?: string | null;
+  initialPresetId?: string | null;
   onSave: (input: CleanupRuleCreateInput, editingId?: string) => Promise<void>;
 }
 
@@ -67,6 +68,7 @@ export function RuleBuilderDrawer({
   accounts,
   editingRule,
   prefillSender,
+  initialPresetId,
   onSave,
 }: RuleBuilderDrawerProps) {
   const [draft, setDraft] = useState<CleanupRuleCreateInput>(() => buildDefaultDraft(prefillSender));
@@ -87,10 +89,24 @@ export function RuleBuilderDrawer({
         dryRun: editingRule.dryRun,
         conditions: { ...editingRule.conditions },
       });
+    } else if (initialPresetId) {
+      const preset = CLEANUP_RULE_PRESETS.find((p) => p.id === initialPresetId);
+      if (preset) {
+        setDraft({
+          ...buildDefaultDraft(prefillSender),
+          name: preset.rule.name,
+          action: preset.rule.action,
+          maxPerRun: preset.rule.maxPerRun,
+          dryRun: preset.rule.dryRun,
+          conditions: { ...preset.rule.conditions },
+        });
+      } else {
+        setDraft(buildDefaultDraft(prefillSender));
+      }
     } else {
       setDraft(buildDefaultDraft(prefillSender));
     }
-  }, [open, editingRule, prefillSender]);
+  }, [open, editingRule, prefillSender, initialPresetId]);
 
   const plainSummary = useMemo(
     () =>
@@ -327,46 +343,89 @@ export function RuleBuilderDrawer({
           </div>
         </FormField>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <FormField label="From contains" hint="Sender name or address keywords">
-            <TagInput
-              value={draft.conditions.fromContains}
-              onChange={(next) =>
-                setDraft((p) => ({ ...p, conditions: { ...p.conditions, fromContains: next } }))
+        <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/50 p-3.5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p className="text-xs font-semibold text-[var(--text-primary)]">
+                Sender Emails &amp; Matching Conditions
+              </p>
+              <p className="text-[11px] text-[var(--text-muted)]">
+                Add one or more sender emails (paste comma/newline lists) to trash all matching messages.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() =>
+                setDraft((p) => ({
+                  ...p,
+                  action: 'trash',
+                  dryRun: false,
+                  maxPerRun: Math.max(p.maxPerRun, 100),
+                  conditions: {
+                    ...p.conditions,
+                    olderThanDays: 0,
+                    unreadOnly: false,
+                    categories: [],
+                  },
+                }))
               }
-              placeholder="e.g., newsletter, noreply"
-            />
-          </FormField>
+              className="rounded-full border border-[var(--border-accent)] bg-[var(--accent-soft)] px-2.5 py-1 text-[11px] font-semibold text-[var(--accent-solid)] hover:brightness-110 cursor-pointer"
+            >
+              Match ALL messages (any age, read &amp; unread)
+            </button>
+          </div>
 
-          <FormField label="From domains" hint="Domain suffixes (e.g., substack.com)">
-            <TagInput
-              value={draft.conditions.fromDomains}
-              onChange={(next) =>
-                setDraft((p) => ({ ...p, conditions: { ...p.conditions, fromDomains: next } }))
-              }
-              placeholder="e.g., github.com"
-            />
-          </FormField>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <FormField
+              label="Target sender emails / keywords"
+              hint="Matches every email from these addresses (paste lists separated by comma/newline)"
+            >
+              <TagInput
+                value={draft.conditions.fromContains}
+                maxTags={30}
+                onChange={(next) =>
+                  setDraft((p) => ({ ...p, conditions: { ...p.conditions, fromContains: next } }))
+                }
+                placeholder="e.g., promo@brand.com, digest@news.io"
+              />
+            </FormField>
 
-          <FormField label="Subject contains">
-            <TagInput
-              value={draft.conditions.subjectContains}
-              onChange={(next) =>
-                setDraft((p) => ({ ...p, conditions: { ...p.conditions, subjectContains: next } }))
-              }
-              placeholder="e.g., digest, weekly"
-            />
-          </FormField>
+            <FormField label="From domains" hint="Domain suffixes (e.g., substack.com)">
+              <TagInput
+                value={draft.conditions.fromDomains}
+                maxTags={40}
+                onChange={(next) =>
+                  setDraft((p) => ({ ...p, conditions: { ...p.conditions, fromDomains: next } }))
+                }
+                placeholder="e.g., github.com"
+              />
+            </FormField>
 
-          <FormField label="Has Gmail label">
-            <TagInput
-              value={draft.conditions.hasLabel}
-              onChange={(next) =>
-                setDraft((p) => ({ ...p, conditions: { ...p.conditions, hasLabel: next } }))
-              }
-              placeholder="e.g., Newsletters"
-            />
-          </FormField>
+            <FormField label="Subject contains">
+              <TagInput
+                value={draft.conditions.subjectContains}
+                maxTags={30}
+                onChange={(next) =>
+                  setDraft((p) => ({
+                    ...p,
+                    conditions: { ...p.conditions, subjectContains: next },
+                  }))
+                }
+                placeholder="e.g., digest, weekly"
+              />
+            </FormField>
+
+            <FormField label="Has Gmail label">
+              <TagInput
+                value={draft.conditions.hasLabel}
+                maxTags={20}
+                onChange={(next) =>
+                  setDraft((p) => ({ ...p, conditions: { ...p.conditions, hasLabel: next } }))
+                }
+                placeholder="e.g., Newsletters"
+              />
+            </FormField>
+          </div>
         </div>
 
         <FormField
@@ -375,6 +434,7 @@ export function RuleBuilderDrawer({
         >
           <TagInput
             value={draft.conditions.excludeSenders}
+            maxTags={100}
             onChange={(next) =>
               setDraft((p) => ({ ...p, conditions: { ...p.conditions, excludeSenders: next } }))
             }

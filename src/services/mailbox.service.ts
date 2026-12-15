@@ -309,6 +309,65 @@ export const mailboxService = {
     await mailboxRepository.deleteAccount(id);
   },
 
+  /**
+   * Refreshes live Gmail profile stats (`messagesTotal`, `threadsTotal`) and heals status
+   * for one or all connected mailbox accounts immediately.
+   */
+  async refreshAccounts(
+    tokenMap: MailboxTokenMap,
+    options?: { accountId?: string; deps?: MailboxServiceDeps },
+  ): Promise<{
+    accounts: MailboxAccountRecord[];
+    refreshedCount: number;
+    errors: Array<{ accountId: string; email: string; message: string }>;
+  }> {
+    const nowFn = options?.deps?.now ?? (() => new Date());
+    const allAccounts = await mailboxRepository.listAccountsWithSecrets();
+    const targets = options?.accountId
+      ? allAccounts.filter((a) => a.id === options.accountId)
+      : allAccounts;
+
+    if (options?.accountId && targets.length === 0) {
+      throw new AppError(ERROR_CODES.NOT_FOUND, 'Mailbox account not found.', 404);
+    }
+
+    let refreshedCount = 0;
+    const errors: Array<{ accountId: string; email: string; message: string }> = [];
+
+    await Promise.all(
+      targets.map(async (account) => {
+        try {
+          const provider = getProviderForAccount(account, options?.deps?.provider);
+          const profile = await runWithMailboxToken(
+            account,
+            tokenMap,
+            targets.length,
+            (accessToken) => provider.getProfile(accessToken),
+            options?.deps,
+          );
+          await mailboxRepository.updateAccountStatus(account.id, 'connected', null, {
+            messagesTotal: profile.messagesTotal,
+            threadsTotal: profile.threadsTotal,
+            lastSyncAt: nowFn(),
+          });
+          refreshedCount += 1;
+        } catch (err) {
+          if (err instanceof MailboxAuthError) {
+            await handleAccountAuthFailure(account, err);
+          }
+          errors.push({
+            accountId: account.id,
+            email: account.email,
+            message: err instanceof Error ? err.message : 'Unable to refresh account profile',
+          });
+        }
+      }),
+    );
+
+    const accounts = await mailboxRepository.listAccounts();
+    return { accounts, refreshedCount, errors };
+  },
+
   async listUnifiedMessages(
     query: MailboxMessagesQueryInput,
     tokenMap: MailboxTokenMap,
@@ -820,6 +879,109 @@ export const mailboxService = {
     });
 
     return createdRuns;
+  },
+
+  /**
+   * Executes all enabled cleanup rules immediately in one direct API invocation
+   * (without waiting for cron), optionally promoting dry-run rules to live mode first
+   * and refreshing account message counts afterward.
+   */
+  async runAllActiveRules(
+    tokenMap: MailboxTokenMap,
+    options?: {
+      accountId?: string;
+      promoteDryRun?: boolean;
+      forceDryRun?: boolean;
+      timeBudgetMs?: number;
+      deps?: MailboxServiceDeps;
+    },
+  ): Promise<{
+    rulesEvaluated: number;
+    rulesExecuted: number;
+    totalMatched: number;
+    totalTrashed: number;
+    totalDeleted: number;
+    dryRunMatches: number;
+    totalErrors: number;
+    truncated: boolean;
+    durationMs: number;
+    runs: CleanupRunRecord[];
+    refreshedAccounts?: MailboxAccountRecord[];
+  }> {
+    const startedAt = Date.now();
+    const budgetMs = options?.timeBudgetMs ?? 48_000;
+    const [settings, rules] = await Promise.all([
+      mailboxRepository.getSettings(),
+      mailboxRepository.listRules(),
+    ]);
+
+    if (settings.killSwitch) {
+      throw new AppError(
+        ERROR_CODES.FORBIDDEN,
+        'Global mailbox cleanup kill switch is active. Disable it in Automation Settings to run rules.',
+        403,
+      );
+    }
+
+    const activeRules = rules.filter((r) => r.enabled);
+    const runs: CleanupRunRecord[] = [];
+    let rulesExecuted = 0;
+    let truncated = false;
+
+    for (const rule of activeRules) {
+      const remainingMs = budgetMs - (Date.now() - startedAt);
+      if (rulesExecuted > 0 && remainingMs <= 1_500) {
+        truncated = true;
+        break;
+      }
+
+      if (options?.promoteDryRun && (rule.dryRun || !rule.firstRunCompleted)) {
+        await mailboxRepository.updateRule(rule.id, {
+          dryRun: false,
+          firstRunCompleted: true,
+        });
+      }
+
+      const ruleRuns = await this.executeRule(rule.id, tokenMap, {
+        accountId: options?.accountId,
+        forceDryRun: options?.forceDryRun,
+        timeBudgetMs: Math.max(2_000, remainingMs - 500),
+        deps: options?.deps,
+      });
+      runs.push(...ruleRuns);
+      rulesExecuted += 1;
+    }
+
+    const totalMatched = runs.reduce((acc, r) => acc + r.matched, 0);
+    const totalTrashed = runs.reduce((acc, r) => acc + r.trashed, 0);
+    const totalDeleted = runs.reduce((acc, r) => acc + r.deleted, 0);
+    const dryRunMatches = runs.filter((r) => r.dryRun).reduce((acc, r) => acc + r.matched, 0);
+    const totalErrors = runs.reduce((acc, r) => acc + r.errors.length, 0);
+
+    let refreshedAccounts: MailboxAccountRecord[] | undefined;
+    if (totalTrashed > 0 || totalDeleted > 0) {
+      const refreshed = await this.refreshAccounts(tokenMap, {
+        accountId: options?.accountId,
+        deps: options?.deps,
+      }).catch(() => null);
+      if (refreshed) {
+        refreshedAccounts = refreshed.accounts;
+      }
+    }
+
+    return {
+      rulesEvaluated: activeRules.length,
+      rulesExecuted,
+      totalMatched,
+      totalTrashed,
+      totalDeleted,
+      dryRunMatches,
+      totalErrors,
+      truncated,
+      durationMs: Math.max(1, Date.now() - startedAt),
+      runs,
+      refreshedAccounts,
+    };
   },
 
   async listRuns(filter: CleanupRunFilterInput): Promise<CleanupRunRecord[]> {

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type KeyboardEvent } from 'react';
+import { useState, type ClipboardEvent, type KeyboardEvent } from 'react';
 import { X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -26,14 +26,34 @@ export function TagInput({
   const [draft, setDraft] = useState('');
 
   const addTag = (raw: string) => {
-    const cleaned = raw.trim();
-    if (!cleaned || value.length >= maxTags) return;
-    if (value.some((t) => t.toLowerCase() === cleaned.toLowerCase())) {
+    const parts = raw
+      .split(/[\n,;]+/)
+      .map((item) => item.trim())
+      .filter(Boolean);
+    if (parts.length === 0) {
       setDraft('');
       return;
     }
-    onChange([...value, cleaned]);
+
+    const next = [...value];
+    for (const part of parts) {
+      if (next.length >= maxTags) break;
+      if (!next.some((t) => t.toLowerCase() === part.toLowerCase())) {
+        next.push(part);
+      }
+    }
+    if (next.length !== value.length) {
+      onChange(next);
+    }
     setDraft('');
+  };
+
+  const handlePaste = (e: ClipboardEvent<HTMLInputElement>) => {
+    const text = e.clipboardData.getData('text');
+    if (/[\n,;]/.test(text)) {
+      e.preventDefault();
+      addTag(text);
+    }
   };
 
   const removeTag = (target: string) => {
@@ -83,6 +103,7 @@ export function TagInput({
           disabled={disabled}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={handleKeyDown}
+          onPaste={handlePaste}
           onBlur={() => {
             if (draft.trim()) addTag(draft);
           }}

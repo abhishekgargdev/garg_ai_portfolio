@@ -4,12 +4,14 @@ import { useState } from 'react';
 import {
   Clock,
   FlaskConical,
+  MailMinus,
   Pencil,
   Play,
   Plus,
   ShieldCheck,
   ShieldOff,
   Trash2,
+  Zap,
 } from 'lucide-react';
 import {
   Badge,
@@ -45,6 +47,7 @@ export interface CleanupRulesTabProps {
   settings: MailboxAutomationSettings;
   onRefreshOverview: () => Promise<void>;
   onOpenNewRule: () => void;
+  onOpenSenderTrashRule: () => void;
   onEditRule: (rule: CleanupRuleRecord) => void;
 }
 
@@ -54,12 +57,16 @@ export function CleanupRulesTab({
   settings,
   onRefreshOverview,
   onOpenNewRule,
+  onOpenSenderTrashRule,
   onEditRule,
 }: CleanupRulesTabProps) {
   const { toast } = useToast();
   const [testingRuleId, setTestingRuleId] = useState<string | null>(null);
   const [testResult, setTestResult] = useState<CleanupRuleTestResult | null>(null);
   const [runTarget, setRunTarget] = useState<CleanupRuleRecord | null>(null);
+  const [runAllOpen, setRunAllOpen] = useState(false);
+  const [promoteDryRun, setPromoteDryRun] = useState(true);
+  const [runningAll, setRunningAll] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<CleanupRuleRecord | null>(null);
   const [isMutating, setIsMutating] = useState(false);
 
@@ -68,7 +75,8 @@ export function CleanupRulesTab({
   const [savingSettings, setSavingSettings] = useState(false);
   const [runningCron, setRunningCron] = useState(false);
 
-  const activeDryRunCount = rules.filter((r) => r.enabled && r.dryRun).length;
+  const activeRulesCount = rules.filter((r) => r.enabled).length;
+  const activeDryRunCount = rules.filter((r) => r.enabled && (r.dryRun || !r.firstRunCompleted)).length;
 
   const patchSettings = async (patch: Partial<MailboxAutomationSettings>) => {
     setSavingSettings(true);
@@ -154,6 +162,44 @@ export function CleanupRulesTab({
       });
     } finally {
       setRunningCron(false);
+    }
+  };
+
+  const handleConfirmRunAll = async () => {
+    setRunningAll(true);
+    try {
+      const res = await http.post<{
+        rulesEvaluated: number;
+        rulesExecuted: number;
+        totalMatched: number;
+        totalTrashed: number;
+        totalDeleted: number;
+        dryRunMatches: number;
+        totalErrors: number;
+        truncated: boolean;
+        durationMs: number;
+      }>(
+        API_ROUTES.ADMIN_MAILBOX_RULES_RUN_ALL,
+        { promoteDryRun },
+        { headers: buildMailboxAuthHeaders() },
+      );
+
+      const d = res.data;
+      toast({
+        title: `Executed ${d.rulesExecuted}/${d.rulesEvaluated} active rule(s)`,
+        description: `Matched ${d.totalMatched} · Trashed ${d.totalTrashed} · Deleted ${d.totalDeleted}${d.dryRunMatches > 0 ? ` · Dry-run ${d.dryRunMatches}` : ''}${d.truncated ? ' (partial budget reached)' : ''} in ${d.durationMs}ms.`,
+        variant: d.totalErrors > 0 ? 'warning' : 'success',
+      });
+      setRunAllOpen(false);
+      await onRefreshOverview();
+    } catch (err) {
+      toast({
+        title: 'Run all rules failed',
+        description: err instanceof Error ? err.message : 'Unable to execute all active cleanup rules.',
+        variant: 'error',
+      });
+    } finally {
+      setRunningAll(false);
     }
   };
 
@@ -346,6 +392,16 @@ export function CleanupRulesTab({
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Button
+            variant="primary"
+            size="sm"
+            isLoading={runningAll}
+            disabled={settings.killSwitch || activeRulesCount === 0}
+            leftIcon={<Zap className="h-3.5 w-3.5" />}
+            onClick={() => setRunAllOpen(true)}
+          >
+            Run All Rules Now ({activeRulesCount})
+          </Button>
+          <Button
             variant="secondary"
             size="sm"
             isLoading={runningCron}
@@ -353,15 +409,23 @@ export function CleanupRulesTab({
             leftIcon={<Play className="h-3.5 w-3.5" />}
             onClick={() => void handleRunCleanupCronNow()}
           >
-            Run Cron Batch Now
+            Run Cron Batch
           </Button>
           <Button
-            variant="primary"
+            variant="secondary"
+            size="sm"
+            leftIcon={<MailMinus className="h-3.5 w-3.5" />}
+            onClick={onOpenSenderTrashRule}
+          >
+            Trash by Sender
+          </Button>
+          <Button
+            variant="outline"
             size="sm"
             leftIcon={<Plus className="h-4 w-4" />}
             onClick={onOpenNewRule}
           >
-            New Cleanup Rule
+            New Rule
           </Button>
         </div>
       </div>
@@ -592,6 +656,59 @@ export function CleanupRulesTab({
           runTarget && !runTarget.dryRun && runTarget.firstRunCompleted ? 'danger' : 'primary'
         }
       />
+
+      <Modal
+        open={runAllOpen}
+        onClose={() => !runningAll && setRunAllOpen(false)}
+        title={`Run all ${activeRulesCount} active cleanup rules now?`}
+        description="Directly hits the mailbox cleanup engine across all connected accounts without waiting for Vercel Cron, then refreshes live account counts."
+        size="md"
+      >
+        <div className="space-y-4">
+          <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3.5 text-xs text-[var(--text-secondary)] space-y-1.5">
+            <p>
+              <strong className="text-[var(--text-primary)]">{activeRulesCount}</strong> enabled rule(s)
+              will run immediately across your connected Gmail mailboxes (global cap:{' '}
+              <strong className="text-[var(--text-primary)]">{settings.hardCapPerRun}</strong> per rule/account).
+            </p>
+            <p>
+              Allow-list senders, Starred, and Important emails remain strictly protected, and all trashed emails can be restored for 30 days.
+            </p>
+          </div>
+
+          {activeDryRunCount > 0 && (
+            <div className="rounded-[var(--radius-md)] border border-[var(--status-warning)]/40 bg-[var(--status-warning-bg)] p-3.5">
+              <Switch
+                id="run-all-promote-dry-run"
+                checked={promoteDryRun}
+                onChange={setPromoteDryRun}
+                label={`Move emails to Trash now for ${activeDryRunCount} Dry-Run rule(s)`}
+                description="When enabled, active rules still marked Dry-Run or first-run will switch to Live Trash and clean matched emails immediately."
+              />
+            </div>
+          )}
+
+          <div className="flex items-center justify-end gap-2 pt-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              disabled={runningAll}
+              onClick={() => setRunAllOpen(false)}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="primary"
+              size="sm"
+              isLoading={runningAll}
+              leftIcon={<Zap className="h-3.5 w-3.5" />}
+              onClick={() => void handleConfirmRunAll()}
+            >
+              Execute All Rules Now
+            </Button>
+          </div>
+        </div>
+      </Modal>
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}
