@@ -5,7 +5,7 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { motion } from 'motion/react';
-import { ArrowUpRight, LayoutGrid, Mail, Search } from 'lucide-react';
+import { ArrowUpRight, LayoutGrid, Search } from 'lucide-react';
 import { NAV_EVENTS, NAV_SCROLL } from '@/constants/navigation';
 import { ThemeToggle } from '@/components/ui';
 import { useActiveSection } from '@/hooks/use-active-section';
@@ -71,16 +71,12 @@ export function IslandNav({
   const dockItems = useMemo(() => resolveDockItems(visibleItems), [visibleItems]);
 
   const scroll = useScrollDirection(NAV_SCROLL.MORPH_THRESHOLD_PX);
-  const { activeKey, activeItem, announcement, setManualActiveKey } = useActiveSection(
-    visibleItems,
-    pathname,
-  );
+  const { activeKey, activeItem, orderedItems, announcement, setManualActiveKey } =
+    useActiveSection(visibleItems, pathname);
 
   const [megaOpen, setMegaOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
-  const [islandHovered, setIslandHovered] = useState(false);
-  const [islandFocused, setIslandFocused] = useState(false);
   const [trackedPathname, setTrackedPathname] = useState(pathname);
 
   const menuTriggerRef = useRef<HTMLButtonElement | null>(null);
@@ -179,14 +175,6 @@ export function IslandNav({
     window.dispatchEvent(new CustomEvent(NAV_EVENTS.OPEN_CHATBOT));
   }, []);
 
-  const isCollapsed =
-    config.navStyle === 'island' &&
-    scroll.isPastMorph &&
-    scroll.direction === 'down' &&
-    !islandHovered &&
-    !islandFocused &&
-    !megaOpen;
-
   const ctaHref = config.ctaTarget.startsWith('#')
     ? isHome
       ? config.ctaTarget
@@ -254,20 +242,11 @@ export function IslandNav({
                 ? { duration: 0.14 }
                 : { type: 'spring', stiffness: 360, damping: 32 }
             }
-            onMouseEnter={() => setIslandHovered(true)}
-            onMouseLeave={() => setIslandHovered(false)}
-            onFocusCapture={() => setIslandFocused(true)}
-            onBlurCapture={(event) => {
-              if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-                setIslandFocused(false);
-              }
-            }}
             className={cn(
-              'pointer-events-auto flex h-[54px] max-w-[calc(100vw-32px)] items-center justify-between gap-2 rounded-full border px-2.5 transition-colors duration-200 backdrop-blur-2xl',
+              'pointer-events-auto flex h-[54px] w-full max-w-[980px] items-center justify-between gap-2 rounded-full border px-2.5 transition-colors duration-200 backdrop-blur-2xl',
               scroll.isAtTop && !megaOpen
                 ? 'border-[var(--border-subtle)] bg-[var(--bg-glass-subtle)] shadow-[var(--shadow-sm)]'
                 : 'border-[var(--border-strong)] bg-[var(--bg-glass)] shadow-[var(--shadow-elevated)]',
-              isCollapsed ? 'w-auto' : 'w-full max-w-[980px]',
             )}
           >
             {/* Brand + Active Section Indicator with Progress Ring */}
@@ -280,9 +259,7 @@ export function IslandNav({
                 <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full accent-gradient-bg text-xs font-bold text-[var(--text-on-accent)]">
                   {initialLetter}
                 </span>
-                <span className={cn(isCollapsed ? 'hidden lg:inline' : 'hidden xl:inline')}>
-                  {siteName}
-                </span>
+                <span className="hidden xl:inline">{siteName}</span>
               </Link>
 
               {activeItem ? (
@@ -297,32 +274,30 @@ export function IslandNav({
               ) : null}
             </div>
 
-            {/* Priority+ Inline Links (collapsed away cleanly on scroll down) */}
-            {!isCollapsed ? (
-              <nav
-                aria-label="Primary"
-                ref={containerRef}
-                className="flex min-w-0 flex-1 items-center justify-center gap-1"
-              >
-                <PriorityLinks
-                  allItems={visibleItems}
-                  primaryItems={primaryItems}
-                  activeKey={activeKey}
-                  isHome={isHome}
-                  reducedMotion={reducedMotion}
-                  layoutId="island-active-pill"
-                  measureRef={measureRef}
-                  onNavigateItem={handleNavigateItem}
-                />
-                <MoreMenu
-                  items={overflowItems}
-                  activeKey={activeKey}
-                  isHome={isHome}
-                  reducedMotion={reducedMotion}
-                  onNavigateItem={handleNavigateItem}
-                />
-              </nav>
-            ) : null}
+            {/* Priority+ Inline Links */}
+            <nav
+              aria-label="Primary"
+              ref={containerRef}
+              className="flex min-w-0 flex-1 items-center justify-center gap-1"
+            >
+              <PriorityLinks
+                allItems={visibleItems}
+                primaryItems={primaryItems}
+                activeKey={activeKey}
+                isHome={isHome}
+                reducedMotion={reducedMotion}
+                layoutId="island-active-pill"
+                measureRef={measureRef}
+                onNavigateItem={handleNavigateItem}
+              />
+              <MoreMenu
+                items={overflowItems}
+                activeKey={activeKey}
+                isHome={isHome}
+                reducedMotion={reducedMotion}
+                onNavigateItem={handleNavigateItem}
+              />
+            </nav>
 
             {/* Right Utility & CTA Cluster */}
             <div className="flex shrink-0 items-center gap-1">
@@ -343,7 +318,7 @@ export function IslandNav({
                 <LayoutGrid className="h-4 w-4" aria-hidden="true" />
               </button>
 
-              {!isCollapsed && config.showCommandPalette ? (
+              {config.showCommandPalette ? (
                 <button
                   type="button"
                   onClick={() => setCommandOpen(true)}
@@ -357,25 +332,16 @@ export function IslandNav({
                 </button>
               ) : null}
 
-              {!isCollapsed ? <ThemeToggle /> : null}
+              <ThemeToggle />
 
               <a
                 href={ctaHref}
                 onClick={handleCtaClick}
                 aria-label={config.ctaLabel}
-                className={cn(
-                  'inline-flex h-9 shrink-0 items-center justify-center gap-1 rounded-full accent-gradient-bg text-xs font-semibold text-[var(--text-on-accent)] whitespace-nowrap transition-opacity hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-sky)]',
-                  isCollapsed ? 'w-9 px-0' : 'px-3.5',
-                )}
+                className="inline-flex h-9 shrink-0 items-center justify-center gap-1 rounded-full accent-gradient-bg px-3.5 text-xs font-semibold text-[var(--text-on-accent)] whitespace-nowrap transition-opacity hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-sky)]"
               >
-                {isCollapsed ? (
-                  <Mail className="h-4 w-4" aria-hidden="true" />
-                ) : (
-                  <>
-                    <span>{config.ctaLabel}</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </>
-                )}
+                <span>{config.ctaLabel}</span>
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
             </div>
           </motion.header>
@@ -460,7 +426,7 @@ export function IslandNav({
       {/* Right-Edge Dot Rail (>= 1280px, hidden when MegaMenu open) */}
       {config.showDotRail ? (
         <DotRail
-          items={visibleItems}
+          items={isHome ? orderedItems : visibleItems}
           activeKey={activeKey}
           isHome={isHome}
           hidden={megaOpen || commandOpen}

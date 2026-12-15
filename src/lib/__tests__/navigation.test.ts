@@ -7,6 +7,7 @@ import {
   filterCommandPaletteItems,
   groupNavItems,
   normalizeNavigationConfig,
+  pickActiveSectionByScroll,
   pickActiveSectionFromEntries,
   resolveDockItems,
   resolveVisibleNavItems,
@@ -163,5 +164,32 @@ test('resolveVisibleNavItems filters hidden/empty sections and resolveDockItems 
   assert.deepEqual(
     dock.map((i) => i.key),
     ['about', 'projects', 'experience', 'contact'],
+  );
+});
+
+test('pickActiveSectionByScroll tracks scroll trigger line and near-bottom sections cleanly', () => {
+  const sections = [
+    { id: 'about', top: -800, bottom: -100 },
+    { id: 'projects', top: 140, bottom: 820 },
+    { id: 'achievements', top: 860, bottom: 1400 },
+    { id: 'contact', top: 1440, bottom: 2000 },
+  ];
+
+  assert.equal(pickActiveSectionByScroll(sections, 240), 'projects');
+
+  const topOfPage = [
+    { id: 'about', top: 520, bottom: 1200 },
+    { id: 'projects', top: 1260, bottom: 1900 },
+  ];
+  assert.equal(pickActiveSectionByScroll(topOfPage, 240), 'about');
+
+  const bottomOfPage = [
+    { id: 'about', top: -2100, bottom: -1400 },
+    { id: 'achievements', top: -200, bottom: 420 },
+    { id: 'contact', top: 440, bottom: 880 },
+  ];
+  assert.equal(
+    pickActiveSectionByScroll(bottomOfPage, 240, { isNearBottom: true, viewportHeight: 900 }),
+    'contact',
   );
 });

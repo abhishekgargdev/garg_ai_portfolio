@@ -63,9 +63,9 @@ export function PriorityLinks({
         {primaryItems.map((item) => {
           const isActive = activeKey === item.key;
           const classes = cn(
-            'relative inline-flex h-9 shrink-0 items-center rounded-full px-3 text-[13px] font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-sky)]',
+            'relative isolate inline-flex h-9 shrink-0 items-center rounded-full px-3 text-[13px] font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-sky)]',
             isActive
-              ? 'text-[var(--text-primary)]'
+              ? 'text-[var(--text-primary)] font-semibold'
               : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
           );
 
@@ -77,7 +77,7 @@ export function PriorityLinks({
                   ? { duration: 0.08 }
                   : { type: 'spring', stiffness: 420, damping: 34 }
               }
-              className="absolute inset-0 -z-10 rounded-full border border-[var(--border-accent)] bg-[var(--bg-elevated)] shadow-[var(--shadow-sm)]"
+              className="absolute inset-0 z-0 rounded-full border border-[var(--border-accent)] bg-[var(--accent-soft)] shadow-[var(--shadow-sm)]"
             />
           ) : null;
 
@@ -91,7 +91,7 @@ export function PriorityLinks({
                 className={classes}
               >
                 {pill}
-                <span>{item.label}</span>
+                <span className="relative z-10">{item.label}</span>
               </a>
             );
           }
@@ -105,7 +105,7 @@ export function PriorityLinks({
               className={classes}
             >
               {pill}
-              <span>{item.label}</span>
+              <span className="relative z-10">{item.label}</span>
             </Link>
           );
         })}

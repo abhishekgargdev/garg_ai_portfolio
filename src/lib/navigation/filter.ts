@@ -349,3 +349,43 @@ export function pickActiveSectionFromEntries(
 
   return visible[0]?.id ?? fallbackId;
 }
+
+export interface ScrollSectionRect {
+  id: string;
+  top: number;
+  bottom: number;
+}
+
+/**
+ * Pure scroll-spy selector given sections ordered top-to-bottom by document position.
+ * Picks the last section whose top edge has crossed `triggerLinePx`, with clean
+ * bottom-of-page handling so the final visible section activates near the footer.
+ */
+export function pickActiveSectionByScroll(
+  sections: ReadonlyArray<ScrollSectionRect>,
+  triggerLinePx: number,
+  options: { isNearBottom?: boolean; viewportHeight?: number; fallbackId?: string | null } = {},
+): string | null {
+  const { isNearBottom = false, viewportHeight = 900, fallbackId = null } = options;
+  if (sections.length === 0) return fallbackId;
+
+  if (isNearBottom) {
+    for (let i = sections.length - 1; i >= 0; i -= 1) {
+      if (sections[i].top < viewportHeight * 0.9) {
+        return sections[i].id;
+      }
+    }
+    return sections[sections.length - 1].id;
+  }
+
+  let candidate: string | null = null;
+  for (const sec of sections) {
+    if (sec.top <= triggerLinePx && sec.bottom > 40) {
+      candidate = sec.id;
+    } else if (sec.top <= triggerLinePx) {
+      candidate = sec.id;
+    }
+  }
+
+  return candidate ?? sections[0]?.id ?? fallbackId;
+}

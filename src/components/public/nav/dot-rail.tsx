@@ -44,8 +44,8 @@ export function DotRail({
             className={cn(
               'block rounded-full transition-all duration-200',
               isActive
-                ? 'h-3 w-3 bg-[var(--accent-teal)] shadow-[0_0_12px_var(--accent-teal)]'
-                : 'h-2 w-2 bg-[var(--border-strong)] group-hover:bg-[var(--text-secondary)]',
+                ? 'h-3 w-3 bg-[var(--accent-teal)] ring-4 ring-[var(--accent-teal)]/20 shadow-[0_0_12px_var(--accent-teal)]'
+                : 'h-2 w-2 bg-[var(--border-strong)] group-hover:scale-125 group-hover:bg-[var(--text-secondary)]',
             )}
           />
         );
