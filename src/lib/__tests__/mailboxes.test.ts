@@ -576,6 +576,52 @@ test('refreshAccounts updates live profile counts, runAllActiveRules trashes imm
   );
   assert.equal(runAllRes.rulesEvaluated, 1);
   assert.equal(runAllRes.rulesExecuted, 1);
+  assert.equal(runAllRes.hasMore, false);
+  assert.equal(runAllRes.nextCursor, null);
   assert.equal(runAllRes.totalTrashed, 2);
   assert.deepEqual(mock.calls.trashed, [['s-1', 's-2']]);
+
+  // Add a second active rule and verify cursor-based micro-batching (batchSize: 1)
+  await mailboxService.createRule({
+    name: 'Trash Promotions Second Pass',
+    accountIds: [account.id],
+    allAccounts: false,
+    enabled: true,
+    conditions: makeBaseConditions(),
+    action: 'trash',
+    maxPerRun: 50,
+    dryRun: false,
+  });
+
+  const batch1 = await mailboxService.runAllActiveRules(
+    { 'bulk-clean@gmail.com': 'ya29.bulk-token-12345' },
+    {
+      accountId: account.id,
+      cursor: 0,
+      batchSize: 1,
+      promoteDryRun: true,
+      skipAutoRefresh: true,
+      deps: { provider: mock.provider },
+    },
+  );
+  assert.equal(batch1.totalPairs, 2);
+  assert.equal(batch1.pairsProcessed, 1);
+  assert.equal(batch1.hasMore, true);
+  assert.equal(batch1.nextCursor, 1);
+
+  const batch2 = await mailboxService.runAllActiveRules(
+    { 'bulk-clean@gmail.com': 'ya29.bulk-token-12345' },
+    {
+      accountId: account.id,
+      cursor: batch1.nextCursor ?? 1,
+      batchSize: 1,
+      promoteDryRun: false,
+      skipAutoRefresh: true,
+      deps: { provider: mock.provider },
+    },
+  );
+  assert.equal(batch2.pairsProcessed, 1);
+  assert.equal(batch2.hasMore, false);
+  assert.equal(batch2.nextCursor, null);
+  assert.equal(batch2.totalTrashed, 2);
 });

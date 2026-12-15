@@ -882,20 +882,27 @@ export const mailboxService = {
   },
 
   /**
-   * Executes all enabled cleanup rules immediately in one direct API invocation
-   * (without waiting for cron), optionally promoting dry-run rules to live mode first
-   * and refreshing account message counts afterward.
+   * Executes all enabled cleanup rules immediately in cursor-addressable micro-batches
+   * (without waiting for cron) so even large multi-account cleanups complete with zero timeouts.
    */
   async runAllActiveRules(
     tokenMap: MailboxTokenMap,
     options?: {
       accountId?: string;
+      cursor?: number;
+      batchSize?: number;
       promoteDryRun?: boolean;
       forceDryRun?: boolean;
+      skipAutoRefresh?: boolean;
       timeBudgetMs?: number;
       deps?: MailboxServiceDeps;
     },
   ): Promise<{
+    totalPairs: number;
+    cursor: number;
+    nextCursor: number | null;
+    hasMore: boolean;
+    pairsProcessed: number;
     rulesEvaluated: number;
     rulesExecuted: number;
     totalMatched: number;
@@ -905,14 +912,16 @@ export const mailboxService = {
     totalErrors: number;
     truncated: boolean;
     durationMs: number;
+    lastItem: { ruleName: string; accountEmail: string } | null;
     runs: CleanupRunRecord[];
     refreshedAccounts?: MailboxAccountRecord[];
   }> {
     const startedAt = Date.now();
-    const budgetMs = options?.timeBudgetMs ?? 48_000;
-    const [settings, rules] = await Promise.all([
+    const budgetMs = options?.timeBudgetMs ?? 7_500;
+    const [settings, rules, accounts] = await Promise.all([
       mailboxRepository.getSettings(),
       mailboxRepository.listRules(),
+      mailboxRepository.listAccountsWithSecrets(),
     ]);
 
     if (settings.killSwitch) {
@@ -924,42 +933,80 @@ export const mailboxService = {
     }
 
     const activeRules = rules.filter((r) => r.enabled);
+    const targetAccounts = options?.accountId
+      ? accounts.filter((a) => a.id === options.accountId)
+      : accounts;
+
+    // Flatten into deterministic (rule, account) micro-work pairs
+    const pairs: Array<{ rule: CleanupRuleRecord; accountId: string }> = [];
+    for (const rule of activeRules) {
+      for (const acc of targetAccounts) {
+        if (rule.allAccounts || rule.accountIds.includes(acc.id)) {
+          pairs.push({ rule, accountId: acc.id });
+        }
+      }
+    }
+
+    const startCursor = Math.max(0, Math.floor(options?.cursor ?? 0));
+    const maxBatch =
+      typeof options?.batchSize === 'number' && options.batchSize > 0
+        ? Math.floor(options.batchSize)
+        : pairs.length;
+
+    if (startCursor === 0 && options?.promoteDryRun) {
+      for (const rule of activeRules) {
+        if (rule.dryRun || !rule.firstRunCompleted) {
+          await mailboxRepository.updateRule(rule.id, {
+            dryRun: false,
+            firstRunCompleted: true,
+          });
+        }
+      }
+    }
+
     const runs: CleanupRunRecord[] = [];
-    let rulesExecuted = 0;
+    const executedRuleIds = new Set<string>();
+    let pairsProcessed = 0;
     let truncated = false;
 
-    for (const rule of activeRules) {
+    for (let idx = startCursor; idx < pairs.length && pairsProcessed < maxBatch; idx += 1) {
       const remainingMs = budgetMs - (Date.now() - startedAt);
-      if (rulesExecuted > 0 && remainingMs <= 1_500) {
+      if (pairsProcessed > 0 && remainingMs <= 1_200) {
         truncated = true;
         break;
       }
 
-      if (options?.promoteDryRun && (rule.dryRun || !rule.firstRunCompleted)) {
-        await mailboxRepository.updateRule(rule.id, {
+      const pair = pairs[idx];
+      if (options?.promoteDryRun && (pair.rule.dryRun || !pair.rule.firstRunCompleted)) {
+        await mailboxRepository.updateRule(pair.rule.id, {
           dryRun: false,
           firstRunCompleted: true,
         });
       }
 
-      const ruleRuns = await this.executeRule(rule.id, tokenMap, {
-        accountId: options?.accountId,
+      const pairRuns = await this.executeRule(pair.rule.id, tokenMap, {
+        accountId: pair.accountId,
         forceDryRun: options?.forceDryRun,
-        timeBudgetMs: Math.max(2_000, remainingMs - 500),
+        timeBudgetMs: Math.max(2_500, remainingMs - 300),
         deps: options?.deps,
       });
-      runs.push(...ruleRuns);
-      rulesExecuted += 1;
+
+      runs.push(...pairRuns);
+      executedRuleIds.add(pair.rule.id);
+      pairsProcessed += 1;
     }
 
+    const nextIdx = startCursor + pairsProcessed;
+    const hasMore = nextIdx < pairs.length;
     const totalMatched = runs.reduce((acc, r) => acc + r.matched, 0);
     const totalTrashed = runs.reduce((acc, r) => acc + r.trashed, 0);
     const totalDeleted = runs.reduce((acc, r) => acc + r.deleted, 0);
     const dryRunMatches = runs.filter((r) => r.dryRun).reduce((acc, r) => acc + r.matched, 0);
     const totalErrors = runs.reduce((acc, r) => acc + r.errors.length, 0);
+    const lastRun = runs[runs.length - 1];
 
     let refreshedAccounts: MailboxAccountRecord[] | undefined;
-    if (totalTrashed > 0 || totalDeleted > 0) {
+    if (!options?.skipAutoRefresh && !hasMore && (totalTrashed > 0 || totalDeleted > 0)) {
       const refreshed = await this.refreshAccounts(tokenMap, {
         accountId: options?.accountId,
         deps: options?.deps,
@@ -970,8 +1017,13 @@ export const mailboxService = {
     }
 
     return {
+      totalPairs: pairs.length,
+      cursor: startCursor,
+      nextCursor: hasMore ? nextIdx : null,
+      hasMore,
+      pairsProcessed,
       rulesEvaluated: activeRules.length,
-      rulesExecuted,
+      rulesExecuted: executedRuleIds.size,
       totalMatched,
       totalTrashed,
       totalDeleted,
@@ -979,6 +1031,9 @@ export const mailboxService = {
       totalErrors,
       truncated,
       durationMs: Math.max(1, Date.now() - startedAt),
+      lastItem: lastRun
+        ? { ruleName: lastRun.ruleName, accountEmail: lastRun.accountEmail }
+        : null,
       runs,
       refreshedAccounts,
     };

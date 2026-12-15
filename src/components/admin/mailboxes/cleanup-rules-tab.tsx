@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   Clock,
   FlaskConical,
@@ -66,7 +66,21 @@ export function CleanupRulesTab({
   const [runTarget, setRunTarget] = useState<CleanupRuleRecord | null>(null);
   const [runAllOpen, setRunAllOpen] = useState(false);
   const [promoteDryRun, setPromoteDryRun] = useState(true);
+  const [drainUntilEmpty, setDrainUntilEmpty] = useState(true);
   const [runningAll, setRunningAll] = useState(false);
+  const [stopRequested, setStopRequested] = useState(false);
+  const abortBatchRef = useRef(false);
+  const [batchProgress, setBatchProgress] = useState<{
+    pass: number;
+    processedPairs: number;
+    totalPairs: number;
+    currentLabel: string;
+    matched: number;
+    trashed: number;
+    deleted: number;
+    dryRunMatches: number;
+    errors: number;
+  } | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<CleanupRuleRecord | null>(null);
   const [isMutating, setIsMutating] = useState(false);
 
@@ -146,7 +160,11 @@ export function CleanupRulesTab({
         status: string;
         durationMs: number;
         tasks: Array<{ name: string; summary: string; errors: string[] }>;
-      }>(API_ROUTES.ADMIN_CONNECTIONS_RUN_DAILY, { task: 'mailbox-cleanup' });
+      }>(
+        API_ROUTES.ADMIN_CONNECTIONS_RUN_DAILY,
+        { task: 'mailbox-cleanup' },
+        { timeoutMs: 45_000 },
+      );
       const mbTask = res.data.tasks?.[0];
       toast({
         title: `Cleanup cron completed (${res.data.status})`,
@@ -167,39 +185,130 @@ export function CleanupRulesTab({
 
   const handleConfirmRunAll = async () => {
     setRunningAll(true);
-    try {
-      const res = await http.post<{
-        rulesEvaluated: number;
-        rulesExecuted: number;
-        totalMatched: number;
-        totalTrashed: number;
-        totalDeleted: number;
-        dryRunMatches: number;
-        totalErrors: number;
-        truncated: boolean;
-        durationMs: number;
-      }>(
-        API_ROUTES.ADMIN_MAILBOX_RULES_RUN_ALL,
-        { promoteDryRun },
-        { headers: buildMailboxAuthHeaders() },
-      );
+    setStopRequested(false);
+    abortBatchRef.current = false;
 
-      const d = res.data;
+    const MAX_DRAIN_PASSES = drainUntilEmpty ? 10 : 1;
+    let totalMatched = 0;
+    let totalTrashed = 0;
+    let totalDeleted = 0;
+    let totalDryRun = 0;
+    let totalErrors = 0;
+    let passesDone = 0;
+    const startedMs = Date.now();
+
+    try {
+      for (let pass = 1; pass <= MAX_DRAIN_PASSES; pass += 1) {
+        if (abortBatchRef.current) break;
+
+        let cursor: number | null = 0;
+        let passMatched = 0;
+        let passTrashed = 0;
+        let passDeleted = 0;
+        let totalPairs = 0;
+        let passProcessed = 0;
+
+        while (cursor !== null && !abortBatchRef.current) {
+          const currentCursor: number = cursor;
+          interface RunAllBatchResponse {
+            totalPairs: number;
+            cursor: number;
+            nextCursor: number | null;
+            hasMore: boolean;
+            pairsProcessed: number;
+            totalMatched: number;
+            totalTrashed: number;
+            totalDeleted: number;
+            dryRunMatches: number;
+            totalErrors: number;
+            lastItem: { ruleName: string; accountEmail: string } | null;
+          }
+          const res = await http.post<RunAllBatchResponse>(
+            API_ROUTES.ADMIN_MAILBOX_RULES_RUN_ALL,
+            {
+              cursor: currentCursor,
+              batchSize: 1,
+              timeBudgetMs: 6_500,
+              promoteDryRun: pass === 1 ? promoteDryRun : false,
+              skipAutoRefresh: true,
+            },
+            { headers: buildMailboxAuthHeaders(), timeoutMs: 30_000 },
+          );
+
+          const d: RunAllBatchResponse = res.data;
+          totalPairs = d.totalPairs;
+          passProcessed += d.pairsProcessed;
+          passMatched += d.totalMatched;
+          passTrashed += d.totalTrashed;
+          passDeleted += d.totalDeleted;
+
+          totalMatched += d.totalMatched;
+          totalTrashed += d.totalTrashed;
+          totalDeleted += d.totalDeleted;
+          totalDryRun += d.dryRunMatches;
+          totalErrors += d.totalErrors;
+
+          setBatchProgress({
+            pass,
+            processedPairs: passProcessed,
+            totalPairs: Math.max(1, totalPairs),
+            currentLabel: d.lastItem
+              ? `${d.lastItem.ruleName} · ${d.lastItem.accountEmail}`
+              : 'Completed batch',
+            matched: totalMatched,
+            trashed: totalTrashed,
+            deleted: totalDeleted,
+            dryRunMatches: totalDryRun,
+            errors: totalErrors,
+          });
+
+          if (!d.hasMore || d.nextCursor === null || d.pairsProcessed === 0) {
+            cursor = null;
+          } else {
+            cursor = d.nextCursor;
+          }
+        }
+
+        passesDone = pass;
+        if (!drainUntilEmpty || (passTrashed === 0 && passDeleted === 0) || passMatched === 0) {
+          break;
+        }
+      }
+
+      if (totalTrashed > 0 || totalDeleted > 0) {
+        await http
+          .post(
+            API_ROUTES.ADMIN_MAILBOX_ACCOUNTS_REFRESH,
+            {},
+            { headers: buildMailboxAuthHeaders(), timeoutMs: 45_000 },
+          )
+          .catch(() => undefined);
+      }
+
+      const elapsedSec = Math.max(1, Math.round((Date.now() - startedMs) / 1000));
       toast({
-        title: `Executed ${d.rulesExecuted}/${d.rulesEvaluated} active rule(s)`,
-        description: `Matched ${d.totalMatched} · Trashed ${d.totalTrashed} · Deleted ${d.totalDeleted}${d.dryRunMatches > 0 ? ` · Dry-run ${d.dryRunMatches}` : ''}${d.truncated ? ' (partial budget reached)' : ''} in ${d.durationMs}ms.`,
-        variant: d.totalErrors > 0 ? 'warning' : 'success',
+        title: abortBatchRef.current
+          ? `Stopped after ${passesDone} pass(es)`
+          : `Batched cleanup finished (${passesDone} pass${passesDone === 1 ? '' : 'es'})`,
+        description: `Matched ${totalMatched} · Trashed ${totalTrashed} · Deleted ${totalDeleted}${totalDryRun > 0 ? ` · Dry-run ${totalDryRun}` : ''}${totalErrors > 0 ? ` · Errors ${totalErrors}` : ''} in ${elapsedSec}s.`,
+        variant: totalErrors > 0 ? 'warning' : 'success',
       });
+
       setRunAllOpen(false);
       await onRefreshOverview();
     } catch (err) {
       toast({
-        title: 'Run all rules failed',
-        description: err instanceof Error ? err.message : 'Unable to execute all active cleanup rules.',
+        title: 'Batched cleanup interrupted',
+        description:
+          err instanceof Error
+            ? `${err.message} (Trashed so far: ${totalTrashed})`
+            : 'Unable to complete batched cleanup.',
         variant: 'error',
       });
     } finally {
       setRunningAll(false);
+      setStopRequested(false);
+      setBatchProgress(null);
     }
   };
 
@@ -209,7 +318,7 @@ export function CleanupRulesTab({
       const res = await http.post<CleanupRuleTestResult>(
         API_ROUTES.ADMIN_MAILBOX_RULE_TEST(rule.id),
         {},
-        { headers: buildMailboxAuthHeaders() },
+        { headers: buildMailboxAuthHeaders(), timeoutMs: 45_000 },
       );
       setTestResult(res.data);
     } catch (err) {
@@ -230,7 +339,7 @@ export function CleanupRulesTab({
       const res = await http.post<{ runs: CleanupRunRecord[] }>(
         API_ROUTES.ADMIN_MAILBOX_RULE_RUN(runTarget.id),
         {},
-        { headers: buildMailboxAuthHeaders() },
+        { headers: buildMailboxAuthHeaders(), timeoutMs: 45_000 },
       );
       const runs = res.data.runs;
       const matched = runs.reduce((acc, r) => acc + r.matched, 0);
@@ -660,52 +769,125 @@ export function CleanupRulesTab({
       <Modal
         open={runAllOpen}
         onClose={() => !runningAll && setRunAllOpen(false)}
-        title={`Run all ${activeRulesCount} active cleanup rules now?`}
-        description="Directly hits the mailbox cleanup engine across all connected accounts without waiting for Vercel Cron, then refreshes live account counts."
+        title={`Run all ${activeRulesCount} active rules in safe batches`}
+        description="Processes one rule & account pair per fast HTTP batch (~2–6s each) so Vercel never times out, leaving Starred, Important, Allow-listed, and main emails untouched."
         size="md"
       >
         <div className="space-y-4">
-          <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3.5 text-xs text-[var(--text-secondary)] space-y-1.5">
-            <p>
-              <strong className="text-[var(--text-primary)]">{activeRulesCount}</strong> enabled rule(s)
-              will run immediately across your connected Gmail mailboxes (global cap:{' '}
-              <strong className="text-[var(--text-primary)]">{settings.hardCapPerRun}</strong> per rule/account).
-            </p>
-            <p>
-              Allow-list senders, Starred, and Important emails remain strictly protected, and all trashed emails can be restored for 30 days.
-            </p>
-          </div>
+          {!runningAll && (
+            <>
+              <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3.5 text-xs text-[var(--text-secondary)] space-y-1.5">
+                <p>
+                  <strong className="text-[var(--text-primary)]">{activeRulesCount}</strong> enabled
+                  rule(s) across <strong className="text-[var(--text-primary)]">{accounts.length}</strong>{' '}
+                  account(s) will run sequentially in fast micro-batches (cap:{' '}
+                  <strong className="text-[var(--text-primary)]">{settings.hardCapPerRun}</strong> per batch).
+                </p>
+                <p>
+                  Allow-list senders, Starred, and Important messages remain protected, and every
+                  trashed email stays recoverable for 30 days.
+                </p>
+              </div>
 
-          {activeDryRunCount > 0 && (
-            <div className="rounded-[var(--radius-md)] border border-[var(--status-warning)]/40 bg-[var(--status-warning-bg)] p-3.5">
-              <Switch
-                id="run-all-promote-dry-run"
-                checked={promoteDryRun}
-                onChange={setPromoteDryRun}
-                label={`Move emails to Trash now for ${activeDryRunCount} Dry-Run rule(s)`}
-                description="When enabled, active rules still marked Dry-Run or first-run will switch to Live Trash and clean matched emails immediately."
-              />
+              <div className="rounded-[var(--radius-md)] border border-[var(--border-accent)] bg-[var(--accent-soft)] p-3.5">
+                <Switch
+                  id="run-all-drain-mode"
+                  checked={drainUntilEmpty}
+                  onChange={setDrainUntilEmpty}
+                  label="Deep Clean in Batches (clean until clutter is gone)"
+                  description="Automatically repeats batches across your rules until 0 matched clutter emails remain (up to 10 passes), leaving only main emails."
+                />
+              </div>
+
+              {activeDryRunCount > 0 && (
+                <div className="rounded-[var(--radius-md)] border border-[var(--status-warning)]/40 bg-[var(--status-warning-bg)] p-3.5">
+                  <Switch
+                    id="run-all-promote-dry-run"
+                    checked={promoteDryRun}
+                    onChange={setPromoteDryRun}
+                    label={`Move emails to Trash now for ${activeDryRunCount} Dry-Run rule(s)`}
+                    description="When enabled, active rules still marked Dry-Run or first-run will switch to Live Trash and clean matched emails immediately."
+                  />
+                </div>
+              )}
+            </>
+          )}
+
+          {batchProgress && (
+            <div className="space-y-3 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4">
+              <div className="flex items-center justify-between gap-2 text-xs">
+                <span className="font-semibold text-[var(--text-primary)]">
+                  Pass {batchProgress.pass} · Batch {batchProgress.processedPairs} /{' '}
+                  {batchProgress.totalPairs}
+                </span>
+                <span className="font-mono text-[11px] text-[var(--accent-solid)] tabular-numerals">
+                  {Math.round(
+                    (batchProgress.processedPairs / Math.max(1, batchProgress.totalPairs)) * 100,
+                  )}
+                  %
+                </span>
+              </div>
+
+              <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--bg-surface)]">
+                <div
+                  className="h-full rounded-full bg-accent-gradient transition-[width] duration-300"
+                  style={{
+                    width: `${Math.min(
+                      100,
+                      Math.round(
+                        (batchProgress.processedPairs / Math.max(1, batchProgress.totalPairs)) *
+                          100,
+                      ),
+                    )}%`,
+                  }}
+                />
+              </div>
+
+              <p className="truncate text-[11px] text-[var(--text-muted)]">
+                Last batch: {batchProgress.currentLabel}
+              </p>
+
+              <div className="flex flex-wrap gap-2 text-xs">
+                <Badge variant="neutral">Matched: {batchProgress.matched}</Badge>
+                <Badge variant="success">Trashed: {batchProgress.trashed}</Badge>
+                {batchProgress.deleted > 0 && (
+                  <Badge variant="danger">Deleted: {batchProgress.deleted}</Badge>
+                )}
+                {batchProgress.errors > 0 && (
+                  <Badge variant="warning">Errors: {batchProgress.errors}</Badge>
+                )}
+              </div>
             </div>
           )}
 
           <div className="flex items-center justify-end gap-2 pt-2">
-            <Button
-              variant="ghost"
-              size="sm"
-              disabled={runningAll}
-              onClick={() => setRunAllOpen(false)}
-            >
-              Cancel
-            </Button>
-            <Button
-              variant="primary"
-              size="sm"
-              isLoading={runningAll}
-              leftIcon={<Zap className="h-3.5 w-3.5" />}
-              onClick={() => void handleConfirmRunAll()}
-            >
-              Execute All Rules Now
-            </Button>
+            {runningAll ? (
+              <Button
+                variant="danger"
+                size="sm"
+                disabled={stopRequested}
+                onClick={() => {
+                  abortBatchRef.current = true;
+                  setStopRequested(true);
+                }}
+              >
+                {stopRequested ? 'Stopping after current batch...' : 'Stop After Batch'}
+              </Button>
+            ) : (
+              <>
+                <Button variant="ghost" size="sm" onClick={() => setRunAllOpen(false)}>
+                  Cancel
+                </Button>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  leftIcon={<Zap className="h-3.5 w-3.5" />}
+                  onClick={() => void handleConfirmRunAll()}
+                >
+                  {drainUntilEmpty ? 'Start Deep Batch Cleanup' : 'Execute Batches Now'}
+                </Button>
+              </>
+            )}
           </div>
         </div>
       </Modal>
