@@ -173,7 +173,7 @@ export function AchievementsSection({ items }: AchievementsSectionProps) {
           )}
         </div>
 
-        {/* Desktop: Interactive Horizontal Scroller with visible scrollbar + snap + auto-advance */}
+        {/* Desktop: Interactive Horizontal Scroller (scrollbar hidden, navigated via dots, arrows & trackpad) */}
         <div
           className="hidden lg:block"
           onMouseEnter={() => setDesktopPaused(true)}
@@ -196,7 +196,7 @@ export function AchievementsSection({ items }: AchievementsSectionProps) {
                   role="region"
                   aria-label="Achievements horizontal scroller"
                   tabIndex={0}
-                  className="public-section-scroll flex snap-x snap-mandatory gap-6 overflow-x-auto pb-4 scroll-smooth focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-solid)] rounded-[var(--radius-lg)]"
+                  className="flex snap-x snap-mandatory gap-6 overflow-x-auto pb-1 scroll-smooth [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-solid)] rounded-[var(--radius-lg)]"
                 >
                   {items.map((item) => (
                     <div key={item.id} className="w-[360px] shrink-0 snap-start">

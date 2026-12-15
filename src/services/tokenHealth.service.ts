@@ -426,7 +426,7 @@ export const DAILY_CRON_BATCH_GROUPS: Record<
   Exclude<DailyCronBatchFilter, 'all'>,
   readonly DailyCronTaskName[]
 > = {
-  'batch-1': ['token-health', 'mailbox-cleanup', 'chatbot-retention', 'learning-daily'],
+  'batch-1': ['token-health', 'mailbox-cleanup', 'learning-daily', 'chatbot-retention'],
   'batch-2': [
     'celebration-verify',
     'linkedin-ideas',
