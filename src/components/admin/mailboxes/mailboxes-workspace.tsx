@@ -229,7 +229,7 @@ export function MailboxesWorkspace() {
       }>(
         API_ROUTES.ADMIN_MAILBOX_ACCOUNTS_REFRESH,
         accountId ? { accountId } : {},
-        { headers: buildMailboxAuthHeaders() },
+        { headers: buildMailboxAuthHeaders(), timeoutMs: 45_000 },
       );
 
       setOverview((prev) => (prev ? { ...prev, accounts: res.data.accounts } : prev));
