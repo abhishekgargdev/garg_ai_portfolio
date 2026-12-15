@@ -665,4 +665,115 @@ export const queryService = {
     });
     return { deleted: true, id };
   },
+
+  /**
+   * Dispatches scheduled email replies whose `scheduledFor` timestamp is due,
+   * bounded cleanly inside a batch time budget.
+   */
+  async processDueScheduledReplies(options?: {
+    timeBudgetMs?: number;
+    now?: Date;
+  }): Promise<{ processed: number; sent: number; failed: number; remaining: number }> {
+    const startedMs = Date.now();
+    const budgetMs = options?.timeBudgetMs ?? 8_000;
+    const now = options?.now ?? new Date();
+    const dueQueries = await queryRepository.listQueriesWithDueScheduledReplies(now, 25);
+
+    if (dueQueries.length === 0) {
+      return { processed: 0, sent: 0, failed: 0, remaining: 0 };
+    }
+
+    if (!isMailerConfigured()) {
+      return {
+        processed: 0,
+        sent: 0,
+        failed: 0,
+        remaining: dueQueries.length,
+      };
+    }
+
+    const { ADMIN_EMAIL, SMTP_USER } = getEnv();
+    const replyTo = ADMIN_EMAIL || SMTP_USER || DEFAULT_CONTACT_INFO.email;
+    const profile = await profileRepository.getProfile().catch(() => null);
+    const signatureName = profile?.fullName || DEFAULT_PROFILE_DATA.fullName;
+    const signatureTitle = profile?.title || DEFAULT_PROFILE_DATA.title;
+    const signatureEmail = profile?.email || DEFAULT_CONTACT_INFO.email;
+
+    let processed = 0;
+    let sent = 0;
+    let failed = 0;
+
+    for (const query of dueQueries) {
+      if (Date.now() - startedMs >= budgetMs) break;
+
+      const dueReplies = query.replies.filter(
+        (rep) =>
+          rep.status === 'scheduled' &&
+          rep.scheduledFor !== null &&
+          Date.parse(rep.scheduledFor) <= now.getTime(),
+      );
+
+      for (const rep of dueReplies) {
+        if (Date.now() - startedMs >= budgetMs) break;
+        processed += 1;
+
+        const linkedAttachments = rep.attachments
+          .filter((a) => a.mode === 'cloudinary' && Boolean(a.url))
+          .map((a) => ({ filename: a.filename, url: a.url as string }));
+
+        try {
+          const mailRes = await sendMail({
+            to: query.email,
+            cc: rep.cc,
+            bcc: rep.bcc,
+            subject: rep.subject,
+            template: 'reply',
+            data: {
+              subject: rep.subject,
+              replyBody: rep.body,
+              senderName: query.name,
+              originalMessage: query.message,
+              originalReceivedAt: new Date(query.createdAt).toUTCString(),
+              linkedAttachments,
+              signatureName,
+              signatureTitle,
+              signatureEmail,
+            },
+            replyTo,
+          });
+
+          await queryRepository.updateReply(
+            query.id,
+            rep.id,
+            {
+              status: 'sent',
+              sentAt: new Date().toISOString(),
+              messageId: mailRes.messageId,
+              error: null,
+            },
+            'replied',
+          );
+          sent += 1;
+        } catch (err) {
+          const errMsg = err instanceof Error ? err.message : 'Scheduled email dispatch failed';
+          await queryRepository.updateReply(query.id, rep.id, {
+            status: 'failed',
+            error: errMsg,
+          });
+          failed += 1;
+        }
+      }
+    }
+
+    const stillDue = await queryRepository
+      .listQueriesWithDueScheduledReplies(now, 25)
+      .catch(() => []);
+
+    return {
+      processed,
+      sent,
+      failed,
+      remaining: stillDue.length,
+    };
+  },
 };

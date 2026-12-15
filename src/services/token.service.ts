@@ -642,6 +642,9 @@ export class TokenService {
         }
 
         const updated = (await this.deps.repository.updateById(account.id, patch)) ?? account;
+        if (updated.email) {
+          await mailboxRepository.healStatusByEmail(updated.email).catch(() => undefined);
+        }
         return { accessToken: result.accessToken, account: updated };
       } catch (err) {
         lastErr = err;

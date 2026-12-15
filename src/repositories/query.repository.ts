@@ -762,4 +762,38 @@ export const queryRepository = {
     const deleted = await ReplyTemplateModel.findByIdAndDelete(id);
     return Boolean(deleted);
   },
+
+  async listQueriesWithDueScheduledReplies(
+    now: Date = new Date(),
+    limit = 25,
+  ): Promise<QueryRecord[]> {
+    const nowMs = now.getTime();
+    if (!isDatabaseConfigured()) {
+      return memoryQueries
+        .filter((q) =>
+          q.replies.some(
+            (rep) =>
+              rep.status === 'scheduled' &&
+              rep.scheduledFor !== null &&
+              Date.parse(rep.scheduledFor) <= nowMs,
+          ),
+        )
+        .slice(0, limit);
+    }
+
+    await connectDB();
+    const docs = await QueryModel.find({
+      replies: {
+        $elemMatch: {
+          status: 'scheduled',
+          scheduledFor: { $ne: null, $lte: now },
+        },
+      },
+    })
+      .sort({ updatedAt: 1 })
+      .limit(limit)
+      .lean<QueryDocument[]>();
+
+    return docs.map(mapQueryDoc);
+  },
 };

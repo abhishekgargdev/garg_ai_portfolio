@@ -9,14 +9,15 @@ import {
   Clock,
   Play,
 } from 'lucide-react';
-import { Badge, Button, Card, EmptyState } from '@/components/ui';
+import { Badge, Button, Card, EmptyState, Select } from '@/components/ui';
+import type { DailyCronBatchFilter } from '@/lib/validators/connections';
 import type { CronRunHistoryItem } from '@/types/connections';
 import { formatDurationMs, formatRelativePast } from './format-time';
 
 export interface CronHistoryTableProps {
   runs: CronRunHistoryItem[];
   isRunningDaily: boolean;
-  onRunDailyNow: () => Promise<void>;
+  onRunDailyNow: (batch?: DailyCronBatchFilter) => Promise<void>;
 }
 
 function statusVariant(
@@ -34,6 +35,7 @@ export function CronHistoryTable({
   onRunDailyNow,
 }: CronHistoryTableProps) {
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [selectedBatch, setSelectedBatch] = useState<DailyCronBatchFilter>('all');
 
   return (
     <Card variant="solid" padding="md" className="space-y-4">
@@ -43,19 +45,33 @@ export function CronHistoryTable({
             Daily Cron &amp; Token Health History
           </h2>
           <p className="text-xs text-[var(--text-muted)]">
-            Last 30 automated and manual runs. Expand any run to inspect per-task output and errors.
+            Last 30 batched and manual runs (48s Vercel budget with automatic Wave-1/Wave-2 batching &amp; cursor resume).
           </p>
         </div>
-        <Button
-          variant="primary"
-          size="sm"
-          className="min-h-11 self-start sm:self-auto"
-          isLoading={isRunningDaily}
-          onClick={() => void onRunDailyNow()}
-          leftIcon={<Play className="h-3.5 w-3.5" />}
-        >
-          Run daily job now
-        </Button>
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          <Select
+            aria-label="Select cron batch"
+            value={selectedBatch}
+            onChange={(e) => setSelectedBatch(e.target.value as DailyCronBatchFilter)}
+            className="w-auto min-w-[175px]"
+            options={[
+              { value: 'all', label: 'All Tasks (Batched)' },
+              { value: 'batch-1', label: 'Batch 1: Core & Mailboxes' },
+              { value: 'batch-2', label: 'Batch 2: LinkedIn & Ideas' },
+              { value: 'batch-3', label: 'Batch 3: Weekly Backup' },
+            ]}
+          />
+          <Button
+            variant="primary"
+            size="sm"
+            className="min-h-11"
+            isLoading={isRunningDaily}
+            onClick={() => void onRunDailyNow(selectedBatch)}
+            leftIcon={<Play className="h-3.5 w-3.5" />}
+          >
+            Run batch now
+          </Button>
+        </div>
       </div>
 
       {runs.length === 0 ? (

@@ -550,7 +550,7 @@ export const emailTemplateService = {
   async resolveEmailBundleAsync(
     template: EmailTemplateName,
     data: Record<string, unknown>,
-  ): Promise<{ html: string; text: string }> {
+  ): Promise<{ html: string; text: string; subject?: string }> {
     try {
       let override: EmailTemplateDto | undefined = memoryOverrides.get(template);
       if (isDatabaseConfigured()) {
@@ -564,7 +564,12 @@ export const emailTemplateService = {
         const text = override.textTemplate
           ? ejs.render(override.textTemplate, context).replace(/\n{3,}/g, '\n\n').trim()
           : renderEmailBundle(template, data).text;
-        return { html, text };
+        const defaultSubject = SYSTEM_TEMPLATE_META[template]?.subjectTemplate;
+        const subject =
+          override.subjectTemplate && override.subjectTemplate !== defaultSubject
+            ? ejs.render(override.subjectTemplate, context).trim()
+            : undefined;
+        return { html, text, subject };
       }
     } catch {
       // Fall back to verified bundled templates if override fails to compile

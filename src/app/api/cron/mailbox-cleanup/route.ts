@@ -6,6 +6,8 @@ import { logger } from '@/lib/logger';
 import { CronRunModel } from '@/models/cron-run.model';
 import { mailboxService } from '@/services/mailbox.service';
 
+export const maxDuration = 60;
+
 const runMailboxCleanupCron = withHandler(async (req) => {
   assertCronAuthorized(req);
 

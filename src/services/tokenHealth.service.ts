@@ -12,6 +12,7 @@ import type { CronJobStatus } from '@/constants/dashboard';
 import { NEWS_CRON_TIME_BUDGET_MS } from '@/constants/news';
 import { sanitizeErrorMessage } from '@/lib/crypto';
 import { getRedis } from '@/lib/redis';
+import type { DailyCronBatchFilter } from '@/lib/validators/connections';
 import { adminChatService } from '@/services/adminChat.service';
 import {
   connectedAccountRepository,
@@ -421,8 +422,25 @@ export const DAILY_CRON_TASK_ORDER = [
 export type DailyCronTaskName = (typeof DAILY_CRON_TASK_ORDER)[number];
 export type DailyCronTaskFilter = 'all' | DailyCronTaskName;
 
+export const DAILY_CRON_BATCH_GROUPS: Record<
+  Exclude<DailyCronBatchFilter, 'all'>,
+  readonly DailyCronTaskName[]
+> = {
+  'batch-1': ['token-health', 'mailbox-cleanup', 'chatbot-retention', 'learning-daily'],
+  'batch-2': [
+    'celebration-verify',
+    'linkedin-ideas',
+    'linkedin-generate',
+    'linkedin-publish',
+    'linkedin-housekeeping',
+  ],
+  'batch-3': ['backup-weekly'],
+};
+
 export interface RunUnifiedDailyCronOptions {
   dryRun?: boolean;
+  batch?: DailyCronBatchFilter;
+  resumeFromCursor?: boolean;
   timeBudgetMs?: number;
   now?: Date;
 }
@@ -430,6 +448,7 @@ export interface RunUnifiedDailyCronOptions {
 const DAILY_CRON_LOCK_KEY = 'cron:daily:lock';
 const DAILY_CRON_LOCK_TTL_SECONDS = 120;
 const DAILY_CRON_SOFT_BUDGET_MS = 48_000;
+const DAILY_CRON_RESERVE_MS = 3_000;
 
 /**
  * Resolves the exact ordered list of daily cron tasks to execute for a given filter.
@@ -437,11 +456,16 @@ const DAILY_CRON_SOFT_BUDGET_MS = 48_000;
 export function resolveDailyCronTasks(
   task: DailyCronTaskFilter,
   now: Date = new Date(),
+  batch: DailyCronBatchFilter = 'all',
 ): DailyCronTaskName[] {
   if (task !== 'all') {
     return [task];
   }
   const isWeeklyBackupDay = now.getUTCDay() === 0; // Sunday UTC
+  if (batch !== 'all') {
+    const allowed = new Set<DailyCronTaskName>(DAILY_CRON_BATCH_GROUPS[batch]);
+    return DAILY_CRON_TASK_ORDER.filter((name) => allowed.has(name));
+  }
   return DAILY_CRON_TASK_ORDER.filter((name) => name !== 'backup-weekly' || isWeeklyBackupDay);
 }
 
@@ -449,29 +473,36 @@ export function resolveDailyCronTasks(
  * Shared daily cron orchestrator executed by BOTH `/api/cron/daily` (Vercel Cron with CRON_SECRET)
  * and `/api/admin/connections/run-daily` (Admin "Run daily job now" button).
  *
- * Enforces exact task order, distributed Redis lock for idempotency, soft global time budget
- * (48s for Vercel 60s limit), per-task error isolation, and a zero-side-effect `dryRun` mode.
+ * Enforces exact task order, distributed Redis lock, Wave-1 parallel batching + Wave-2 social
+ * sequential pipeline within the 48s Vercel limit, dynamic remaining-time sub-budgets,
+ * rolling Redis deferred-task cursor, cron switch enforcement, and zero-side-effect `dryRun` mode.
  */
 export async function runUnifiedDailyCron(
   task: DailyCronTaskFilter = 'all',
   options: RunUnifiedDailyCronOptions = {},
 ): Promise<{
   task: string;
+  batch: DailyCronBatchFilter;
   dryRun: boolean;
   skippedByLock: boolean;
   ranAt: string;
   durationMs: number;
   status: CronJobStatus;
   plannedTasks: DailyCronTaskName[];
+  deferredTasks: DailyCronTaskName[];
+  hasMoreBatches: boolean;
   tasks: CronTaskResult[];
   tokenHealth?: TokenHealthCheckSummary;
   cronRun: CronRunHistoryItem | null;
 }> {
   const dryRun = Boolean(options.dryRun);
+  const batch: DailyCronBatchFilter = options.batch ?? 'all';
+  const resumeFromCursor = options.resumeFromCursor !== false;
   const ranAt = options.now ?? new Date();
   const startedMs = Date.now();
   const budgetMs = options.timeBudgetMs ?? DAILY_CRON_SOFT_BUDGET_MS;
-  const plannedTasks = resolveDailyCronTasks(task, ranAt);
+  const executionCeilingMs = Math.max(2_000, budgetMs - DAILY_CRON_RESERVE_MS);
+  const plannedTasks = resolveDailyCronTasks(task, ranAt, batch);
 
   if (dryRun) {
     const simulatedTasks: CronTaskResult[] = plannedTasks.map((name) => ({
@@ -483,12 +514,15 @@ export async function runUnifiedDailyCron(
     }));
     return {
       task,
+      batch,
       dryRun: true,
       skippedByLock: false,
       ranAt: ranAt.toISOString(),
       durationMs: Math.max(1, Date.now() - startedMs),
       status: 'success',
       plannedTasks,
+      deferredTasks: [],
+      hasMoreBatches: false,
       tasks: simulatedTasks,
       cronRun: null,
     };
@@ -502,12 +536,15 @@ export async function runUnifiedDailyCron(
     if (existing) {
       return {
         task,
+        batch,
         dryRun: false,
         skippedByLock: true,
         ranAt: ranAt.toISOString(),
         durationMs: Math.max(1, Date.now() - startedMs),
         status: 'warning',
         plannedTasks,
+        deferredTasks: [],
+        hasMoreBatches: false,
         tasks: [
           {
             name: 'daily-lock',
@@ -528,241 +565,381 @@ export async function runUnifiedDailyCron(
     // Proceed gracefully if Redis is transiently unavailable
   }
 
-  const tasks: CronTaskResult[] = [];
+  // Load persisted deferred-task cursor if a prior daily run exceeded 48,000ms
+  let prioritizedSet = new Set<DailyCronTaskName>();
+  const cursorKey = CACHE_KEYS.dailyCronCursor();
+  if (task === 'all' && batch === 'all' && resumeFromCursor) {
+    try {
+      const saved = await redis.get<string>(cursorKey);
+      if (saved) {
+        const parsed = JSON.parse(saved) as unknown;
+        if (Array.isArray(parsed)) {
+          prioritizedSet = new Set(
+            parsed.filter((item): item is DailyCronTaskName =>
+              (plannedTasks as readonly string[]).includes(String(item)),
+            ),
+          );
+        }
+      }
+    } catch {
+      prioritizedSet = new Set();
+    }
+  }
+
+  const executionOrder: DailyCronTaskName[] =
+    prioritizedSet.size > 0
+      ? [
+          ...plannedTasks.filter((t) => prioritizedSet.has(t)),
+          ...plannedTasks.filter((t) => !prioritizedSet.has(t)),
+        ]
+      : plannedTasks;
+
+  const { systemSettingsService } = await import('@/services/system-settings.service');
+
+  const tasksByName = new Map<DailyCronTaskName, CronTaskResult>();
   let tokenHealthResult: TokenHealthCheckSummary | undefined;
   let totalErrors = 0;
   let firstError: string | null = null;
+  const deferredTasks: DailyCronTaskName[] = [];
+
+  const getRemainingMs = () => Math.max(0, executionCeilingMs - (Date.now() - startedMs));
+
+  const recordTaskFailure = (taskName: DailyCronTaskName, err: unknown, tStart: number) => {
+    const msg = sanitizeErrorMessage(err instanceof Error ? err.message : `${taskName} failed`);
+    totalErrors += 1;
+    if (!firstError) firstError = msg;
+    tasksByName.set(taskName, {
+      name: taskName,
+      status: 'error',
+      durationMs: Math.max(1, Date.now() - tStart),
+      summary: `${taskName} failed`,
+      errors: [msg],
+    });
+  };
+
+  const executeSingleTask = async (taskName: DailyCronTaskName): Promise<void> => {
+    const remainingMs = getRemainingMs();
+    if (remainingMs < 1_000) {
+      deferredTasks.push(taskName);
+      tasksByName.set(taskName, {
+        name: taskName,
+        status: 'warning',
+        durationMs: 0,
+        summary: `Deferred to next batch: 48s time budget (${budgetMs}ms) reached.`,
+        errors: [],
+      });
+      return;
+    }
+
+    const tStart = Date.now();
+    try {
+      switch (taskName) {
+        case 'token-health': {
+          tokenHealthResult = await tokenHealthService.runDailyTokenHealthCheck({
+            timeBudgetMs: Math.min(8_000, remainingMs),
+            recordCronRun: false,
+          });
+          const errList = tokenHealthResult.errors.map(
+            (e) => `${e.provider} (${e.email}): ${e.message}`,
+          );
+          totalErrors += errList.length;
+          if (!firstError && errList[0]) firstError = errList[0];
+
+          tasksByName.set('token-health', {
+            name: 'token-health',
+            status:
+              errList.length === 0
+                ? 'success'
+                : errList.length < Math.max(1, tokenHealthResult.checked)
+                  ? 'warning'
+                  : 'error',
+            durationMs: tokenHealthResult.durationMs,
+            summary: `Checked ${tokenHealthResult.checked}, refreshed ${tokenHealthResult.refreshed}, healthy ${tokenHealthResult.healthy}, expiring ${tokenHealthResult.expiring}, reconnect ${tokenHealthResult.needsReconnect}${tokenHealthResult.truncated ? ' (budget paused)' : ''}`,
+            errors: errList,
+          });
+          break;
+        }
+
+        case 'celebration-verify': {
+          const { celebrationVerifyService } = await import(
+            '@/services/celebrationVerify.service'
+          );
+          const cel = await celebrationVerifyService.runDailyCelebrationVerificationCron(
+            Math.min(12_000, remainingMs),
+          );
+          totalErrors += cel.errors.length;
+          if (!firstError && cel.errors[0]) firstError = cel.errors[0];
+
+          tasksByName.set('celebration-verify', {
+            name: 'celebration-verify',
+            status:
+              cel.errors.length > 0
+                ? 'error'
+                : cel.needsReview > 0
+                  ? 'warning'
+                  : 'success',
+            durationMs: cel.durationMs,
+            summary: cel.reportLine,
+            errors: cel.errors,
+          });
+          break;
+        }
+
+        case 'linkedin-ideas': {
+          const enabled = await systemSettingsService.isCronEnabled('linkedinIdeas').catch(() => true);
+          if (!enabled) {
+            tasksByName.set('linkedin-ideas', {
+              name: 'linkedin-ideas',
+              status: 'idle',
+              durationMs: 0,
+              summary: 'Disabled in Admin → Settings.',
+              errors: [],
+            });
+            break;
+          }
+          const newsSummary = await newsService.runDailyNewsCron(
+            Math.min(NEWS_CRON_TIME_BUDGET_MS, Math.min(12_000, remainingMs)),
+          );
+          tasksByName.set('linkedin-ideas', {
+            name: 'linkedin-ideas',
+            status: 'success',
+            durationMs: newsSummary.durationMs,
+            summary: `Refreshed ${newsSummary.refreshedCategories.length} categories (${newsSummary.inserted} new, ${newsSummary.totalProcessed} processed)`,
+            errors: [],
+          });
+          break;
+        }
+
+        case 'linkedin-generate': {
+          const enabled = await systemSettingsService.isCronEnabled('linkedinPublish').catch(() => true);
+          if (!enabled) {
+            tasksByName.set('linkedin-generate', {
+              name: 'linkedin-generate',
+              status: 'idle',
+              durationMs: 0,
+              summary: 'Disabled in Admin → Settings.',
+              errors: [],
+            });
+            break;
+          }
+          const { linkedinSchedulerService } = await import(
+            '@/services/linkedinScheduler.service'
+          );
+          const gen = await linkedinSchedulerService.runTaskGenerateUpcomingPosts();
+          totalErrors += gen.errors.length;
+          if (!firstError && gen.errors[0]) firstError = gen.errors[0];
+
+          tasksByName.set('linkedin-generate', {
+            name: 'linkedin-generate',
+            status:
+              gen.errors.length > 0
+                ? gen.created.length > 0
+                  ? 'warning'
+                  : 'error'
+                : 'success',
+            durationMs: gen.durationMs,
+            summary: gen.skippedByLock
+              ? 'Skipped (another generator worker active)'
+              : `Evaluated ${gen.rulesEvaluated} rules: created ${gen.created.length}, skipped ${gen.skippedExisting} existing${gen.skippedBudget > 0 ? `, ${gen.skippedBudget} deferred by budget` : ''}`,
+            errors: gen.errors,
+          });
+          break;
+        }
+
+        case 'linkedin-publish': {
+          const enabled = await systemSettingsService.isCronEnabled('linkedinPublish').catch(() => true);
+          if (!enabled) {
+            tasksByName.set('linkedin-publish', {
+              name: 'linkedin-publish',
+              status: 'idle',
+              durationMs: 0,
+              summary: 'Disabled in Admin → Settings.',
+              errors: [],
+            });
+            break;
+          }
+          const { linkedinSchedulerService } = await import(
+            '@/services/linkedinScheduler.service'
+          );
+          const pub = await linkedinSchedulerService.runTaskPublishDuePosts();
+          const errList = [
+            ...pub.blocked.map((b) => `Blocked: ${b.title} — ${b.reason}`),
+            ...pub.failed.map((f) => `Failed: ${f.title} — ${f.reason}`),
+          ];
+          totalErrors += errList.length;
+          if (!firstError && errList[0]) firstError = errList[0];
+
+          const summary = pub.killSwitchActive
+            ? 'Kill switch active — publishing paused'
+            : pub.skippedByLock
+              ? 'Skipped (another publish worker active)'
+              : `Checked ${pub.checked}: ${pub.posted.length} posted, ${pub.blocked.length} blocked, ${pub.failed.length} failed, ${pub.rolledOver.length} rolled, ${pub.skipped.length} skipped, ${pub.downgradedToReview.length} moved to review`;
+
+          tasksByName.set('linkedin-publish', {
+            name: 'linkedin-publish',
+            status:
+              pub.failed.length > 0 || pub.blocked.length > 0
+                ? pub.posted.length > 0
+                  ? 'warning'
+                  : 'error'
+                : pub.downgradedToReview.length > 0 || pub.skipped.length > 0
+                  ? 'warning'
+                  : 'success',
+            durationMs: pub.durationMs,
+            summary,
+            errors: errList,
+          });
+          break;
+        }
+
+        case 'mailbox-cleanup': {
+          const { MAILBOX_CRON_TIME_BUDGET_MS } = await import('@/constants/mailboxes');
+          const { mailboxService } = await import('@/services/mailbox.service');
+          const mb = await mailboxService.runScheduledCleanupCron(
+            Math.min(MAILBOX_CRON_TIME_BUDGET_MS, Math.min(16_000, remainingMs)),
+          );
+          const totalTrashed = mb.runs.reduce((acc, r) => acc + r.trashed, 0);
+          const totalDeleted = mb.runs.reduce((acc, r) => acc + r.deleted, 0);
+          const errList = mb.runs.flatMap((r) => r.errors);
+          totalErrors += errList.length;
+          if (!firstError && errList[0]) firstError = errList[0];
+
+          tasksByName.set('mailbox-cleanup', {
+            name: 'mailbox-cleanup',
+            status: errList.length > 0 ? 'warning' : 'success',
+            durationMs: Math.max(1, Date.now() - tStart),
+            summary:
+              mb.skippedReason ??
+              `Processed ${mb.processedPairs} pair(s) (${mb.remainingPairs} remaining): ${totalTrashed} trashed, ${totalDeleted} deleted`,
+            errors: errList,
+          });
+          break;
+        }
+
+        case 'learning-daily': {
+          const enabled = await systemSettingsService.isCronEnabled('learningDaily').catch(() => true);
+          if (!enabled) {
+            tasksByName.set('learning-daily', {
+              name: 'learning-daily',
+              status: 'idle',
+              durationMs: 0,
+              summary: 'Disabled in Admin → Settings.',
+              errors: [],
+            });
+            break;
+          }
+          const { learningService } = await import('@/services/learning.service');
+          const lrn = await learningService.generateDailyTopics({ force: false });
+          tasksByName.set('learning-daily', {
+            name: 'learning-daily',
+            status: 'success',
+            durationMs: Math.max(1, Date.now() - tStart),
+            summary: lrn.reusedExisting
+              ? `Reused ${lrn.todayTopics.length} topic(s) for ${lrn.dateKey}; ${lrn.dueReviewTopics.length} due for review`
+              : `Generated ${lrn.created.length} topic(s) for ${lrn.dateKey}; ${lrn.dueReviewTopics.length} due for review`,
+            errors: [],
+          });
+          break;
+        }
+
+        case 'chatbot-retention': {
+          const [{ queryService }, maint] = await Promise.all([
+            import('@/services/query.service'),
+            adminChatService.runDailyChatMaintenance({
+              timeBudgetMs: Math.min(8_000, remainingMs),
+            }),
+          ]);
+          const replyDispatch = await queryService
+            .processDueScheduledReplies({ timeBudgetMs: Math.min(5_000, getRemainingMs()) })
+            .catch(() => ({ processed: 0, sent: 0, failed: 0, remaining: 0 }));
+
+          const replyNote =
+            replyDispatch.processed > 0
+              ? `; scheduled email replies: ${replyDispatch.sent} sent/${replyDispatch.failed} failed`
+              : '';
+
+          tasksByName.set('chatbot-retention', {
+            name: 'chatbot-retention',
+            status: replyDispatch.failed > 0 ? 'warning' : 'success',
+            durationMs: Math.max(maint.durationMs, Date.now() - tStart),
+            summary: `Purged ${maint.deletedConversations} conv / ${maint.deletedMessages} msg (${maint.retentionDays}d), auto-closed ${maint.autoClosedConversations}, summarized ${maint.summarizedConversations}${maint.weeklyDigestSent ? ', sent Monday digest' : ''}${replyNote}`,
+            errors: [],
+          });
+          break;
+        }
+
+        case 'linkedin-housekeeping': {
+          const { linkedinSchedulerService } = await import(
+            '@/services/linkedinScheduler.service'
+          );
+          const hk = await linkedinSchedulerService.runTaskHousekeeping();
+          tasksByName.set('linkedin-housekeeping', {
+            name: 'linkedin-housekeeping',
+            status: 'success',
+            durationMs: hk.durationMs,
+            summary: hk.skippedByLock
+              ? 'Skipped (lock active)'
+              : `Marked ${hk.staleAutoDraftsSkipped} stale auto-draft(s) skipped${hk.newsRefreshed ? ', refreshed stale news cache' : ''}`,
+            errors: [],
+          });
+          break;
+        }
+
+        case 'backup-weekly': {
+          const { backupService } = await import('@/services/backup.service');
+          const snap = await backupService.runCloudinarySnapshot('cron', 'cron:daily:weekly-backup');
+          tasksByName.set('backup-weekly', {
+            name: 'backup-weekly',
+            status: snap.skipped ? 'idle' : 'success',
+            durationMs: Math.max(1, Date.now() - tStart),
+            summary: snap.skipped
+              ? (snap.reason ?? 'Weekly backup skipped')
+              : `Uploaded weekly snapshot (${snap.snapshot?.totalDocuments ?? 0} docs, ${snap.snapshot?.bytes ?? 0} bytes)`,
+            errors: [],
+          });
+          break;
+        }
+      }
+    } catch (err) {
+      recordTaskFailure(taskName, err, tStart);
+    }
+  };
 
   try {
-    for (const taskName of plannedTasks) {
-      if (Date.now() - startedMs >= budgetMs) {
-        tasks.push({
-          name: taskName,
-          status: 'warning',
-          durationMs: 0,
-          summary: `Deferred: global soft time budget (${budgetMs}ms) reached.`,
-          errors: [],
-        });
-        continue;
+    // When running multiple tasks (`task === 'all'`), run Wave 1 (independent ops & emails)
+    // concurrently so downstream tasks never get starved by serial I/O, then run dependent
+    // Wave 2 social publishing + housekeeping tasks sequentially with remaining budget.
+    if (task === 'all' && executionOrder.length > 1) {
+      const wave1Independent = new Set<DailyCronTaskName>([
+        'token-health',
+        'celebration-verify',
+        'mailbox-cleanup',
+        'learning-daily',
+        'chatbot-retention',
+      ]);
+
+      const wave1 = executionOrder.filter((t) => wave1Independent.has(t));
+      const wave2 = executionOrder.filter((t) => !wave1Independent.has(t));
+
+      if (wave1.length > 0) {
+        await Promise.all(wave1.map((name) => executeSingleTask(name)));
       }
+      for (const name of wave2) {
+        await executeSingleTask(name);
+      }
+    } else {
+      for (const name of executionOrder) {
+        await executeSingleTask(name);
+      }
+    }
 
-      const tStart = Date.now();
-      try {
-        switch (taskName) {
-          case 'token-health': {
-            tokenHealthResult = await tokenHealthService.runDailyTokenHealthCheck({
-              recordCronRun: false,
-            });
-            const errList = tokenHealthResult.errors.map(
-              (e) => `${e.provider} (${e.email}): ${e.message}`,
-            );
-            totalErrors += errList.length;
-            if (!firstError && errList[0]) firstError = errList[0];
-
-            tasks.push({
-              name: 'token-health',
-              status:
-                errList.length === 0
-                  ? 'success'
-                  : errList.length < Math.max(1, tokenHealthResult.checked)
-                    ? 'warning'
-                    : 'error',
-              durationMs: tokenHealthResult.durationMs,
-              summary: `Checked ${tokenHealthResult.checked}, refreshed ${tokenHealthResult.refreshed}, healthy ${tokenHealthResult.healthy}, expiring ${tokenHealthResult.expiring}, reconnect ${tokenHealthResult.needsReconnect}${tokenHealthResult.truncated ? ' (budget paused)' : ''}`,
-              errors: errList,
-            });
-            break;
-          }
-
-          case 'celebration-verify': {
-            const { celebrationVerifyService } = await import(
-              '@/services/celebrationVerify.service'
-            );
-            const cel = await celebrationVerifyService.runDailyCelebrationVerificationCron();
-            totalErrors += cel.errors.length;
-            if (!firstError && cel.errors[0]) firstError = cel.errors[0];
-
-            tasks.push({
-              name: 'celebration-verify',
-              status:
-                cel.errors.length > 0
-                  ? 'error'
-                  : cel.needsReview > 0
-                    ? 'warning'
-                    : 'success',
-              durationMs: cel.durationMs,
-              summary: cel.reportLine,
-              errors: cel.errors,
-            });
-            break;
-          }
-
-          case 'linkedin-ideas': {
-            const newsSummary = await newsService.runDailyNewsCron(NEWS_CRON_TIME_BUDGET_MS);
-            tasks.push({
-              name: 'linkedin-ideas',
-              status: 'success',
-              durationMs: newsSummary.durationMs,
-              summary: `Refreshed ${newsSummary.refreshedCategories.length} categories (${newsSummary.inserted} new, ${newsSummary.totalProcessed} processed)`,
-              errors: [],
-            });
-            break;
-          }
-
-          case 'linkedin-generate': {
-            const { linkedinSchedulerService } = await import(
-              '@/services/linkedinScheduler.service'
-            );
-            const gen = await linkedinSchedulerService.runTaskGenerateUpcomingPosts();
-            totalErrors += gen.errors.length;
-            if (!firstError && gen.errors[0]) firstError = gen.errors[0];
-
-            tasks.push({
-              name: 'linkedin-generate',
-              status:
-                gen.errors.length > 0
-                  ? gen.created.length > 0
-                    ? 'warning'
-                    : 'error'
-                  : 'success',
-              durationMs: gen.durationMs,
-              summary: gen.skippedByLock
-                ? 'Skipped (another generator worker active)'
-                : `Evaluated ${gen.rulesEvaluated} rules: created ${gen.created.length}, skipped ${gen.skippedExisting} existing${gen.skippedBudget > 0 ? `, ${gen.skippedBudget} deferred by budget` : ''}`,
-              errors: gen.errors,
-            });
-            break;
-          }
-
-          case 'linkedin-publish': {
-            const { linkedinSchedulerService } = await import(
-              '@/services/linkedinScheduler.service'
-            );
-            const pub = await linkedinSchedulerService.runTaskPublishDuePosts();
-            const errList = [
-              ...pub.blocked.map((b) => `Blocked: ${b.title} — ${b.reason}`),
-              ...pub.failed.map((f) => `Failed: ${f.title} — ${f.reason}`),
-            ];
-            totalErrors += errList.length;
-            if (!firstError && errList[0]) firstError = errList[0];
-
-            const summary = pub.killSwitchActive
-              ? 'Kill switch active — publishing paused'
-              : pub.skippedByLock
-                ? 'Skipped (another publish worker active)'
-                : `Checked ${pub.checked}: ${pub.posted.length} posted, ${pub.blocked.length} blocked, ${pub.failed.length} failed, ${pub.rolledOver.length} rolled, ${pub.skipped.length} skipped, ${pub.downgradedToReview.length} moved to review`;
-
-            tasks.push({
-              name: 'linkedin-publish',
-              status:
-                pub.failed.length > 0 || pub.blocked.length > 0
-                  ? pub.posted.length > 0
-                    ? 'warning'
-                    : 'error'
-                  : pub.downgradedToReview.length > 0 || pub.skipped.length > 0
-                    ? 'warning'
-                    : 'success',
-              durationMs: pub.durationMs,
-              summary,
-              errors: errList,
-            });
-            break;
-          }
-
-          case 'mailbox-cleanup': {
-            const { MAILBOX_CRON_TIME_BUDGET_MS } = await import('@/constants/mailboxes');
-            const { mailboxService } = await import('@/services/mailbox.service');
-            const mb = await mailboxService.runScheduledCleanupCron(MAILBOX_CRON_TIME_BUDGET_MS);
-            const totalTrashed = mb.runs.reduce((acc, r) => acc + r.trashed, 0);
-            const totalDeleted = mb.runs.reduce((acc, r) => acc + r.deleted, 0);
-            const errList = mb.runs.flatMap((r) => r.errors);
-            totalErrors += errList.length;
-            if (!firstError && errList[0]) firstError = errList[0];
-
-            tasks.push({
-              name: 'mailbox-cleanup',
-              status: errList.length > 0 ? 'warning' : 'success',
-              durationMs: Math.max(1, Date.now() - tStart),
-              summary:
-                mb.skippedReason ??
-                `Processed ${mb.processedPairs} pair(s) (${mb.remainingPairs} remaining): ${totalTrashed} trashed, ${totalDeleted} deleted`,
-              errors: errList,
-            });
-            break;
-          }
-
-          case 'learning-daily': {
-            const { learningService } = await import('@/services/learning.service');
-            const lrn = await learningService.generateDailyTopics({ force: false });
-            tasks.push({
-              name: 'learning-daily',
-              status: 'success',
-              durationMs: Math.max(1, Date.now() - tStart),
-              summary: lrn.reusedExisting
-                ? `Reused ${lrn.todayTopics.length} topic(s) for ${lrn.dateKey}; ${lrn.dueReviewTopics.length} due for review`
-                : `Generated ${lrn.created.length} topic(s) for ${lrn.dateKey}; ${lrn.dueReviewTopics.length} due for review`,
-              errors: [],
-            });
-            break;
-          }
-
-          case 'chatbot-retention': {
-            const maint = await adminChatService.runDailyChatMaintenance();
-            tasks.push({
-              name: 'chatbot-retention',
-              status: 'success',
-              durationMs: maint.durationMs,
-              summary: `Purged ${maint.deletedConversations} conv / ${maint.deletedMessages} msg (${maint.retentionDays}d), auto-closed ${maint.autoClosedConversations}, summarized ${maint.summarizedConversations}${maint.weeklyDigestSent ? ', sent Monday digest' : ''}`,
-              errors: [],
-            });
-            break;
-          }
-
-          case 'linkedin-housekeeping': {
-            const { linkedinSchedulerService } = await import(
-              '@/services/linkedinScheduler.service'
-            );
-            const hk = await linkedinSchedulerService.runTaskHousekeeping();
-            tasks.push({
-              name: 'linkedin-housekeeping',
-              status: 'success',
-              durationMs: hk.durationMs,
-              summary: hk.skippedByLock
-                ? 'Skipped (lock active)'
-                : `Marked ${hk.staleAutoDraftsSkipped} stale auto-draft(s) skipped${hk.newsRefreshed ? ', refreshed stale news cache' : ''}`,
-              errors: [],
-            });
-            break;
-          }
-
-          case 'backup-weekly': {
-            const { backupService } = await import('@/services/backup.service');
-            const snap = await backupService.runCloudinarySnapshot('cron', 'cron:daily:weekly-backup');
-            tasks.push({
-              name: 'backup-weekly',
-              status: snap.skipped ? 'idle' : 'success',
-              durationMs: Math.max(1, Date.now() - tStart),
-              summary: snap.skipped
-                ? (snap.reason ?? 'Weekly backup skipped')
-                : `Uploaded weekly snapshot (${snap.snapshot?.totalDocuments ?? 0} docs, ${snap.snapshot?.bytes ?? 0} bytes)`,
-              errors: [],
-            });
-            break;
-          }
-        }
-      } catch (err) {
-        const msg = sanitizeErrorMessage(
-          err instanceof Error ? err.message : `${taskName} failed`,
-        );
-        totalErrors += 1;
-        if (!firstError) firstError = msg;
-        tasks.push({
-          name: taskName,
-          status: 'error',
-          durationMs: Math.max(1, Date.now() - tStart),
-          summary: `${taskName} failed`,
-          errors: [msg],
-        });
+    if (task === 'all' && batch === 'all') {
+      if (deferredTasks.length > 0) {
+        await redis
+          .set(cursorKey, JSON.stringify(deferredTasks), { ex: 60 * 60 * 24 })
+          .catch(() => undefined);
+      } else {
+        await redis.del(cursorKey).catch(() => undefined);
       }
     }
   } finally {
@@ -770,6 +947,10 @@ export async function runUnifiedDailyCron(
       await redis.del(DAILY_CRON_LOCK_KEY).catch(() => undefined);
     }
   }
+
+  const tasks = plannedTasks
+    .map((name) => tasksByName.get(name))
+    .filter((t): t is CronTaskResult => Boolean(t));
 
   const failedTasks = tasks.filter((t) => t.status === 'error').length;
   const warningTasks = tasks.filter((t) => t.status === 'warning').length;
@@ -782,9 +963,10 @@ export async function runUnifiedDailyCron(
 
   const durationMs = Math.max(1, Date.now() - startedMs);
   const summaryText = tasks.map((t) => `${t.name}: ${t.summary}`).join(' | ');
+  const jobLabel = batch !== 'all' ? `daily:${batch}` : `daily:${task}`;
 
   const cronRun = await connectedAccountRepository.recordCronRun({
-    jobName: `daily:${task}`,
+    jobName: jobLabel,
     status: overallStatus,
     ranAt,
     durationMs,
@@ -799,8 +981,8 @@ export async function runUnifiedDailyCron(
     const attentionCount = tasks.length - okCount;
     const summaryBody =
       attentionCount > 0
-        ? `Daily run completed: ${okCount}/${tasks.length} tasks healthy, ${attentionCount} need attention.`
-        : `Daily run completed cleanly across all ${tasks.length} scheduled tasks.`;
+        ? `Daily run (${batch}) completed: ${okCount}/${tasks.length} tasks healthy, ${attentionCount} need attention.`
+        : `Daily run (${batch}) completed cleanly across all ${tasks.length} scheduled tasks.`;
     void import('@/services/push.service')
       .then(({ pushService }) =>
         pushService.sendPush({
@@ -816,12 +998,15 @@ export async function runUnifiedDailyCron(
 
   return {
     task,
+    batch,
     dryRun: false,
     skippedByLock: false,
     ranAt: ranAt.toISOString(),
     durationMs,
     status: overallStatus,
     plannedTasks,
+    deferredTasks,
+    hasMoreBatches: deferredTasks.length > 0,
     tasks,
     tokenHealth: tokenHealthResult,
     cronRun,

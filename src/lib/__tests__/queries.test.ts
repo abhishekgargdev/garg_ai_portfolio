@@ -14,6 +14,7 @@ import {
   buildQueriesCsv,
   detectReplyCommitmentFlags,
   escapeCsvCell,
+  queryService,
 } from '@/services/query.service';
 import type { QueryRecord } from '@/types/queries';
 
@@ -264,6 +265,12 @@ describe('Email Template Studio service & schema', () => {
       );
       assert.equal(resetSys.resetToDefault, true);
       assert.equal(resetSys.template?.customized, false);
+
+      const scheduledCheck = await queryService.processDueScheduledReplies({
+        timeBudgetMs: 2_000,
+      });
+      assert.equal(scheduledCheck.processed, 0);
+      assert.equal(scheduledCheck.failed, 0);
     } finally {
       if (prevMongo === undefined) {
         delete process.env.MONGODB_URI;

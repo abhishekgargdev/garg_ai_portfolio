@@ -1683,8 +1683,16 @@ export class CelebrationVerifyService {
    * Uses a Redis lock, respects time budget & grounded call budget, verifies upcoming variable
    * celebrations at 120d / 30d / 7d (and 1d before for eve/both), and outputs the standard daily report line.
    */
-  async runDailyCelebrationVerificationCron(): Promise<CelebrationCronSummary> {
+  async runDailyCelebrationVerificationCron(
+    timeBudgetMs?: number,
+  ): Promise<CelebrationCronSummary> {
     const startedMs = Date.now();
+    const effectiveBudgetMs = Math.min(
+      CELEBRATION_VERIFY_DEFAULTS.CRON_TIME_BUDGET_MS,
+      typeof timeBudgetMs === 'number' && timeBudgetMs > 0
+        ? timeBudgetMs
+        : CELEBRATION_VERIFY_DEFAULTS.CRON_TIME_BUDGET_MS,
+    );
     const lockKey = CELEBRATION_VERIFY_DEFAULTS.CRON_LOCK_KEY;
     const lockAcquired = await this.deps.redis
       .set(lockKey, new Date().toISOString(), {
@@ -1739,7 +1747,7 @@ export class CelebrationVerifyService {
 
       for (const day of variableDays) {
         if (
-          Date.now() - startedMs >= CELEBRATION_VERIFY_DEFAULTS.CRON_TIME_BUDGET_MS ||
+          Date.now() - startedMs >= effectiveBudgetMs ||
           checked >= CELEBRATION_VERIFY_DEFAULTS.CRON_MAX_VERIFICATIONS_PER_RUN
         ) {
           break;
@@ -1747,7 +1755,7 @@ export class CelebrationVerifyService {
 
         for (const yr of candidateYears) {
           if (
-            Date.now() - startedMs >= CELEBRATION_VERIFY_DEFAULTS.CRON_TIME_BUDGET_MS ||
+            Date.now() - startedMs >= effectiveBudgetMs ||
             checked >= CELEBRATION_VERIFY_DEFAULTS.CRON_MAX_VERIFICATIONS_PER_RUN
           ) {
             break;

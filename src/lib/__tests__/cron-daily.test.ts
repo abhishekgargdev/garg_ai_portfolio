@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { runDailyJobBodySchema } from '@/lib/validators/connections';
 import {
+  DAILY_CRON_BATCH_FILTERS,
+  runDailyJobBodySchema,
+} from '@/lib/validators/connections';
+import {
+  DAILY_CRON_BATCH_GROUPS,
   DAILY_CRON_TASK_ORDER,
   resolveDailyCronTasks,
   runUnifiedDailyCron,
@@ -68,6 +72,39 @@ describe('Unified Daily Cron Orchestrator', () => {
 
     const defaults = runDailyJobBodySchema.parse({});
     assert.equal(defaults.task, 'all');
+    assert.equal(defaults.batch, 'all');
     assert.equal(defaults.dryRun, false);
+    assert.equal(defaults.resumeFromCursor, true);
+  });
+
+  it('resolves batch-1, batch-2, and batch-3 subsets and executes dry-run batch cleanly', async () => {
+    const wednesdayUtc = new Date('2026-04-08T03:30:00.000Z');
+    assert.deepEqual(
+      resolveDailyCronTasks('all', wednesdayUtc, 'batch-1'),
+      [...DAILY_CRON_BATCH_GROUPS['batch-1']],
+    );
+    assert.deepEqual(
+      resolveDailyCronTasks('all', wednesdayUtc, 'batch-2'),
+      [...DAILY_CRON_BATCH_GROUPS['batch-2']],
+    );
+    assert.deepEqual(
+      resolveDailyCronTasks('all', wednesdayUtc, 'batch-3'),
+      [...DAILY_CRON_BATCH_GROUPS['batch-3']],
+    );
+
+    for (const batch of DAILY_CRON_BATCH_FILTERS) {
+      const parsed = runDailyJobBodySchema.parse({ batch, dryRun: true });
+      assert.equal(parsed.batch, batch);
+    }
+
+    const dryBatch = await runUnifiedDailyCron('all', {
+      dryRun: true,
+      batch: 'batch-1',
+      now: wednesdayUtc,
+    });
+    assert.equal(dryBatch.batch, 'batch-1');
+    assert.equal(dryBatch.hasMoreBatches, false);
+    assert.deepEqual(dryBatch.deferredTasks, []);
+    assert.deepEqual(dryBatch.plannedTasks, [...DAILY_CRON_BATCH_GROUPS['batch-1']]);
   });
 });

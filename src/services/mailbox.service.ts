@@ -27,6 +27,8 @@ import {
   type MailboxAccountWithSecret,
 } from '@/repositories/mailbox.repository';
 import { notificationRepository } from '@/repositories/notification.repository';
+import { resolveOwnerNotificationRecipients } from '@/services/contact.service';
+import { systemSettingsService } from '@/services/system-settings.service';
 import { tokenService } from '@/services/token.service';
 import type {
   CleanupRuleCreateInput,
@@ -129,6 +131,9 @@ async function findOrLinkConnectedGoogleAccount(
 
   const byEmail = await connectedAccountRepository.findByProviderAndEmail('google', account.email);
   if (byEmail) {
+    if (account.connectedAccountId !== byEmail.id) {
+      await mailboxRepository.linkConnectedAccount(account.id, byEmail.id).catch(() => undefined);
+    }
     return byEmail.id;
   }
 
@@ -652,7 +657,12 @@ export const mailboxService = {
   async executeRule(
     ruleId: string,
     tokenMap: MailboxTokenMap,
-    options?: { accountId?: string; forceDryRun?: boolean; deps?: MailboxServiceDeps },
+    options?: {
+      accountId?: string;
+      forceDryRun?: boolean;
+      timeBudgetMs?: number;
+      deps?: MailboxServiceDeps;
+    },
   ): Promise<CleanupRunRecord[]> {
     const nowFn = options?.deps?.now ?? (() => new Date());
     const [rule, settings, allAccounts] = await Promise.all([
@@ -684,6 +694,7 @@ export const mailboxService = {
     const effectiveCap = Math.max(1, Math.min(rule.maxPerRun, settings.hardCapPerRun));
     const gmailQuery = buildGmailQueryFromRule(rule.conditions);
     const createdRuns: CleanupRunRecord[] = [];
+    const SUB_BATCH_SIZE = 20;
 
     for (const account of targetAccounts) {
       const started = nowFn();
@@ -715,35 +726,59 @@ export const mailboxService = {
             });
 
             const idsToCheck = listed.messageIds.map((m) => m.id).slice(0, effectiveCap);
-            const hydrated = await provider.batchGetMessages(
-              {
-                accountId: account.id,
-                email: account.email,
-                colorTag: account.colorTag,
-                accessToken,
-              },
-              idsToCheck,
-            );
 
-            // Safety #4: Post-fetch allow-list, starred, and important guards ALWAYS win
-            const { eligible } = filterMessagesBySafetyGuards(hydrated, rule.conditions);
-            const cappedEligible = eligible.slice(0, effectiveCap);
-            matched = cappedEligible.length;
+            // Process in progressive sub-batches so matched messages are trashed immediately
+            // rather than waiting for all up-to-500 GET metadata calls before acting.
+            for (let i = 0; i < idsToCheck.length; i += SUB_BATCH_SIZE) {
+              if (
+                i > 0 &&
+                typeof options?.timeBudgetMs === 'number' &&
+                Date.now() - started.getTime() >= options.timeBudgetMs
+              ) {
+                break;
+              }
+              const chunkIds = idsToCheck.slice(i, i + SUB_BATCH_SIZE);
+              const remainingSlots = effectiveCap - matched;
+              if (remainingSlots <= 0) break;
 
-            if (!effectiveDryRun && cappedEligible.length > 0) {
-              const targetIds = cappedEligible.map((m) => m.id);
-              if (rule.action === 'delete') {
-                await provider.deleteMessagesPermanently(accessToken, targetIds);
-                deleted = targetIds.length;
-              } else {
-                await provider.trashMessages(accessToken, targetIds);
-                trashed = targetIds.length;
-                trashedMessageIds.push(...targetIds);
+              const hydrated = await provider.batchGetMessages(
+                {
+                  accountId: account.id,
+                  email: account.email,
+                  colorTag: account.colorTag,
+                  accessToken,
+                },
+                chunkIds,
+              );
+
+              // Safety #4: Post-fetch allow-list, starred, and important guards ALWAYS win
+              const { eligible } = filterMessagesBySafetyGuards(hydrated, rule.conditions);
+              const cappedEligible = eligible.slice(0, remainingSlots);
+              if (cappedEligible.length === 0) continue;
+
+              matched += cappedEligible.length;
+
+              if (!effectiveDryRun) {
+                const targetIds = cappedEligible.map((m) => m.id);
+                if (rule.action === 'delete') {
+                  await provider.deleteMessagesPermanently(accessToken, targetIds);
+                  deleted += targetIds.length;
+                } else {
+                  await provider.trashMessages(accessToken, targetIds);
+                  trashed += targetIds.length;
+                  trashedMessageIds.push(...targetIds);
+                }
               }
             }
           },
           options?.deps,
         );
+
+        if (account.status !== 'connected') {
+          await mailboxRepository
+            .updateAccountStatus(account.id, 'connected', null, { lastSyncAt: nowFn() })
+            .catch(() => undefined);
+        }
       } catch (err) {
         if (err instanceof MailboxAuthError) {
           await handleAccountAuthFailure(account, err);
@@ -778,8 +813,9 @@ export const mailboxService = {
       createdRuns.push(runRecord);
     }
 
+    const hadSuccessRun = createdRuns.some((r) => r.errors.length === 0);
     await mailboxRepository.updateRule(rule.id, {
-      firstRunCompleted: true,
+      ...(hadSuccessRun ? { firstRunCompleted: true } : {}),
       lastRunAt: nowFn(),
     });
 
@@ -875,125 +911,184 @@ export const mailboxService = {
     emailReportSent: boolean;
   }> {
     const startedAt = Date.now();
-    const [settings, accounts, rules] = await Promise.all([
-      mailboxRepository.getSettings(),
-      mailboxRepository.listAccountsWithSecrets(),
-      mailboxRepository.listRules(),
-    ]);
-
-    if (settings.killSwitch) {
+    const cronEnabled = await systemSettingsService.isCronEnabled('mailboxCleanup').catch(() => true);
+    if (!cronEnabled) {
       return {
         processedPairs: 0,
         remainingPairs: 0,
         runs: [],
-        skippedReason: 'Global mailbox cleanup kill switch is enabled.',
-        emailReportSent: false,
-      };
-    }
-
-    const enabledRules = rules.filter((r) => r.enabled);
-    const activeAccounts = accounts.filter((a) => a.status === 'connected');
-
-    const pairs: Array<{ ruleId: string; accountId: string }> = [];
-    for (const rule of enabledRules) {
-      for (const acc of activeAccounts) {
-        if (rule.allAccounts || rule.accountIds.includes(acc.id)) {
-          pairs.push({ ruleId: rule.id, accountId: acc.id });
-        }
-      }
-    }
-
-    if (pairs.length === 0) {
-      return {
-        processedPairs: 0,
-        remainingPairs: 0,
-        runs: [],
-        skippedReason: 'No active account/rule pairs scheduled.',
+        skippedReason: 'Mailbox auto-cleanup cron is disabled in Admin → Settings.',
         emailReportSent: false,
       };
     }
 
     const redis = getRedis();
-    const rawCursor = await redis.get<string | number>(CACHE_KEYS.mailboxCleanupCursor());
-    const startIdx = Math.max(0, Number(rawCursor ?? 0) || 0) % pairs.length;
-    const orderedPairs = [...pairs.slice(startIdx), ...pairs.slice(0, startIdx)];
+    const lockKey = 'cron:lock:mailbox-cleanup:v1';
+    const lockAcquired = await redis
+      .set(lockKey, new Date().toISOString(), { nx: true, ex: 90 })
+      .catch(() => 'OK');
+    if (!lockAcquired) {
+      return {
+        processedPairs: 0,
+        remainingPairs: 0,
+        runs: [],
+        skippedReason: 'Skipped because another mailbox-cleanup cron run is currently active.',
+        emailReportSent: false,
+      };
+    }
 
-    const runs: CleanupRunRecord[] = [];
-    let processed = 0;
+    try {
+      const [settings, accounts, rules, connectedAccounts] = await Promise.all([
+        mailboxRepository.getSettings(),
+        mailboxRepository.listAccountsWithSecrets(),
+        mailboxRepository.listRules(),
+        connectedAccountRepository.listAll().catch(() => []),
+      ]);
 
-    for (const pair of orderedPairs) {
-      if (Date.now() - startedAt >= timeBudgetMs) {
-        break;
+      if (settings.killSwitch) {
+        return {
+          processedPairs: 0,
+          remainingPairs: 0,
+          runs: [],
+          skippedReason: 'Global mailbox cleanup kill switch is enabled.',
+          emailReportSent: false,
+        };
       }
-      const created = await this.executeRule(pair.ruleId, {}, {
-        accountId: pair.accountId,
-        deps,
-      });
-      runs.push(...created);
-      processed += 1;
-    }
 
-    const nextCursor = (startIdx + processed) % pairs.length;
-    await redis.set(CACHE_KEYS.mailboxCleanupCursor(), String(nextCursor), { ex: 60 * 60 * 48 });
+      const healthyGoogleEmails = new Set(
+        connectedAccounts
+          .filter(
+            (c) =>
+              c.provider === 'google' &&
+              (c.status === 'active' || c.status === 'expiring') &&
+              c.hasRefreshToken,
+          )
+          .map((c) => c.email.toLowerCase()),
+      );
 
-    // Notify admin if any run reported errors
-    const runsWithErrors = runs.filter((r) => r.errors.length > 0);
-    if (runsWithErrors.length > 0) {
-      await notificationRepository
-        .create({
-          type: 'cron',
-          severity: 'error',
-          title: `Mailbox cleanup reported ${runsWithErrors.length} error(s)`,
-          message: runsWithErrors
-            .slice(0, 3)
-            .map((r) => `${r.ruleName} (${r.accountEmail}): ${r.errors[0]}`)
-            .join(' | '),
-          href: ADMIN_ROUTES.MAILBOXES,
-        })
+      const enabledRules = rules.filter((r) => r.enabled);
+      const activeAccounts = accounts.filter(
+        (a) =>
+          a.status === 'connected' ||
+          a.status === 'error' ||
+          healthyGoogleEmails.has(a.email.toLowerCase()),
+      );
+
+      const pairs: Array<{ ruleId: string; accountId: string }> = [];
+      for (const rule of enabledRules) {
+        for (const acc of activeAccounts) {
+          if (rule.allAccounts || rule.accountIds.includes(acc.id)) {
+            pairs.push({ ruleId: rule.id, accountId: acc.id });
+          }
+        }
+      }
+
+      if (pairs.length === 0) {
+        return {
+          processedPairs: 0,
+          remainingPairs: 0,
+          runs: [],
+          skippedReason: 'No active account/rule pairs scheduled.',
+          emailReportSent: false,
+        };
+      }
+
+      const rawCursor = await redis
+        .get<string | number>(CACHE_KEYS.mailboxCleanupCursor())
+        .catch(() => null);
+      const startIdx = Math.max(0, Number(rawCursor ?? 0) || 0) % pairs.length;
+      const orderedPairs = [...pairs.slice(startIdx), ...pairs.slice(0, startIdx)];
+
+      const runs: CleanupRunRecord[] = [];
+      let processed = 0;
+
+      for (const pair of orderedPairs) {
+        const remainingBudget = timeBudgetMs - (Date.now() - startedAt);
+        if (remainingBudget <= 1_200) {
+          break;
+        }
+        const created = await this.executeRule(pair.ruleId, {}, {
+          accountId: pair.accountId,
+          timeBudgetMs: Math.max(1_500, remainingBudget - 500),
+          deps,
+        });
+        runs.push(...created);
+        processed += 1;
+      }
+
+      const nextCursor = (startIdx + processed) % pairs.length;
+      await redis
+        .set(CACHE_KEYS.mailboxCleanupCursor(), String(nextCursor), { ex: 60 * 60 * 48 })
         .catch(() => undefined);
-    }
 
-    // Email cleanup summary via bundled EJS template `cleanup-report`
-    let emailReportSent = false;
-    const recipient = settings.summaryEmailTo || getEnv().ADMIN_EMAIL;
-    if (settings.sendSummaryEmail && recipient && runs.length > 0 && isMailerConfigured()) {
+      // Notify admin if any run reported errors
+      const runsWithErrors = runs.filter((r) => r.errors.length > 0);
+      if (runsWithErrors.length > 0) {
+        await notificationRepository
+          .create({
+            type: 'cron',
+            severity: 'error',
+            title: `Mailbox cleanup reported ${runsWithErrors.length} error(s)`,
+            message: runsWithErrors
+              .slice(0, 3)
+              .map((r) => `${r.ruleName} (${r.accountEmail}): ${r.errors[0]}`)
+              .join(' | '),
+            href: ADMIN_ROUTES.MAILBOXES,
+          })
+          .catch(() => undefined);
+      }
+
+      // Email cleanup summary via bundled EJS template `cleanup-report`
+      let emailReportSent = false;
+      const ownerRecipients = await resolveOwnerNotificationRecipients().catch(() => []);
+      const recipient = settings.summaryEmailTo || ownerRecipients[0] || getEnv().ADMIN_EMAIL;
       const totalMatched = runs.reduce((acc, r) => acc + r.matched, 0);
       const totalTrashed = runs.reduce((acc, r) => acc + r.trashed, 0);
       const totalDeleted = runs.reduce((acc, r) => acc + r.deleted, 0);
       const totalDryRun = runs.filter((r) => r.dryRun).reduce((acc, r) => acc + r.matched, 0);
       const totalErrors = runs.reduce((acc, r) => acc + r.errors.length, 0);
 
-      try {
-        await sendMail({
-          to: recipient,
-          subject: `Mailbox Cleanup Report — ${totalTrashed} trashed, ${totalDeleted} deleted (${new Date().toISOString().slice(0, 10)})`,
-          template: 'cleanup-report',
-          data: {
-            runDate: new Date().toISOString().slice(0, 10),
-            totalAccounts: new Set(runs.map((r) => r.accountId)).size,
-            totalRules: new Set(runs.map((r) => r.ruleId)).size,
-            totalMatched,
-            totalTrashed,
-            totalDeleted,
-            totalDryRun,
-            totalErrors,
-            runs,
-            adminMailboxesUrl: `${getPublicSiteUrl()}${ADMIN_ROUTES.MAILBOXES}`,
-          },
-        });
-        emailReportSent = true;
-      } catch (err) {
-        logger.warn('Failed to send mailbox cleanup summary email', {
-          error: err instanceof Error ? err.message : String(err),
-        });
+      if (settings.sendSummaryEmail && recipient && runs.length > 0 && isMailerConfigured()) {
+        try {
+          await sendMail({
+            to: recipient,
+            subject: `Mailbox Cleanup Report — ${totalTrashed} trashed, ${totalDeleted} deleted (${new Date().toISOString().slice(0, 10)})`,
+            template: 'cleanup-report',
+            data: {
+              runDate: new Date().toISOString().slice(0, 10),
+              totalAccounts: new Set(runs.map((r) => r.accountId)).size,
+              totalRules: new Set(runs.map((r) => r.ruleId)).size,
+              totalMatched,
+              totalTrashed,
+              totalDeleted,
+              totalDryRun,
+              totalErrors,
+              runs,
+              adminMailboxesUrl: `${getPublicSiteUrl()}${ADMIN_ROUTES.MAILBOXES}`,
+            },
+          });
+          emailReportSent = true;
+        } catch (err) {
+          logger.warn('Failed to send mailbox cleanup summary email', {
+            error: err instanceof Error ? err.message : String(err),
+          });
+        }
       }
-    }
 
-    return {
-      processedPairs: processed,
-      remainingPairs: Math.max(0, pairs.length - processed),
-      runs,
-      emailReportSent,
-    };
+      const dryRunOnlyNotice =
+        totalMatched > 0 && totalTrashed === 0 && totalDeleted === 0 && totalDryRun > 0
+          ? 'All matched rules are currently in Dry-Run mode; switch Dry-Run off in Admin → Mailboxes to move matched emails to Trash.'
+          : undefined;
+
+      return {
+        processedPairs: processed,
+        remainingPairs: Math.max(0, pairs.length - processed),
+        runs,
+        ...(dryRunOnlyNotice ? { skippedReason: dryRunOnlyNotice } : {}),
+        emailReportSent,
+      };
+    } finally {
+      await redis.del(lockKey).catch(() => undefined);
+    }
   },
 };

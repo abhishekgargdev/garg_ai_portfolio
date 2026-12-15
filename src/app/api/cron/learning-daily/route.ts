@@ -5,6 +5,8 @@ import { logger } from '@/lib/logger';
 import { CronRunModel } from '@/models/cron-run.model';
 import { learningService } from '@/services/learning.service';
 
+export const maxDuration = 60;
+
 /**
  * Scheduled daily cron (recommended 00:30 UTC = 06:00 IST) that prepares today's 5 topics
  * and surfaces spaced-repetition revisits.

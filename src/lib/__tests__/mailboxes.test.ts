@@ -400,3 +400,77 @@ test('invalid_grant refresh failure marks account as needs_reconnect', async () 
   const updated = accounts.find((a) => a.id === account.id);
   assert.equal(updated?.status, 'needs_reconnect');
 });
+
+test('executeRule trashes across progressive sub-batches (>20 items) and runScheduledCleanupCron processes recovered error accounts', async () => {
+  await mailboxRepository.updateSettings({
+    killSwitch: false,
+    hardCapPerRun: 100,
+    sendSummaryEmail: false,
+    summaryEmailTo: '',
+  });
+
+  const manyMessages = Array.from({ length: 25 }, (_, i) =>
+    makeMessage({ id: `batch-msg-${i + 1}`, subject: `Promo ${i + 1}` }),
+  );
+  const mock = createMockProvider(manyMessages, 'cron-trash@gmail.com');
+
+  const account = await mailboxService.connectAccount(
+    {
+      provider: 'gmail',
+      email: 'cron-trash@gmail.com',
+      displayName: 'Cron Trash',
+      avatarUrl: '',
+      scopes: ['https://www.googleapis.com/auth/gmail.modify'],
+      permanentDeleteOptIn: false,
+      refreshToken: '1//mock-refresh-token-cron',
+    },
+    {},
+    { provider: mock.provider },
+  );
+
+  // Simulate transient UI sync error that previously blocked cron from processing this mailbox
+  await mailboxRepository.updateAccountStatus(account.id, 'error', 'Transient timeout');
+
+  const rule = await mailboxService.createRule({
+    name: 'Cron Live Trash Rule',
+    accountIds: [account.id],
+    allAccounts: false,
+    enabled: true,
+    conditions: makeBaseConditions(),
+    action: 'trash',
+    maxPerRun: 50,
+    dryRun: false,
+  });
+  await mailboxRepository.updateRule(rule.id, { firstRunCompleted: true });
+
+  // Use explicit deps.provider + refreshTokenFn fallback after linking cleanup
+  const directRuns = await mailboxService.executeRule(
+    rule.id,
+    { 'cron-trash@gmail.com': 'ya29.cron-token-12345' },
+    {
+      accountId: account.id,
+      timeBudgetMs: 10_000,
+      deps: { provider: mock.provider },
+    },
+  );
+  assert.equal(directRuns.length, 1);
+  assert.equal(directRuns[0].dryRun, false);
+  assert.equal(directRuns[0].matched, 25);
+  assert.equal(directRuns[0].trashed, 25);
+  assert.equal(directRuns[0].trashedMessageIds.length, 25);
+  assert.equal(mock.calls.trashed.length, 2); // 20 + 5 progressive sub-batches
+
+  const healed = (await mailboxRepository.listAccounts()).find((a) => a.id === account.id);
+  assert.equal(healed?.status, 'connected');
+
+  // Verify runScheduledCleanupCron also processes recovered 'error' accounts without manual tokenMap
+  await mailboxRepository.updateAccountStatus(account.id, 'error', 'Transient timeout before cron');
+  const cronRes = await mailboxService.runScheduledCleanupCron(10_000, {
+    provider: mock.provider,
+    refreshTokenFn: async () => ({ accessToken: 'ya29.cron-refreshed-token', expiresIn: 3500 }),
+  });
+  const cronRunForRule = cronRes.runs.find((r) => r.ruleId === rule.id);
+  assert.ok(cronRunForRule, 'Expected scheduled cleanup cron to execute rule on recovered error account');
+  assert.equal(cronRunForRule.dryRun, false);
+  assert.equal(cronRunForRule.trashed, 25);
+});

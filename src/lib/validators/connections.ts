@@ -41,9 +41,14 @@ export const DAILY_CRON_TASK_NAMES = [
   'backup-weekly',
 ] as const;
 
+export const DAILY_CRON_BATCH_FILTERS = ['all', 'batch-1', 'batch-2', 'batch-3'] as const;
+export type DailyCronBatchFilter = (typeof DAILY_CRON_BATCH_FILTERS)[number];
+
 export const runDailyJobBodySchema = z.object({
   task: z.enum(['all', ...DAILY_CRON_TASK_NAMES]).optional().default('all'),
+  batch: z.enum(DAILY_CRON_BATCH_FILTERS).optional().default('all'),
   dryRun: z.boolean().optional().default(false),
+  resumeFromCursor: z.boolean().optional().default(true),
 });
 
 export const connectedAccountDtoSchema = z.object({

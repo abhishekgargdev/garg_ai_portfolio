@@ -31,6 +31,9 @@ function createTransporter(): Transporter {
     host: SMTP_HOST,
     port: SMTP_PORT,
     secure: SMTP_SECURE === 'true',
+    connectionTimeout: 8_000,
+    greetingTimeout: 8_000,
+    socketTimeout: 12_000,
     auth: {
       user: SMTP_USER,
       pass: SMTP_PASS,
@@ -62,10 +65,11 @@ export interface SendMailInput {
 export async function sendMail(input: SendMailInput): Promise<{ messageId: string }> {
   const transporter = getTransporter();
   const { SMTP_FROM, SMTP_USER } = getEnv();
-  const { html, text } = await emailTemplateService.resolveEmailBundleAsync(
-    input.template,
-    input.data,
-  );
+  const bundle = await emailTemplateService.resolveEmailBundleAsync(input.template, {
+    subject: input.subject,
+    ...input.data,
+  });
+  const finalSubject = bundle.subject?.trim() || input.subject;
 
   try {
     const info = await transporter.sendMail({
@@ -73,9 +77,9 @@ export async function sendMail(input: SendMailInput): Promise<{ messageId: strin
       to: input.to,
       cc: input.cc && input.cc.length > 0 ? input.cc : undefined,
       bcc: input.bcc && input.bcc.length > 0 ? input.bcc : undefined,
-      subject: input.subject,
-      html,
-      text,
+      subject: finalSubject,
+      html: bundle.html,
+      text: bundle.text,
       replyTo: input.replyTo,
       attachments: input.attachments && input.attachments.length > 0 ? input.attachments : undefined,
     });

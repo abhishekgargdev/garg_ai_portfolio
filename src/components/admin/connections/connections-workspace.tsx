@@ -204,15 +204,20 @@ export function ConnectionsWorkspace() {
     }
   };
 
-  const handleRunDailyJobNow = async () => {
+  const handleRunDailyJobNow = async (batch: 'all' | 'batch-1' | 'batch-2' | 'batch-3' = 'all') => {
     setRunningDaily(true);
     try {
       const res = await http.post<{
         status: string;
         durationMs: number;
-      }>(API_ROUTES.ADMIN_CONNECTIONS_RUN_DAILY, { task: 'all' });
+        deferredTasks?: string[];
+      }>(API_ROUTES.ADMIN_CONNECTIONS_RUN_DAILY, { task: 'all', batch });
+      const deferredNote =
+        res.data.deferredTasks && res.data.deferredTasks.length > 0
+          ? ` (${res.data.deferredTasks.length} deferred to next batch)`
+          : '';
       toast.success(
-        `Daily health job completed (${res.data.status}) in ${res.data.durationMs}ms`,
+        `Daily batch (${batch}) completed (${res.data.status}) in ${res.data.durationMs}ms${deferredNote}`,
       );
       await mutate();
     } catch (err) {

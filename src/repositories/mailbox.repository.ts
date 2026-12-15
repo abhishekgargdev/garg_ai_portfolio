@@ -347,6 +347,41 @@ export const mailboxRepository = {
     return doc ? stripAccountSecret(mapAccountDoc(doc)) : null;
   },
 
+  async linkConnectedAccount(id: string, connectedAccountId: string): Promise<void> {
+    if (!isDatabaseConfigured()) {
+      const idx = memoryAccounts.findIndex((a) => a.id === id);
+      if (idx >= 0) {
+        memoryAccounts[idx] = {
+          ...memoryAccounts[idx],
+          connectedAccountId,
+          hasOfflineRefreshToken: true,
+        };
+      }
+      return;
+    }
+    if (!mongoose.Types.ObjectId.isValid(id)) return;
+    await connectDB();
+    await MailboxAccountModel.findByIdAndUpdate(id, { $set: { connectedAccountId } });
+  },
+
+  async healStatusByEmail(email: string): Promise<void> {
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail) return;
+    if (!isDatabaseConfigured()) {
+      memoryAccounts = memoryAccounts.map((acc) =>
+        acc.email === cleanEmail && acc.status !== 'connected'
+          ? { ...acc, status: 'connected', statusReason: null, lastSyncAt: new Date().toISOString() }
+          : acc,
+      );
+      return;
+    }
+    await connectDB();
+    await MailboxAccountModel.updateMany(
+      { email: cleanEmail, status: { $in: ['error', 'needs_reconnect', 'token_revoked'] } },
+      { $set: { status: 'connected', statusReason: null, lastSyncAt: new Date() } },
+    );
+  },
+
   async patchAccount(
     id: string,
     patch: MailboxAccountPatchInput,

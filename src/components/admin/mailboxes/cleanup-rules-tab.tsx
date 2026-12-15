@@ -66,6 +66,9 @@ export function CleanupRulesTab({
   const [hardCapDraft, setHardCapDraft] = useState(String(settings.hardCapPerRun));
   const [summaryEmailDraft, setSummaryEmailDraft] = useState(settings.summaryEmailTo);
   const [savingSettings, setSavingSettings] = useState(false);
+  const [runningCron, setRunningCron] = useState(false);
+
+  const activeDryRunCount = rules.filter((r) => r.enabled && r.dryRun).length;
 
   const patchSettings = async (patch: Partial<MailboxAutomationSettings>) => {
     setSavingSettings(true);
@@ -103,6 +106,54 @@ export function CleanupRulesTab({
         description: err instanceof Error ? err.message : 'Could not update rule.',
         variant: 'error',
       });
+    }
+  };
+
+  const handleToggleDryRun = async (rule: CleanupRuleRecord, dryRun: boolean) => {
+    try {
+      await http.patch<CleanupRuleRecord>(API_ROUTES.ADMIN_MAILBOX_RULE_ITEM(rule.id), {
+        dryRun,
+      });
+      toast({
+        title: dryRun ? `Switched "${rule.name}" to Dry-Run` : `Live Trash enabled for "${rule.name}"`,
+        description: dryRun
+          ? 'Scheduled runs will only log matches without trashing.'
+          : 'Scheduled cron runs will now move matched emails to Trash.',
+        variant: 'success',
+      });
+      await onRefreshOverview();
+    } catch (err) {
+      toast({
+        title: 'Could not update rule mode',
+        description: err instanceof Error ? err.message : 'Rule mode update failed.',
+        variant: 'error',
+      });
+    }
+  };
+
+  const handleRunCleanupCronNow = async () => {
+    setRunningCron(true);
+    try {
+      const res = await http.post<{
+        status: string;
+        durationMs: number;
+        tasks: Array<{ name: string; summary: string; errors: string[] }>;
+      }>(API_ROUTES.ADMIN_CONNECTIONS_RUN_DAILY, { task: 'mailbox-cleanup' });
+      const mbTask = res.data.tasks?.[0];
+      toast({
+        title: `Cleanup cron completed (${res.data.status})`,
+        description: mbTask?.summary || `Finished in ${res.data.durationMs}ms.`,
+        variant: mbTask?.errors?.length ? 'warning' : 'success',
+      });
+      await onRefreshOverview();
+    } catch (err) {
+      toast({
+        title: 'Cleanup cron failed',
+        description: err instanceof Error ? err.message : 'Unable to execute cleanup cron batch.',
+        variant: 'error',
+      });
+    } finally {
+      setRunningCron(false);
     }
   };
 
@@ -293,15 +344,36 @@ export function CleanupRulesTab({
             Test any rule to preview up to {MAILBOX_PREVIEW_LIMIT} matched emails before executing.
           </p>
         </div>
-        <Button
-          variant="primary"
-          size="sm"
-          leftIcon={<Plus className="h-4 w-4" />}
-          onClick={onOpenNewRule}
-        >
-          New Cleanup Rule
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant="secondary"
+            size="sm"
+            isLoading={runningCron}
+            disabled={settings.killSwitch || rules.length === 0}
+            leftIcon={<Play className="h-3.5 w-3.5" />}
+            onClick={() => void handleRunCleanupCronNow()}
+          >
+            Run Cron Batch Now
+          </Button>
+          <Button
+            variant="primary"
+            size="sm"
+            leftIcon={<Plus className="h-4 w-4" />}
+            onClick={onOpenNewRule}
+          >
+            New Cleanup Rule
+          </Button>
+        </div>
       </div>
+
+      {activeDryRunCount > 0 && (
+        <div className="rounded-[var(--radius-md)] border border-[var(--status-warning)]/40 bg-[var(--status-warning-bg)] px-4 py-3 text-xs text-[var(--text-primary)]">
+          <strong>{activeDryRunCount}</strong> active cleanup{' '}
+          {activeDryRunCount === 1 ? 'rule is' : 'rules are'} still set to{' '}
+          <strong>Dry-Run Mode</strong>. Scheduled cron runs will log matches without moving emails
+          to Trash until you click <strong>Enable Live Trash</strong> on a rule.
+        </div>
+      )}
 
       {rules.length === 0 ? (
         <EmptyState
@@ -333,6 +405,15 @@ export function CleanupRulesTab({
                         <Badge variant="warning">
                           {!rule.firstRunCompleted ? 'First run: Forced Dry-Run' : 'Dry-Run Mode'}
                         </Badge>
+                      )}
+                      {rule.enabled && rule.dryRun && (
+                        <button
+                          type="button"
+                          onClick={() => void handleToggleDryRun(rule, false)}
+                          className="rounded-full border border-[var(--border-accent)] bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--accent-solid)] hover:brightness-110 cursor-pointer"
+                        >
+                          Enable Live Trash
+                        </button>
                       )}
                     </div>
                     <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
@@ -411,14 +492,14 @@ export function CleanupRulesTab({
         <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-solid)]" />
         <div className="text-xs leading-relaxed text-[var(--text-secondary)]">
           <p className="font-semibold text-[var(--text-primary)]">
-            Scheduled Automation (`/api/cron/mailbox-cleanup`)
+            Scheduled Automation (`/api/cron/daily?task=all` &amp; `/api/cron/mailbox-cleanup`)
           </p>
           <p className="mt-0.5">
             Configured in <code className="text-[var(--text-primary)]">vercel.json</code> at{' '}
-            <code className="text-[var(--text-primary)]">0 2 * * *</code> (daily at 02:00 UTC) and
-            protected by <code className="text-[var(--text-primary)]">CRON_SECRET</code>. Vercel
-            Hobby allows once-per-day cron schedules; Pro plans support higher frequency. Long runs
-            automatically checkpoint via Redis within a 22s time budget.
+            <code className="text-[var(--text-primary)]">30 3 * * *</code> (03:30 UTC) with{' '}
+            <code className="text-[var(--text-primary)]">CRON_SECRET</code>. Executes Wave-1/Wave-2
+            batches inside Vercel&apos;s 48,000ms budget with progressive Redis checkpoints and 30-day
+            Gmail Trash undo logs.
           </p>
         </div>
       </Card>
