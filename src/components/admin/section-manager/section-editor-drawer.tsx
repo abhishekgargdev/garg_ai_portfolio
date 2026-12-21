@@ -94,7 +94,6 @@ export function SectionEditorDrawer({
       const initial = buildInitialDraft(config, item);
       setDraft(initial);
       setRawJson(JSON.stringify(initial, null, 2));
-      await clearServiceWorkerCaches();
       setDirty(false);
       setLastAutosavedAt(null);
       setFieldErrors({});
@@ -369,8 +368,7 @@ export function SectionEditorDrawer({
         confirmLabel="Discard"
         onConfirm={() => {
           setDiscardPromptOpen(false);
-          await clearServiceWorkerCaches();
-      setDirty(false);
+          setDirty(false);
           onClose();
         }}
       />

@@ -42,7 +42,7 @@ export function ProjectCard({ project, className }: ProjectCardProps) {
           <Image
             key={`${coverSrc}-${stage}`}
             src={coverSrc}
-            alt={project.cover?.alt || project.title}
+            alt={project.title}
             fill
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
             unoptimized={coverSrc.startsWith('http')}
