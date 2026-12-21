@@ -1,5 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import Markdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import {
   ArrowLeft,
   ArrowRight,
@@ -11,8 +13,31 @@ import {
   Users,
 } from 'lucide-react';
 import { PUBLIC_ROUTES } from '@/constants/routes';
+import { isSafeHttpUrl } from '@/lib/journey-beyond';
 import { ProjectCard } from '@/components/public/projects/project-card';
 import type { ProjectDetailPayload } from '@/types/projects';
+
+function MarkdownProse({ content }: { content: string }) {
+  return (
+    <div className="space-y-3 text-sm leading-relaxed text-[var(--text-secondary)] [&_p+p]:mt-3 [&_strong]:font-semibold [&_strong]:text-[var(--text-primary)] [&_em]:text-[var(--text-muted)] [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:space-y-1 [&_ol]:pl-5 [&_code]:rounded [&_code]:bg-[var(--bg-elevated)] [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:text-xs [&_a]:text-[var(--accent-teal)] [&_a]:underline [&_a]:underline-offset-4">
+      <Markdown
+        remarkPlugins={[remarkGfm]}
+        components={{
+          a: ({ href, children }) =>
+            isSafeHttpUrl(href) ? (
+              <a href={href} target="_blank" rel="noopener noreferrer">
+                {children}
+              </a>
+            ) : (
+              <span>{children}</span>
+            ),
+        }}
+      >
+        {content}
+      </Markdown>
+    </div>
+  );
+}
 
 export interface ProjectDetailViewProps {
   payload: ProjectDetailPayload;
@@ -126,18 +151,14 @@ export function ProjectDetailView({ payload }: ProjectDetailViewProps) {
           {project.overview && (
             <section className="space-y-3">
               <h2 className="text-xl font-bold text-[var(--text-primary)]">Overview</h2>
-              <p className="whitespace-pre-line text-sm leading-relaxed text-[var(--text-secondary)]">
-                {project.overview}
-              </p>
+              <MarkdownProse content={project.overview} />
             </section>
           )}
 
           {project.problemStatement && (
             <section className="space-y-3">
               <h2 className="text-xl font-bold text-[var(--text-primary)]">Problem Statement</h2>
-              <p className="whitespace-pre-line text-sm leading-relaxed text-[var(--text-secondary)]">
-                {project.problemStatement}
-              </p>
+              <MarkdownProse content={project.problemStatement} />
             </section>
           )}
 
@@ -147,9 +168,7 @@ export function ProjectDetailView({ payload }: ProjectDetailViewProps) {
                 <Layers className="h-4 w-4 text-[var(--accent-teal)]" aria-hidden="true" />
                 <span>System Architecture</span>
               </h2>
-              <p className="whitespace-pre-line text-sm leading-relaxed text-[var(--text-secondary)]">
-                {project.architecture.summary}
-              </p>
+              <MarkdownProse content={project.architecture.summary} />
             </section>
           )}
 
