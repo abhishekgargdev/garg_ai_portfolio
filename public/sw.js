@@ -28,6 +28,7 @@ const NEVER_CACHE_PREFIXES = [
   '/api/auth',
   '/api/cron',
   '/api/public/chat',
+  '/api/public/resume/download',
   '/preview',
 ];
 

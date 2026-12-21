@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { API_ROUTES } from '@/constants/routes';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
-import { apiClient, HttpClientError } from '@/lib/http';
+import { HttpClientError } from '@/lib/http';
 import { sanitizeUrl } from '@/lib/utils';
 import { MagneticButton } from '@/components/motion';
 import { Button, useToast } from '@/components/ui';
@@ -60,27 +60,46 @@ export function HeroActions({ ctaPrimary, ctaSecondary, resume, socials }: HeroA
         ? ctaPrimary.href
         : API_ROUTES.PUBLIC_RESUME_DOWNLOAD;
       const separator = targetEndpoint.includes('?') ? '&' : '?';
-      const result = await apiClient.get<{ url: string; tracked: boolean }>(
-        `${targetEndpoint}${separator}mode=json&source=hero`,
-      );
+      const downloadEndpoint = `${targetEndpoint}${separator}format=pdf&source=hero`;
 
-      const safeUrl = sanitizeUrl(result.data.url);
-      if (!safeUrl) {
-        throw new Error('Invalid resume URL');
+      const response = await fetch(downloadEndpoint, {
+        method: 'GET',
+        credentials: 'same-origin',
+        cache: 'no-store',
+      });
+
+      if (!response.ok) {
+        let errorMessage = 'Unable to generate resume right now.';
+        const contentType = response.headers.get('content-type') ?? '';
+        if (contentType.includes('application/json')) {
+          const errJson = (await response.json().catch(() => null)) as {
+            error?: { message?: string };
+          } | null;
+          if (errJson?.error?.message) {
+            errorMessage = errJson.error.message;
+          }
+        }
+        throw new HttpClientError(errorMessage, response.status);
       }
 
+      const disposition = response.headers.get('content-disposition') ?? '';
+      const filenameMatch = /filename="?([^";\n]+)"?/i.exec(disposition);
+      const filename = filenameMatch?.[1]?.trim() || 'Abhishek-Garg-Resume.pdf';
+
+      const blob = await response.blob();
+      const objectUrl = URL.createObjectURL(blob);
       const link = document.createElement('a');
-      link.href = safeUrl;
-      link.download = 'Abhishek-Garg-Resume.pdf';
-      link.rel = 'noopener noreferrer';
+      link.href = objectUrl;
+      link.download = filename;
       document.body.appendChild(link);
       link.click();
       link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1_000);
 
       toast({
         variant: 'success',
-        title: 'Resume download started',
-        description: 'Your download is underway.',
+        title: 'Resume downloaded',
+        description: `${filename} saved to your device.`,
       });
     } catch (error) {
       const message =

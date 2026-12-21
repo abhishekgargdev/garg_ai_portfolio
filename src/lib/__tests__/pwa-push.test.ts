@@ -17,6 +17,7 @@ describe('PWA Service Worker Caching Rules (Strict Admin/Auth No-Cache)', () => 
       { url: `${ORIGIN}/api/cron/daily`, method: 'GET' },
       { url: `${ORIGIN}/api/public/chat/session`, method: 'GET' },
       { url: `${ORIGIN}/api/public/chat/history?conversationId=1`, method: 'GET' },
+      { url: `${ORIGIN}/api/public/resume/download?format=pdf`, method: 'GET' },
       { url: `${ORIGIN}/preview/hero?token=secret`, method: 'GET', mode: 'navigate' },
       { url: `${ORIGIN}/sw.js`, method: 'GET' },
       { url: `${ORIGIN}/api/public/profile`, method: 'GET', hasAuthorizationHeader: true },

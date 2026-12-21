@@ -1,9 +1,13 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { ERROR_CODES } from '@/constants/errors';
 import { RESUME_DOWNLOAD_RATE_LIMIT } from '@/constants/hero';
+import { RESUME_EXPORT_FORMATS, type ResumeExportFormat } from '@/constants/resume';
+import { API_ROUTES } from '@/constants/routes';
 import { fail, handleApiError, ok } from '@/lib/api';
 import { checkRateLimit, extractClientIp } from '@/lib/rateLimit';
-import { profileService } from '@/services/profile.service';
+import { resumeService } from '@/services/resume.service';
+
+export const runtime = 'nodejs';
 
 export async function GET(req: NextRequest) {
   try {
@@ -25,23 +29,41 @@ export async function GET(req: NextRequest) {
       return res;
     }
 
-    const { downloadUrl, tracked } = await profileService.prepareResumeDownload({
+    const rawFormat = req.nextUrl.searchParams.get('format')?.toLowerCase() ?? 'pdf';
+    const format: ResumeExportFormat = (RESUME_EXPORT_FORMATS as readonly string[]).includes(
+      rawFormat,
+    )
+      ? (rawFormat as ResumeExportFormat)
+      : 'pdf';
+    const source = req.nextUrl.searchParams.get('source')?.slice(0, 40) || 'hero';
+
+    const generated = await resumeService.generatePublicResumeDownload({
+      format,
       userAgent: req.headers.get('user-agent'),
       referrer: req.headers.get('referer'),
-      source: req.nextUrl.searchParams.get('source')?.slice(0, 40) || 'hero',
+      source,
     });
 
     if (req.nextUrl.searchParams.get('mode') === 'json') {
-      return ok({ url: downloadUrl, tracked }, null, 200);
+      return ok(
+        {
+          url: `${API_ROUTES.PUBLIC_RESUME_DOWNLOAD}?format=${format}&source=${encodeURIComponent(source)}`,
+          filename: generated.filename,
+          tracked: generated.tracked,
+        },
+        null,
+        200,
+      );
     }
 
-    const redirectTarget = downloadUrl.startsWith('/')
-      ? new URL(downloadUrl, req.nextUrl.origin)
-      : downloadUrl;
-
-    const response = NextResponse.redirect(redirectTarget, { status: 302 });
-    response.headers.set('Cache-Control', 'no-store');
-    return response;
+    return new NextResponse(new Uint8Array(generated.buffer), {
+      status: 200,
+      headers: {
+        'Content-Type': generated.mimeType,
+        'Content-Disposition': `attachment; filename="${generated.filename}"`,
+        'Cache-Control': 'no-store',
+      },
+    });
   } catch (err) {
     return handleApiError(err, { path: '/api/public/resume/download', method: 'GET' });
   }

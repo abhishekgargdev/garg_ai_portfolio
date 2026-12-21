@@ -22,7 +22,7 @@ import {
   isBlockedIpAddress,
   stripHtmlToJobText,
 } from '@/lib/resume/jd-fetcher';
-import { classifyJdKeywordsAgainstEvidence } from '@/services/resume.service';
+import { classifyJdKeywordsAgainstEvidence, resumeService } from '@/services/resume.service';
 import type { ResumeSelectedContent, ResumeStyleConfig } from '@/types/resume';
 
 const SAMPLE_CONTENT: ResumeSelectedContent = {
@@ -284,4 +284,45 @@ test('real @react-pdf/renderer PDF, DOCX, and TXT exporters produce ATS-verified
   assert.match(txt, /ABHISHEK GARG/);
   assert.match(txt, /Referees available upon request\./);
   assert.match(txt, /Acme AI Labs/);
+});
+
+test('generatePublicResumeDownload generates live PDF, DOCX, and TXT resumes via server exporters', async () => {
+  const prevUri = process.env.MONGODB_URI;
+  delete process.env.MONGODB_URI;
+  try {
+    const pdfRes = await resumeService.generatePublicResumeDownload({
+      format: 'pdf',
+      userAgent: 'Mozilla/5.0 Chrome/130.0',
+      referrer: null,
+      source: 'hero',
+    });
+    assert.equal(pdfRes.mimeType, 'application/pdf');
+    assert.match(pdfRes.filename, /\.pdf$/i);
+    assert.equal(pdfRes.buffer.subarray(0, 5).toString('ascii'), '%PDF-');
+
+    const docxRes = await resumeService.generatePublicResumeDownload({
+      format: 'docx',
+      userAgent: 'Mozilla/5.0 Chrome/130.0',
+      referrer: null,
+      source: 'resume-page',
+    });
+    assert.equal(
+      docxRes.mimeType,
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    );
+    assert.match(docxRes.filename, /\.docx$/i);
+    assert.equal(docxRes.buffer.subarray(0, 2).toString('ascii'), 'PK');
+
+    const txtRes = await resumeService.generatePublicResumeDownload({
+      format: 'txt',
+      userAgent: 'Mozilla/5.0 Chrome/130.0',
+      referrer: null,
+      source: 'resume-page',
+    });
+    assert.equal(txtRes.mimeType, 'text/plain; charset=utf-8');
+    assert.match(txtRes.filename, /\.txt$/i);
+    assert.match(txtRes.buffer.toString('utf-8'), /ABHISHEK GARG/i);
+  } finally {
+    if (prevUri !== undefined) process.env.MONGODB_URI = prevUri;
+  }
 });

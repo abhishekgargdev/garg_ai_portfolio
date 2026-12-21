@@ -1,7 +1,12 @@
 import { z } from 'zod';
 import { getEnv, getPublicSiteUrl } from '@/config/env';
 import { ERROR_CODES } from '@/constants/errors';
-import { RESUME_ROLE_TEMPLATES } from '@/constants/resume';
+import {
+  RESUME_DEFAULT_SECTION_ORDER,
+  RESUME_ROLE_TEMPLATES,
+  type ResumeCountryCode,
+  type ResumeExportFormat,
+} from '@/constants/resume';
 import { API_ROUTES } from '@/constants/routes';
 import { generate } from '@/lib/ai';
 import { deleteAsset, uploadAsset } from '@/lib/cloudinary';
@@ -26,6 +31,7 @@ import { profileService } from '@/services/profile.service';
 import { projectsService } from '@/services/projects.service';
 import { invalidateSectionPublicCaches } from '@/services/section.service';
 import { skillsService } from '@/services/skills.service';
+import { extractReferrerHost, isBotUserAgent } from '@/services/tracking.service';
 import type { AboutData } from '@/types/about';
 import type {
   AchievementItemData,
@@ -50,6 +56,7 @@ import type {
   ResumeProjectItem,
   ResumeSelectedContent,
   ResumeSkillGroup,
+  ResumeStyleConfig,
   ResumeVersionRecord,
 } from '@/types/resume';
 import type { SkillCategoryData } from '@/types/skills';
@@ -852,6 +859,106 @@ HARD FACTUAL RULES:
     const filename =
       version.filename || buildResumeFilename(version.targetRole, version.company, 'pdf');
     return { buffer, filename };
+  },
+
+  /**
+   * Generates the public resume file on-the-fly using our server-side exporters
+   * (@react-pdf/renderer for PDF, `docx` for DOCX, or plain text for TXT),
+   * drawing from an explicit `isDefault` saved version if one exists or live portfolio data.
+   */
+  async generatePublicResumeDownload(opts: {
+    format?: ResumeExportFormat;
+    userAgent: string | null;
+    referrer: string | null;
+    source?: string;
+  }): Promise<{ buffer: Buffer; filename: string; mimeType: string; tracked: boolean }> {
+    const { profile } = await profileService.getPublicProfile();
+    if (!profile.resume.enabled) {
+      throw AppError.notFound('Resume download is currently disabled.');
+    }
+
+    const format: ResumeExportFormat =
+      opts.format === 'docx' || opts.format === 'txt' ? opts.format : 'pdf';
+
+    const versions = isDatabaseConfigured()
+      ? await resumeRepository.list().catch(() => [] as ResumeVersionRecord[])
+      : [];
+    const explicitDefault = versions.find((v) => v.isDefault) ?? null;
+
+    let selectedContent: ResumeSelectedContent;
+    let style: ResumeStyleConfig;
+    let country: ResumeCountryCode;
+    let targetRole: string;
+    let company: string;
+
+    if (explicitDefault) {
+      selectedContent = explicitDefault.selectedContent;
+      style = explicitDefault.style;
+      country = explicitDefault.country;
+      targetRole = explicitDefault.targetRole || profile.roles[0] || profile.headline || 'Resume';
+      company = explicitDefault.company || '';
+    } else {
+      targetRole = profile.roles[0] || profile.headline || 'Senior AI & Full Stack Engineer';
+      company = '';
+      country = 'india';
+      style = {
+        templateKey: 'classic',
+        fontSize: 'md',
+        margins: 'normal',
+        sectionOrder: RESUME_DEFAULT_SECTION_ORDER,
+        showKeywordsSection: true,
+        euStyle: 'standard',
+      };
+      selectedContent = await this.generateTailoredContent({
+        target: {
+          mode: 'general',
+          targetJobTitle: targetRole,
+          company: '',
+          country,
+          seniority: 'senior',
+          yearsOfExperience: 4,
+          pageLimit: 2,
+          roleTemplateId: 'senior-ai-fullstack',
+          euStyle: 'standard',
+          jdText: '',
+          jdUrl: '',
+        },
+        jdAnalysis: null,
+        addedEvidenceKeywords: [],
+        rewriteWithAi: false,
+      });
+    }
+
+    let buffer: Buffer;
+    let mimeType: string;
+    if (format === 'docx') {
+      buffer = await renderResumeDocxBuffer(selectedContent, style, country);
+      mimeType = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+    } else if (format === 'txt') {
+      const txt = renderResumePlainText(selectedContent, style, country);
+      buffer = Buffer.from(txt, 'utf-8');
+      mimeType = 'text/plain; charset=utf-8';
+    } else {
+      buffer = await renderResumePdfBuffer(selectedContent, style, country);
+      mimeType = 'application/pdf';
+    }
+
+    const filename = buildResumeFilename(targetRole, company, format);
+
+    let tracked = false;
+    if (!isBotUserAgent(opts.userAgent) && isDatabaseConfigured()) {
+      try {
+        await profileRepository.recordResumeDownload({
+          referrerHost: extractReferrerHost(opts.referrer ?? undefined),
+          source: opts.source ?? 'hero',
+        });
+        tracked = true;
+      } catch (err) {
+        logger.warn('Failed to record resume download analytics event', { error: err });
+      }
+    }
+
+    return { buffer, filename, mimeType, tracked };
   },
 
   async duplicateVersion(id: string, customTitle?: string): Promise<ResumeVersionRecord> {
