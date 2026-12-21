@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   Atom,
   Box,
@@ -138,11 +138,12 @@ export function TechOrbit({ image, fullName, orbitTech }: TechOrbitProps) {
   const outerItems = visibleItems.slice(innerCount);
 
   const safeImageUrl = sanitizeUrl(image.url) || '/images/profile-avatar.jpg';
-  const [fallbackStage, setFallbackStage] = useState<'transformed' | 'direct' | 'local'>('transformed');
+  const [fallbackState, setFallbackState] = useState<{
+    url: string;
+    stage: 'transformed' | 'direct' | 'local';
+  }>({ url: safeImageUrl, stage: 'transformed' });
 
-  useEffect(() => {
-    setFallbackStage('transformed');
-  }, [safeImageUrl]);
+  const fallbackStage = fallbackState.url === safeImageUrl ? fallbackState.stage : 'transformed';
 
   const effectiveSrc =
     fallbackStage === 'local' ? '/images/profile-avatar.jpg' : safeImageUrl;
@@ -150,10 +151,14 @@ export function TechOrbit({ image, fullName, orbitTech }: TechOrbitProps) {
     fallbackStage === 'transformed' && isCloudinaryUrl(effectiveSrc);
 
   const handleImageError = () => {
-    setFallbackStage((prev) => {
-      if (prev === 'transformed' && isCloudinaryUrl(safeImageUrl)) return 'direct';
-      if (prev !== 'local' && effectiveSrc !== '/images/profile-avatar.jpg') return 'local';
-      return prev;
+    setFallbackState(() => {
+      if (fallbackStage === 'transformed' && isCloudinaryUrl(safeImageUrl)) {
+        return { url: safeImageUrl, stage: 'direct' };
+      }
+      if (fallbackStage !== 'local' && effectiveSrc !== '/images/profile-avatar.jpg') {
+        return { url: safeImageUrl, stage: 'local' };
+      }
+      return { url: safeImageUrl, stage: fallbackStage };
     });
   };
 

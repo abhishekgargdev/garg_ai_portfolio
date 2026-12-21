@@ -8,7 +8,7 @@ export type SwCacheStrategy =
   | 'bypass'
   | 'cache-first-static'
   | 'cache-first-image'
-  | 'stale-while-revalidate-api'
+  | 'network-first-api'
   | 'network-first-page';
 
 export const SW_NEVER_CACHE_PREFIXES = [
@@ -102,7 +102,7 @@ export function classifySwRequest(input: SwClassifyInput): SwCacheStrategy {
   }
 
   if (pathname.startsWith('/api/public/')) {
-    return 'stale-while-revalidate-api';
+    return 'network-first-api';
   }
 
   if (pathname.startsWith('/api/')) {

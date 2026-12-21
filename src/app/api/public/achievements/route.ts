@@ -23,7 +23,7 @@ export async function GET(req: NextRequest) {
 
     const { items, cached } = await credentialsService.getPublicAchievements(parsed.data);
     const res = ok(items, { cached, total: items.length });
-    res.headers.set('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
+    res.headers.set('Cache-Control', 'no-store, max-age=0, must-revalidate');
     return res;
   } catch (err) {
     return handleApiError(err, { path: '/api/public/achievements', method: 'GET' });

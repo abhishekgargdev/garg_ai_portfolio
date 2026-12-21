@@ -71,7 +71,7 @@ describe('PWA Service Worker Caching Rules (Strict Admin/Auth No-Cache)', () => 
         url: `${ORIGIN}/api/public/profile`,
         method: 'GET',
       }),
-      'stale-while-revalidate-api',
+      'network-first-api',
     );
     assert.equal(
       classifySwRequest({

@@ -9,7 +9,9 @@ export async function GET(
   try {
     const { section } = await context.params;
     const { items, cached } = await sectionService.listPublicCached(section);
-    return ok(items, { cached, count: items.length });
+    const res = ok(items, { cached, count: items.length });
+    res.headers.set('Cache-Control', 'no-store, max-age=0, must-revalidate');
+    return res;
   } catch (err) {
     return handleApiError(err, { route: 'public/[section]' });
   }

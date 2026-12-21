@@ -24,7 +24,7 @@ export async function GET(_req: NextRequest, context: RouteContext) {
 
     const { payload, cached } = await articlesService.getPublicArticleBySlug(parsed.data);
     const res = ok(payload, { cached });
-    res.headers.set('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
+    res.headers.set('Cache-Control', 'no-store, max-age=0, must-revalidate');
     return res;
   } catch (err) {
     return handleApiError(err, { path: '/api/public/articles/[slug]', method: 'GET' });

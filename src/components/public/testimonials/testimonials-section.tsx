@@ -40,6 +40,10 @@ export function TestimonialsSection({ items }: TestimonialsSectionProps) {
   const reduced = usePrefersReducedMotion();
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [avatarFallback, setAvatarFallback] = useState<{
+    url: string;
+    stage: 'transformed' | 'direct' | 'initials';
+  }>({ url: '', stage: 'transformed' });
 
   const total = items.length;
   const safeIndex = Math.min(activeIndex, Math.max(0, total - 1));
@@ -61,16 +65,19 @@ export function TestimonialsSection({ items }: TestimonialsSectionProps) {
 
   if (!current) return null;
 
-  const avatarSrc = current.avatar
-    ? isCloudinaryUrl(current.avatar)
-      ? buildCloudinaryImageUrl(current.avatar, {
-          width: 112,
-          quality: 'auto',
-          crop: 'fill',
-          gravity: 'face',
-        })
-      : current.avatar
-    : '';
+  const rawAvatar = current.avatar ?? '';
+  const avatarStage = avatarFallback.url === rawAvatar ? avatarFallback.stage : 'transformed';
+  const avatarSrc =
+    !rawAvatar || avatarStage === 'initials'
+      ? ''
+      : avatarStage === 'transformed' && isCloudinaryUrl(rawAvatar)
+        ? buildCloudinaryImageUrl(rawAvatar, {
+            width: 112,
+            quality: 'auto',
+            crop: 'fill',
+            gravity: 'face',
+          })
+        : rawAvatar;
   const hasLinkedin = isSafeHttpUrl(current.linkedinUrl);
 
   return (
@@ -143,12 +150,23 @@ export function TestimonialsSection({ items }: TestimonialsSectionProps) {
                     <div className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[var(--border-accent)] bg-[var(--accent-soft)] text-sm font-semibold text-[var(--accent-solid)]">
                       {avatarSrc ? (
                         <Image
+                          key={`${avatarSrc}-${avatarStage}`}
                           src={avatarSrc}
                           alt={current.name}
                           fill
                           sizes="48px"
+                          unoptimized={avatarSrc.startsWith('http')}
                           referrerPolicy="no-referrer"
                           className="object-cover"
+                          onError={() =>
+                            setAvatarFallback({
+                              url: rawAvatar,
+                              stage:
+                                avatarStage === 'transformed' && isCloudinaryUrl(rawAvatar)
+                                  ? 'direct'
+                                  : 'initials',
+                            })
+                          }
                         />
                       ) : (
                         <span>{getInitials(current.name)}</span>

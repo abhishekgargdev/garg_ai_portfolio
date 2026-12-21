@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Code2, Eye, FileText, History, Save, Send, Wand2 } from 'lucide-react';
 import { API_ROUTES, PUBLIC_ROUTES } from '@/constants/routes';
 import { apiClient } from '@/lib/http';
+import { clearServiceWorkerCaches } from '@/hooks/use-service-worker';
 import { formatShortDate } from '@/lib/utils';
 import { Button, ConfirmDialog, Drawer, Switch, Tabs, useToast } from '@/components/ui';
 import { SectionFormGroups } from '@/components/admin/section-manager/section-form-groups';
@@ -93,6 +94,7 @@ export function SectionEditorDrawer({
       const initial = buildInitialDraft(config, item);
       setDraft(initial);
       setRawJson(JSON.stringify(initial, null, 2));
+      await clearServiceWorkerCaches();
       setDirty(false);
       setLastAutosavedAt(null);
       setFieldErrors({});
@@ -190,6 +192,7 @@ export function SectionEditorDrawer({
         // ignore
       }
 
+      await clearServiceWorkerCaches();
       setDirty(false);
       toast({
         variant: 'success',
@@ -219,6 +222,7 @@ export function SectionEditorDrawer({
       action: 'revert',
       version: versionNum,
     });
+    await clearServiceWorkerCaches();
     toast({ variant: 'success', title: `Reverted to version v${versionNum}` });
     setDirty(false);
     onSaved();
@@ -365,7 +369,8 @@ export function SectionEditorDrawer({
         confirmLabel="Discard"
         onConfirm={() => {
           setDiscardPromptOpen(false);
-          setDirty(false);
+          await clearServiceWorkerCaches();
+      setDirty(false);
           onClose();
         }}
       />

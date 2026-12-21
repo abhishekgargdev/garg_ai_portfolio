@@ -14,6 +14,7 @@ import {
 import { API_ROUTES, PUBLIC_ROUTES } from '@/constants/routes';
 import { DEFAULT_SECTION_ORDER, DEFAULT_SECTION_VISIBILITY, type PortfolioSectionKey } from '@/constants/sections';
 import { apiClient } from '@/lib/http';
+import { clearServiceWorkerCaches } from '@/hooks/use-service-worker';
 import { formatShortDate } from '@/lib/utils';
 import { profileWorkspaceSchema, type ProfileWorkspaceInput } from '@/lib/validators/profile-workspace';
 import { profileSectionConfig } from '@/sections/configs/profile.section';
@@ -150,6 +151,7 @@ export function ProfileAdminView() {
       } catch {
         // ignore
       }
+      await clearServiceWorkerCaches();
       await mutate({ data: res.data, meta: null }, { revalidate: false });
       toast({
         variant: 'success',
@@ -178,6 +180,7 @@ export function ProfileAdminView() {
     const nextObj = res.data.workspace as unknown as Record<string, unknown>;
     setDraft(nextObj);
     setRawJson(JSON.stringify(nextObj, null, 2));
+    await clearServiceWorkerCaches();
     await mutate({ data: res.data, meta: null }, { revalidate: false });
     toast({
       variant: 'success',

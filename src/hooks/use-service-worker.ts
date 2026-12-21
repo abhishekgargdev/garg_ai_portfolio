@@ -44,7 +44,7 @@ export function useServiceWorker(): UseServiceWorkerResult {
     let refreshing = false;
 
     const onControllerChange = () => {
-      if (refreshing) return;
+      if (refreshing || window.location.pathname.startsWith('/admin')) return;
       refreshing = true;
       window.location.reload();
     };

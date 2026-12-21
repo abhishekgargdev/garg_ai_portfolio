@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Markdown from 'react-markdown';
 import {
   Code2,
@@ -18,7 +18,7 @@ import {
   Zap,
 } from 'lucide-react';
 import type { AboutStrengthIconKey } from '@/constants/about';
-import { cloudinaryPortraitLoader, isCloudinaryUrl } from '@/lib/cloudinary-url';
+import { buildCloudinaryImageUrl, isCloudinaryUrl } from '@/lib/cloudinary-url';
 import { sanitizeUrl } from '@/lib/utils';
 import { CountUp, ScrollReveal, TiltCard } from '@/components/motion';
 import { Card, SectionHeader } from '@/components/ui';
@@ -62,15 +62,19 @@ function renderStrengthIcon(icon: AboutStrengthIconKey) {
  * - Right: 2-col CountUp highlight stats, 2x2 TiltCard strengths grid, and rotating FocusCarousel
  */
 export function AboutSection({ about }: AboutSectionProps) {
-  const safeSecondImage = about.image ? sanitizeUrl(about.image.url) : null;
-  const [imageFallbackMode, setImageFallbackMode] = useState<'transformed' | 'direct' | 'hidden'>('transformed');
+  const safeSecondImage = about.image ? sanitizeUrl(about.image.url) : '';
+  const [imageFallbackState, setImageFallbackState] = useState<{
+    url: string;
+    mode: 'transformed' | 'direct' | 'hidden';
+  }>({ url: safeSecondImage, mode: 'transformed' });
 
-  useEffect(() => {
-    setImageFallbackMode('transformed');
-  }, [safeSecondImage]);
-
-  const useCloudinarySecondLoader =
-    imageFallbackMode === 'transformed' && Boolean(safeSecondImage && isCloudinaryUrl(safeSecondImage));
+  const imageFallbackMode =
+    imageFallbackState.url === safeSecondImage ? imageFallbackState.mode : 'transformed';
+  const resolvedSecondImage = !safeSecondImage
+    ? ''
+    : imageFallbackMode === 'transformed' && isCloudinaryUrl(safeSecondImage)
+      ? buildCloudinaryImageUrl(safeSecondImage, { width: 1200, quality: 'auto', format: 'auto' })
+      : safeSecondImage;
 
   const displayLocation = about.location.replace(/\s*\(TODO-VERIFY:[^)]*\)/gi, '').trim();
   const visibleFunFacts = about.funFacts.filter((fact) => !fact.startsWith('TODO-VERIFY'));
@@ -120,22 +124,24 @@ export function AboutSection({ about }: AboutSectionProps) {
             </div>
 
             {/* Optional second editorial photo */}
-            {safeSecondImage && about.image && imageFallbackMode !== 'hidden' && (
+            {resolvedSecondImage && about.image && imageFallbackMode !== 'hidden' && (
               <div className="relative h-56 w-full overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
                 <Image
-                  key={`${safeSecondImage}-${imageFallbackMode}`}
-                  src={safeSecondImage}
+                  key={`${resolvedSecondImage}-${imageFallbackMode}`}
+                  src={resolvedSecondImage}
                   alt={about.image.alt}
                   fill
                   sizes="(max-width: 1024px) 100vw, 50vw"
-                  loader={useCloudinarySecondLoader ? cloudinaryPortraitLoader : undefined}
-                  unoptimized={!useCloudinarySecondLoader && safeSecondImage.startsWith('http')}
+                  unoptimized={resolvedSecondImage.startsWith('http')}
                   referrerPolicy="no-referrer"
                   className="object-cover"
                   onError={() =>
-                    setImageFallbackMode((prev) => {
-                      if (prev === 'transformed' && isCloudinaryUrl(safeSecondImage)) return 'direct';
-                      return 'hidden';
+                    setImageFallbackState({
+                      url: safeSecondImage,
+                      mode:
+                        imageFallbackMode === 'transformed' && isCloudinaryUrl(safeSecondImage)
+                          ? 'direct'
+                          : 'hidden',
                     })
                   }
                 />

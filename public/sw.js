@@ -7,7 +7,7 @@
  * /preview, any Authorization-header request, or any non-GET request.
  */
 
-const SW_VERSION = 'ag-pwa-v1';
+const SW_VERSION = 'ag-pwa-v2';
 const SHELL_CACHE = `${SW_VERSION}-shell`;
 const STATIC_CACHE = `${SW_VERSION}-static`;
 const IMAGE_CACHE = `${SW_VERSION}-images`;
@@ -92,7 +92,7 @@ function classifyRequest(request) {
   }
 
   if (pathname.startsWith('/api/public/')) {
-    return 'stale-while-revalidate-api';
+    return 'network-first-api';
   }
 
   if (pathname.startsWith('/api/')) {
@@ -119,18 +119,18 @@ async function trimCache(cacheName, maxEntries) {
   }
 }
 
-async function fetchWithTimeout(request, timeoutMs) {
+async function fetchWithTimeout(request, timeoutMs, extraInit) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    return await fetch(request, { signal: controller.signal });
+    return await fetch(request, { ...(extraInit || {}), signal: controller.signal });
   } finally {
     clearTimeout(timer);
   }
 }
 
 self.addEventListener('install', (event) => {
-  // Deliberately DO NOT call self.skipWaiting() automatically — wait for user confirmation toast
+  self.skipWaiting();
   event.waitUntil(
     caches
       .open(SHELL_CACHE)
@@ -197,7 +197,9 @@ self.addEventListener('fetch', (event) => {
         const cached = await cache.match(event.request);
         if (cached) return cached;
         const response = await fetch(event.request);
-        if (response && (response.ok || response.type === 'opaque')) {
+        // Never cache opaque responses because cross-origin 400/404/5xx errors appear opaque
+        // and would permanently poison IMAGE_CACHE.
+        if (response && response.ok && (response.type === 'basic' || response.type === 'cors')) {
           cache.put(event.request, response.clone()).catch(() => undefined);
           trimCache(IMAGE_CACHE, MAX_IMAGE_ENTRIES);
         }
@@ -207,36 +209,28 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  if (strategy === 'stale-while-revalidate-api') {
+  if (strategy === 'network-first-api') {
     event.respondWith(
       caches.open(API_CACHE).then(async (cache) => {
-        const cached = await cache.match(event.request);
-        const networkPromise = fetch(event.request)
-          .then((response) => {
-            if (response && response.ok && response.type === 'basic') {
-              cache.put(event.request, response.clone()).catch(() => undefined);
-              trimCache(API_CACHE, MAX_API_ENTRIES);
-            }
-            return response;
-          })
-          .catch(() => null);
-
-        if (cached) {
-          event.waitUntil(networkPromise);
-          return cached;
-        }
-        const fresh = await networkPromise;
-        return (
-          fresh ||
-          new Response(
+        try {
+          const response = await fetchWithTimeout(event.request, 4000, { cache: 'no-store' });
+          if (response && response.ok && response.type === 'basic') {
+            cache.put(event.request, response.clone()).catch(() => undefined);
+            trimCache(API_CACHE, MAX_API_ENTRIES);
+          }
+          return response;
+        } catch {
+          const cached = await cache.match(event.request);
+          if (cached) return cached;
+          return new Response(
             JSON.stringify({
               success: false,
               data: null,
               error: { code: 'OFFLINE', message: 'Offline and no cached data available.' },
             }),
             { status: 503, headers: { 'Content-Type': 'application/json' } },
-          )
-        );
+          );
+        }
       }),
     );
     return;
@@ -247,7 +241,9 @@ self.addEventListener('fetch', (event) => {
       (async () => {
         const cache = await caches.open(PAGE_CACHE);
         try {
-          const response = await fetchWithTimeout(event.request, PAGE_NETWORK_TIMEOUT_MS);
+          const response = await fetchWithTimeout(event.request, PAGE_NETWORK_TIMEOUT_MS, {
+            cache: 'no-store',
+          });
           if (response && response.ok && response.type === 'basic') {
             cache.put(event.request, response.clone()).catch(() => undefined);
             trimCache(PAGE_CACHE, MAX_PAGE_ENTRIES);

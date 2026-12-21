@@ -22,6 +22,8 @@ import { SkillsContainer } from '@/components/public/skills';
 import { TestimonialsContainer } from '@/components/public/testimonials';
 import { CardGridSkeleton } from '@/components/ui/skeleton';
 import type { PortfolioSectionKey } from '@/constants/sections';
+import { aboutService } from '@/services/about.service';
+import { profileService } from '@/services/profile.service';
 import { publicPortfolioService } from '@/services/public-portfolio.service';
 import { systemSettingsService } from '@/services/system-settings.service';
 
@@ -47,7 +49,15 @@ export default async function HomePage() {
     );
   }
 
-  const { settings } = await publicPortfolioService.getHomePageData();
+  const [{ settings }, profileRes, aboutRes, careerClockRes] = await Promise.all([
+    publicPortfolioService.getHomePageData(),
+    profileService.getPublicProfile(),
+    aboutService.getPublicAbout(),
+    aboutService.getPublicCareerClock(),
+  ]);
+  const firstVisibleSection = settings.sectionOrder.find(
+    (sectionKey) => settings.sectionVisibility[sectionKey],
+  );
 
   const renderSection = (key: PortfolioSectionKey): ReactNode => {
     if (!settings.sectionVisibility[key]) return null;
@@ -57,10 +67,10 @@ export default async function HomePage() {
         return (
           <div key={key}>
             <Suspense fallback={<SectionFallback />}>
-              <AboutContainer />
+              <AboutContainer initialAbout={aboutRes.about} />
             </Suspense>
             <Suspense fallback={<SectionFallback />}>
-              <CareerClockContainer />
+              <CareerClockContainer initialCareerClock={careerClockRes.careerClock} />
             </Suspense>
           </div>
         );
@@ -139,7 +149,10 @@ export default async function HomePage() {
 
       <main id="main-content" tabIndex={-1} className="relative z-10 flex-1 focus:outline-none">
         <Suspense fallback={<SectionFallback />}>
-          <HeroContainer />
+          <HeroContainer
+            initialProfile={profileRes.profile}
+            firstSectionKey={firstVisibleSection}
+          />
         </Suspense>
 
         {settings.sectionOrder.map((sectionKey) => renderSection(sectionKey))}

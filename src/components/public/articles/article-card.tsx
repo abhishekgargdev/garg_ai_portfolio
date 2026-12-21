@@ -2,15 +2,16 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+import { useState } from 'react';
 import { motion } from 'motion/react';
 import { ArrowUpRight, Calendar, Clock, Linkedin } from 'lucide-react';
 import { IMAGE_BLUR_DATA_URL } from '@/constants/beyond';
 import { PUBLIC_ROUTES } from '@/constants/routes';
 import { usePrefersReducedMotion } from '@/hooks/use-reduced-motion';
 import { formatArticleDate } from '@/lib/articles';
-import { buildCloudinaryImageUrl } from '@/lib/cloudinary-url';
+import { buildCloudinaryImageUrl, isCloudinaryUrl } from '@/lib/cloudinary-url';
 import { isSafeHttpUrl } from '@/lib/journey-beyond';
-import { cn } from '@/lib/utils';
+import { cn, sanitizeUrl } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import type { ArticleData } from '@/types/articles';
 
@@ -27,9 +28,19 @@ export interface ArticleCardProps {
 export function ArticleCard({ article, featured = false, index = 0 }: ArticleCardProps) {
   const reduced = usePrefersReducedMotion();
   const detailHref = PUBLIC_ROUTES.ARTICLE_DETAIL(article.slug);
-  const coverSrc = article.coverImage
-    ? buildCloudinaryImageUrl(article.coverImage, { width: featured ? 1200 : 800 })
-    : '/images/article-llm-orchestration.jpg';
+  const rawCover = sanitizeUrl(article.coverImage) || '/images/article-llm-orchestration.jpg';
+  const [coverState, setCoverState] = useState<{
+    url: string;
+    stage: 'transformed' | 'direct' | 'local';
+  }>({ url: rawCover, stage: 'transformed' });
+
+  const stage = coverState.url === rawCover ? coverState.stage : 'transformed';
+  const coverSrc =
+    stage === 'local'
+      ? '/images/article-llm-orchestration.jpg'
+      : stage === 'transformed' && isCloudinaryUrl(rawCover)
+        ? buildCloudinaryImageUrl(rawCover, { width: featured ? 1200 : 800 })
+        : rawCover;
   const hasLinkedIn = Boolean(article.linkedinUrl && isSafeHttpUrl(article.linkedinUrl));
 
   return (
@@ -51,14 +62,27 @@ export function ArticleCard({ article, featured = false, index = 0 }: ArticleCar
         aria-label={`Read ${article.title}`}
       >
         <Image
+          key={`${coverSrc}-${stage}`}
           src={coverSrc}
           alt={article.title}
           fill
           sizes={featured ? '(max-width: 1024px) 100vw, 58vw' : '(max-width: 768px) 100vw, 33vw'}
+          unoptimized={coverSrc.startsWith('http')}
           placeholder="blur"
           blurDataURL={IMAGE_BLUR_DATA_URL}
           referrerPolicy="no-referrer"
           className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+          onError={() =>
+            setCoverState({
+              url: rawCover,
+              stage:
+                stage === 'transformed' && isCloudinaryUrl(rawCover)
+                  ? 'direct'
+                  : stage !== 'local' && rawCover !== '/images/article-llm-orchestration.jpg'
+                    ? 'local'
+                    : stage,
+            })
+          }
         />
         <div
           aria-hidden="true"

@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { useState } from 'react';
 import { BookOpen, Calendar, GraduationCap } from 'lucide-react';
 import { EDUCATION_SECTION_COPY } from '@/constants/credentials';
 import { buildCloudinaryImageUrl, isCloudinaryUrl } from '@/lib/cloudinary-url';
@@ -17,6 +18,7 @@ interface EducationSectionProps {
  * Education timeline cards with hover glow, grade badge, and coursework highlights.
  */
 export function EducationSection({ items }: EducationSectionProps) {
+  const [failedLogos, setFailedLogos] = useState<Record<string, true>>({});
   return (
     <section
       id="education"
@@ -57,14 +59,18 @@ export function EducationSection({ items }: EducationSectionProps) {
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                       <div className="flex items-start gap-3.5">
                         <div className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--accent-solid)]">
-                          {logoSrc ? (
+                          {logoSrc && !failedLogos[item.id] ? (
                             <Image
                               src={logoSrc}
                               alt={`${item.institution} logo`}
                               fill
                               sizes="44px"
+                              unoptimized={logoSrc.startsWith('http')}
                               referrerPolicy="no-referrer"
                               className="object-contain p-1.5"
+                              onError={() =>
+                                setFailedLogos((prev) => ({ ...prev, [item.id]: true }))
+                              }
                             />
                           ) : (
                             <GraduationCap className="h-5 w-5" aria-hidden="true" />

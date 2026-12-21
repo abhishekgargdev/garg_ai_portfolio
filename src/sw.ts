@@ -6,7 +6,7 @@
  * requests are NEVER cached under any circumstance.
  */
 
-export const SW_CACHE_VERSION = 'ag-pwa-v1';
+export const SW_CACHE_VERSION = 'ag-pwa-v2';
 export const CACHE_NAMES = {
   shell: `${SW_CACHE_VERSION}-shell`,
   static: `${SW_CACHE_VERSION}-static`,

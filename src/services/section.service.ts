@@ -1,3 +1,4 @@
+import { revalidatePath } from 'next/cache';
 import { CACHE_KEYS, CACHE_TTL } from '@/constants/cache';
 import { AppError } from '@/lib/errors';
 import { getOrSet, invalidate } from '@/lib/cache';
@@ -113,6 +114,14 @@ export async function invalidateSectionPublicCaches(sectionKey: string): Promise
   }
 
   await Promise.all(Array.from(keys).map((key) => invalidate(key)));
+
+  try {
+    revalidatePath('/');
+    revalidatePath('/projects');
+    revalidatePath('/articles');
+  } catch {
+    // Non-Next execution contexts (e.g. CLI scripts or unit tests) have no request store
+  }
 }
 
 async function recordSectionAudit(

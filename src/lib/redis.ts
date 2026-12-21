@@ -103,21 +103,23 @@ function createInMemoryRedisFallback(): Redis {
   return fallback as unknown as Redis;
 }
 
-let client: Redis | null = null;
+const globalForRedis = globalThis as unknown as {
+  __agRedisClient?: Redis;
+};
 
 export function getRedis(): Redis {
   const { UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN } = getEnv();
-  if (!client) {
+  if (!globalForRedis.__agRedisClient) {
     if (UPSTASH_REDIS_REST_URL && UPSTASH_REDIS_REST_TOKEN) {
-      client = new Redis({
+      globalForRedis.__agRedisClient = new Redis({
         url: UPSTASH_REDIS_REST_URL,
         token: UPSTASH_REDIS_REST_TOKEN,
       });
     } else {
-      client = createInMemoryRedisFallback();
+      globalForRedis.__agRedisClient = createInMemoryRedisFallback();
     }
   }
-  return client;
+  return globalForRedis.__agRedisClient;
 }
 
 export function isRedisConfigured(): boolean {

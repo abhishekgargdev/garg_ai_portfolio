@@ -85,6 +85,7 @@ export async function httpRequest<TData>(
           method,
           headers,
           body,
+          cache: options.cache ?? (method === 'GET' ? 'no-store' : undefined),
           credentials: 'same-origin',
           signal: options.signal ?? controller.signal,
         });

@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { API_ROUTES, PUBLIC_ROUTES } from '@/constants/routes';
 import { apiClient } from '@/lib/http';
+import { clearServiceWorkerCaches } from '@/hooks/use-service-worker';
 import { formatShortDate } from '@/lib/utils';
 import { useApi, useDebounce } from '@/hooks';
 import {
@@ -117,6 +118,7 @@ export function SectionManager({ sectionKey }: SectionManagerProps) {
         action: 'toggle-visibility',
         visible: nextVisible,
       });
+      await clearServiceWorkerCaches();
       toast({
         variant: 'success',
         title: nextVisible ? 'Visible on public site' : 'Hidden from public site',
@@ -185,6 +187,7 @@ export function SectionManager({ sectionKey }: SectionManagerProps) {
     setBusyAction(true);
     try {
       await apiClient.patch(API_ROUTES.ADMIN_SECTION(config.key), { ids, action });
+      await clearServiceWorkerCaches();
       toast({
         variant: 'success',
         title: `Completed "${action}" on ${ids.length} item(s)`,

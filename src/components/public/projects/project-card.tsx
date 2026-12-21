@@ -2,9 +2,11 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+import { useState } from 'react';
 import { ArrowUpRight, ExternalLink, Github, Sparkles } from 'lucide-react';
 import { PUBLIC_ROUTES } from '@/constants/routes';
-import { cn } from '@/lib/utils';
+import { buildCloudinaryImageUrl, isCloudinaryUrl } from '@/lib/cloudinary-url';
+import { cn, sanitizeUrl } from '@/lib/utils';
 import type { ProjectData } from '@/types/projects';
 
 export interface ProjectCardProps {
@@ -15,6 +17,18 @@ export interface ProjectCardProps {
 export function ProjectCard({ project, className }: ProjectCardProps) {
   const detailHref = PUBLIC_ROUTES.PROJECT_DETAIL(project.slug);
   const visibleStack = project.techStack.slice(0, 4);
+  const rawCover = sanitizeUrl(project.cover?.url);
+  const [coverFallback, setCoverFallback] = useState<{
+    url: string;
+    stage: 'transformed' | 'direct' | 'failed';
+  }>({ url: rawCover, stage: 'transformed' });
+
+  const stage = coverFallback.url === rawCover ? coverFallback.stage : 'transformed';
+  const coverSrc = !rawCover
+    ? ''
+    : stage === 'transformed' && isCloudinaryUrl(rawCover)
+      ? buildCloudinaryImageUrl(rawCover, { width: 900, quality: 'auto', format: 'auto' })
+      : rawCover;
 
   return (
     <article
@@ -24,17 +38,26 @@ export function ProjectCard({ project, className }: ProjectCardProps) {
       )}
     >
       <Link href={detailHref} className="relative block aspect-[16/9] w-full overflow-hidden bg-[var(--bg-elevated)]">
-        {project.cover?.url ? (
+        {coverSrc && stage !== 'failed' ? (
           <Image
-            src={project.cover.url}
-            alt={project.title}
+            key={`${coverSrc}-${stage}`}
+            src={coverSrc}
+            alt={project.cover?.alt || project.title}
             fill
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+            unoptimized={coverSrc.startsWith('http')}
             referrerPolicy="no-referrer"
             className="object-cover transition-transform duration-300 group-hover:scale-105"
+            onError={() =>
+              setCoverFallback({
+                url: rawCover,
+                stage:
+                  stage === 'transformed' && isCloudinaryUrl(rawCover) ? 'direct' : 'failed',
+              })
+            }
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center bg-[var(--bg-elevated)] text-xs text-[var(--text-muted)]">
+          <div className="flex h-full w-full items-center justify-center bg-[var(--bg-elevated)] px-4 text-center text-xs font-medium text-[var(--text-muted)]">
             {project.title}
           </div>
         )}
