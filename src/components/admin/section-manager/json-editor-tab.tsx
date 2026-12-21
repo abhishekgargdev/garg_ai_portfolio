@@ -182,24 +182,26 @@ export function JsonEditorTab({
       </div>
 
       {/* Line-numbered monospace JSON editor */}
-      <div className="flex overflow-hidden rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--bg-canvas)] focus-within:border-[var(--accent-solid)]">
-        <div
-          aria-hidden="true"
-          className="select-none border-r border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 px-2.5 py-3 text-right font-mono text-xs leading-6 text-[var(--text-muted)] tabular-numerals"
-        >
-          {Array.from({ length: lineCount }, (_, idx) => (
-            <div key={idx}>{idx + 1}</div>
-          ))}
+      <div className="max-h-[460px] overflow-y-auto rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--bg-canvas)] focus-within:border-[var(--accent-solid)]">
+        <div className="flex min-h-full items-stretch">
+          <div
+            aria-hidden="true"
+            className="select-none border-r border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 px-2.5 py-3 text-right font-mono text-xs leading-6 text-[var(--text-muted)] tabular-numerals"
+          >
+            {Array.from({ length: lineCount }, (_, idx) => (
+              <div key={idx}>{idx + 1}</div>
+            ))}
+          </div>
+          <textarea
+            value={rawJson}
+            disabled={disabled}
+            onChange={(e) => onRawJsonChange(e.target.value)}
+            rows={lineCount}
+            spellCheck={false}
+            aria-label="JSON payload editor"
+            className="min-h-[432px] w-full resize-none bg-transparent p-3 font-mono text-xs leading-6 text-[var(--text-primary)] focus:outline-none"
+          />
         </div>
-        <textarea
-          value={rawJson}
-          disabled={disabled}
-          onChange={(e) => onRawJsonChange(e.target.value)}
-          rows={Math.min(28, lineCount)}
-          spellCheck={false}
-          aria-label="JSON payload editor"
-          className="w-full resize-y bg-transparent p-3 font-mono text-xs leading-6 text-[var(--text-primary)] focus:outline-none"
-        />
       </div>
 
       {validation.syntaxError && (

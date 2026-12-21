@@ -60,7 +60,11 @@ function buildInitialDraft(
           ? false
           : field.type === 'image-meta'
             ? null
-            : field.type === 'select' || field.type === 'icon'
+            : field.type === 'json'
+              ? /(technologies|promotions|images|skills|metrics|techStack)$/i.test(field.name)
+                ? []
+                : null
+              : field.type === 'select' || field.type === 'icon'
             ? (field.options?.[0]?.value ?? '')
             : '';
   }
@@ -157,7 +161,27 @@ export function SectionEditorDrawer({
   };
 
   const persist = async (targetStatus: 'draft' | 'published') => {
-    const payloadToValidate = { ...draft };
+    let sourceDraft = draft;
+    if (activeTab === 'json') {
+      try {
+        const parsedJson: unknown = JSON.parse(rawJson);
+        if (!parsedJson || typeof parsedJson !== 'object' || Array.isArray(parsedJson)) {
+          toast({ variant: 'error', title: 'JSON must be an object' });
+          return;
+        }
+        sourceDraft = { ...draft, ...(parsedJson as Record<string, unknown>) };
+        setDraft(sourceDraft);
+      } catch (err) {
+        toast({
+          variant: 'error',
+          title: 'Invalid JSON syntax',
+          description: err instanceof Error ? err.message : 'Fix JSON errors before saving.',
+        });
+        return;
+      }
+    }
+
+    const payloadToValidate = { ...sourceDraft };
     delete payloadToValidate.status;
     delete payloadToValidate.visible;
     delete payloadToValidate.order;
@@ -170,7 +194,9 @@ export function SectionEditorDrawer({
         nextErrors[key] = issue.message;
       }
       setFieldErrors(nextErrors);
-      setActiveTab('form');
+      if (activeTab !== 'json') {
+        setActiveTab('form');
+      }
       toast({ variant: 'error', title: 'Please fix highlighted validation errors' });
       return;
     }
@@ -180,8 +206,8 @@ export function SectionEditorDrawer({
       const body = {
         ...(validated.data as Record<string, unknown>),
         status: targetStatus,
-        visible: Boolean(draft.visible ?? true),
-        order: typeof draft.order === 'number' ? draft.order : 0,
+        visible: Boolean(sourceDraft.visible ?? true),
+        order: typeof sourceDraft.order === 'number' ? sourceDraft.order : 0,
       };
 
       if (item) {
@@ -334,6 +360,14 @@ export function SectionEditorDrawer({
               onRawJsonChange={(text) => {
                 setRawJson(text);
                 setDirty(true);
+                try {
+                  const parsed: unknown = JSON.parse(text);
+                  if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+                    setDraft((prev) => ({ ...prev, ...(parsed as Record<string, unknown>) }));
+                  }
+                } catch {
+                  // Allow partial/in-progress typing in the JSON editor without breaking rawJson
+                }
               }}
               onApplyToForm={(parsed) => {
                 setDraft(parsed);

@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { CheckCircle2, Link2, Loader2, Sparkles, XCircle } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { CheckCircle2, Link2, Loader2, Sparkles, Wand2, XCircle } from 'lucide-react';
 import { API_ROUTES } from '@/constants/routes';
 import { apiClient } from '@/lib/http';
 import { slugify } from '@/lib/utils';
@@ -30,6 +30,114 @@ export interface SectionFieldRendererProps {
   itemId?: string;
   error?: string;
   disabled?: boolean;
+}
+
+interface JsonFieldTextareaProps {
+  id: string;
+  value: unknown;
+  onChange: (next: unknown) => void;
+  hasError: boolean;
+  disabled: boolean;
+}
+
+function serializeJsonValue(val: unknown): string {
+  if (typeof val === 'string') return val;
+  if (val === undefined) return '[]';
+  return JSON.stringify(val, null, 2);
+}
+
+function JsonFieldTextarea({
+  id,
+  value,
+  onChange,
+  hasError,
+  disabled,
+}: JsonFieldTextareaProps) {
+  const [text, setText] = useState<string>(() => serializeJsonValue(value));
+  const [syntaxError, setSyntaxError] = useState<string | null>(null);
+  const [isFocused, setIsFocused] = useState(false);
+
+  useEffect(() => {
+    if (isFocused) return;
+    const nextSerialized = serializeJsonValue(value);
+    try {
+      if (typeof value !== 'string') {
+        const currentParsed = JSON.parse(text);
+        if (JSON.stringify(currentParsed) === JSON.stringify(value)) {
+          return;
+        }
+      }
+    } catch {
+      // Fall through to sync external reset
+    }
+    if (nextSerialized !== text) {
+      setText(nextSerialized);
+      setSyntaxError(null);
+    }
+  }, [value, isFocused, text]);
+
+  const handleTextChange = (nextText: string) => {
+    setText(nextText);
+    const trimmed = nextText.trim();
+    if (!trimmed) {
+      setSyntaxError('Enter valid JSON (e.g., [] or {})');
+      onChange(nextText);
+      return;
+    }
+    try {
+      const parsed: unknown = JSON.parse(nextText);
+      setSyntaxError(null);
+      onChange(parsed);
+    } catch (err) {
+      setSyntaxError(err instanceof Error ? err.message : 'Invalid JSON syntax');
+      onChange(nextText);
+    }
+  };
+
+  const handleFormat = () => {
+    try {
+      const parsed: unknown = JSON.parse(text);
+      const formatted = JSON.stringify(parsed, null, 2);
+      setText(formatted);
+      setSyntaxError(null);
+      onChange(parsed);
+    } catch (err) {
+      setSyntaxError(err instanceof Error ? err.message : 'Invalid JSON syntax');
+    }
+  };
+
+  return (
+    <div className="space-y-1.5">
+      <Textarea
+        id={id}
+        rows={6}
+        value={text}
+        spellCheck={false}
+        onFocus={() => setIsFocused(true)}
+        onBlur={() => setIsFocused(false)}
+        onChange={(e) => handleTextChange(e.target.value)}
+        hasError={hasError || Boolean(syntaxError)}
+        disabled={disabled}
+        className="font-mono text-xs leading-relaxed"
+      />
+      <div className="flex items-center justify-between gap-2">
+        {syntaxError ? (
+          <p className="text-xs text-[var(--status-danger)]">JSON error: {syntaxError}</p>
+        ) : (
+          <span className="text-[11px] text-[var(--text-muted)]">Valid JSON</span>
+        )}
+        <button
+          type="button"
+          disabled={disabled || Boolean(syntaxError)}
+          onClick={handleFormat}
+          className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] disabled:opacity-40 cursor-pointer"
+        >
+          <Wand2 className="h-3 w-3" aria-hidden="true" />
+          <span>Format</span>
+        </button>
+      </div>
+    </div>
+  );
 }
 
 export function SectionFieldRenderer({
@@ -235,17 +343,10 @@ export function SectionFieldRenderer({
           disabled={disabled}
         />
       ) : field.type === 'json' ? (
-        <Textarea
+        <JsonFieldTextarea
           id={fieldId}
-          rows={6}
-          value={typeof value === 'string' ? value : JSON.stringify(value ?? {}, null, 2)}
-          onChange={(e) => {
-            try {
-              onChange(JSON.parse(e.target.value));
-            } catch {
-              onChange(e.target.value);
-            }
-          }}
+          value={value}
+          onChange={(next) => onChange(next)}
           hasError={Boolean(error)}
           disabled={disabled}
         />
