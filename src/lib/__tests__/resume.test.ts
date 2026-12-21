@@ -116,6 +116,7 @@ const SAMPLE_CONTENT: ResumeSelectedContent = {
       startDate: '2017-08',
       endDate: '2021-05',
       grade: '8.7 CGPA',
+      honors: ['Ranked top 5% in Computer Science cohort'],
       selected: true,
     },
   ],
@@ -128,6 +129,17 @@ const SAMPLE_CONTENT: ResumeSelectedContent = {
       credentialUrl: 'https://aws.amazon.com/verification',
       selected: true,
       relevanceScore: 80,
+    },
+  ],
+  achievements: [
+    {
+      id: 'ach-1',
+      title: 'Outstanding Achiever Award',
+      description: 'Recognized for shipping resilient production microservices.',
+      metric: 'Q2 2024',
+      date: '2024-06-30',
+      selected: true,
+      relevanceScore: 92,
     },
   ],
   matchedKeywords: ['TypeScript', 'Next.js', 'Node.js', 'RAG', 'MongoDB'],
@@ -258,8 +270,11 @@ test('real @react-pdf/renderer PDF, DOCX, and TXT exporters produce ATS-verified
 
   const extracted = extractTextFromPdfBuffer(pdfBuffer);
   assert.ok(extracted.text.length > 200, 'Expected substantial extracted text from real PDF');
-  assert.match(extracted.text, /Abhishek Garg/);
+  assert.match(extracted.text, /Abhishek Garg/i);
   assert.match(extracted.text, /Acme AI Labs/);
+  assert.match(extracted.text, /KEY PROJECTS/i);
+  assert.match(extracted.text, /ACHIEVEMENTS & AWARDS/i);
+  assert.doesNotMatch(extracted.text, /INDEPENDENT PROJECTS/i);
 
   const report = runAtsCheck({
     pdfBuffer,
@@ -335,6 +350,8 @@ test('getPublicResumeDocumentData returns clean client-renderable payload withou
     assert.ok(payload.content.header.fullName.length > 0);
     assert.ok(payload.style.sectionOrder.length > 0);
     assert.equal(payload.country, 'india');
+    assert.equal(payload.style.sectionOrder.includes('achievements'), true);
+    assert.equal(getCountryRule(payload.country).sectionHeadings.projects, 'Key Projects');
     assert.match(payload.filename, /\.pdf$/i);
   } finally {
     if (prevUri !== undefined) process.env.MONGODB_URI = prevUri;

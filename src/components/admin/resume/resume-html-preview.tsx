@@ -46,13 +46,18 @@ export function ResumeHtmlPreview({
   const pageMinHeightPx = rule.pageSize === 'LETTER' ? 1056 : 1123;
   const scale = zoomPct / 100;
 
-  const contactItems: string[] = [];
-  if (content.header.location) contactItems.push(content.header.location);
-  if (content.header.phone) contactItems.push(content.header.phone);
-  if (content.header.email) contactItems.push(content.header.email);
-  if (content.header.linkedinUrl) contactItems.push(cleanDisplayUrl(content.header.linkedinUrl));
-  if (content.header.githubUrl) contactItems.push(cleanDisplayUrl(content.header.githubUrl));
-  if (content.header.portfolioUrl) contactItems.push(cleanDisplayUrl(content.header.portfolioUrl));
+  const contactItems = Array.from(
+    new Set(
+      [
+        content.header.location,
+        content.header.phone,
+        content.header.email,
+        content.header.portfolioUrl ? cleanDisplayUrl(content.header.portfolioUrl) : '',
+        content.header.linkedinUrl ? cleanDisplayUrl(content.header.linkedinUrl) : '',
+        content.header.githubUrl ? cleanDisplayUrl(content.header.githubUrl) : '',
+      ].filter(Boolean),
+    ),
+  );
 
   const extraRegionalMeta: string[] = [];
   if (country === 'uae_gulf') {
@@ -69,6 +74,7 @@ export function ResumeHtmlPreview({
   const selectedSkills = content.skills.filter((s) => s.selected && s.items.length > 0);
   const selectedEducation = content.education.filter((e) => e.selected);
   const selectedCertifications = content.certifications.filter((c) => c.selected);
+  const selectedAchievements = (content.achievements ?? []).filter((a) => a.selected);
 
   const renderSection = (key: ResumeSectionKey) => {
     const heading = rule.sectionHeadings[key];
@@ -77,8 +83,8 @@ export function ResumeHtmlPreview({
         className="mb-1.5 border-b pb-0.5 font-bold uppercase tracking-wider"
         style={{
           fontSize: ptToPx(fontScale.heading),
-          color: templateMeta.accentHex,
-          borderColor: style.templateKey === 'modern' ? templateMeta.accentHex : '#D1D5DB',
+          color: style.templateKey === 'modern' ? templateMeta.accentHex : '#111827',
+          borderColor: style.templateKey === 'modern' ? templateMeta.accentHex : '#374151',
         }}
       >
         {heading}
@@ -102,6 +108,7 @@ export function ResumeHtmlPreview({
             {selectedExperiences.map((exp) => {
               const dates = `${formatResumeDate(exp.startDate, rule.dateFormat)} – ${formatResumeDate(exp.endDate, rule.dateFormat)}`;
               const activeBullets = exp.bullets.filter((b) => b.selected);
+              const companyLine = [exp.company, exp.location].filter(Boolean).join(' · ');
               return (
                 <div key={exp.id}>
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -109,15 +116,23 @@ export function ResumeHtmlPreview({
                       className="font-bold text-slate-900"
                       style={{ fontSize: ptToPx(fontScale.subheading) }}
                     >
-                      {exp.role} | {exp.company}
+                      {exp.role}
                     </span>
                     <span
-                      className="text-slate-600"
+                      className="font-semibold text-slate-800"
                       style={{ fontSize: ptToPx(fontScale.meta) }}
                     >
-                      {exp.location ? `${exp.location} | ${dates}` : dates}
+                      {dates}
                     </span>
                   </div>
+                  {companyLine && (
+                    <p
+                      className="italic text-slate-600"
+                      style={{ fontSize: ptToPx(fontScale.meta) }}
+                    >
+                      {companyLine}
+                    </p>
+                  )}
                   {activeBullets.length > 0 && (
                     <ul className="mt-1 space-y-0.5 pl-4">
                       {activeBullets.map((b) => (
@@ -144,23 +159,11 @@ export function ResumeHtmlPreview({
               const activeBullets = proj.bullets.filter((b) => b.selected);
               return (
                 <div key={proj.id}>
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <span
-                      className="font-bold text-slate-900"
-                      style={{ fontSize: ptToPx(fontScale.subheading) }}
-                    >
-                      {proj.title}
-                      {proj.techStack.length > 0 ? ` — ${proj.techStack.join(', ')}` : ''}
-                    </span>
-                    {proj.url && (
-                      <span
-                        className="text-slate-600"
-                        style={{ fontSize: ptToPx(fontScale.meta) }}
-                      >
-                        {cleanDisplayUrl(proj.url)}
-                      </span>
-                    )}
-                  </div>
+                  <p className="text-slate-800">
+                    <span className="font-bold text-slate-900">{proj.title}</span>
+                    {proj.techStack.length > 0 ? ` | ${proj.techStack.join(', ')}` : ''}
+                    {proj.url ? ` (${cleanDisplayUrl(proj.url)})` : ''}
+                  </p>
                   {activeBullets.length > 0 && (
                     <ul className="mt-1 space-y-0.5 pl-4">
                       {activeBullets.map((b) => (
@@ -182,14 +185,14 @@ export function ResumeHtmlPreview({
       return (
         <section key={key} className={isCompact ? 'mb-2.5' : 'mb-3.5'}>
           {headingNode}
-          <div className="space-y-0.5">
+          <ul className="space-y-0.5 pl-4">
             {selectedSkills.map((group) => (
-              <p key={group.id} className="text-slate-800">
+              <li key={group.id} className="list-disc text-slate-800">
                 <span className="font-bold text-slate-900">{group.category}: </span>
                 {group.items.join(', ')}
-              </p>
+              </li>
             ))}
-          </div>
+          </ul>
         </section>
       );
     }
@@ -198,7 +201,7 @@ export function ResumeHtmlPreview({
       return (
         <section key={key} className={isCompact ? 'mb-2.5' : 'mb-3.5'}>
           {headingNode}
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             {selectedEducation.map((edu) => {
               const dates = [
                 edu.startDate ? formatResumeDate(edu.startDate, rule.dateFormat) : '',
@@ -206,20 +209,35 @@ export function ResumeHtmlPreview({
               ]
                 .filter(Boolean)
                 .join(' – ');
+              const honors = (edu.honors ?? []).filter((h) => h.trim());
+              const subLine = [edu.institution, edu.grade].filter(Boolean).join(' · ');
               return (
-                <div key={edu.id} className="flex flex-wrap items-baseline justify-between gap-2">
-                  <span className="text-slate-900">
-                    <span className="font-bold">{edu.degree}</span>
-                    {edu.field ? ` in ${edu.field}` : ''} — {edu.institution}
-                    {edu.grade ? ` (${edu.grade})` : ''}
-                  </span>
-                  {dates && (
-                    <span
-                      className="text-slate-600"
-                      style={{ fontSize: ptToPx(fontScale.meta) }}
-                    >
-                      {dates}
+                <div key={edu.id}>
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <span className="font-bold text-slate-900">
+                      {edu.degree}
+                      {edu.field ? ` in ${edu.field}` : ''}
                     </span>
+                    {dates && (
+                      <span
+                        className="font-semibold text-slate-800"
+                        style={{ fontSize: ptToPx(fontScale.meta) }}
+                      >
+                        {dates}
+                      </span>
+                    )}
+                  </div>
+                  <p className="italic text-slate-600" style={{ fontSize: ptToPx(fontScale.meta) }}>
+                    {subLine}
+                  </p>
+                  {honors.length > 0 && (
+                    <ul className="mt-1 space-y-0.5 pl-4">
+                      {honors.map((h, idx) => (
+                        <li key={`${edu.id}-h-${idx}`} className="list-disc text-slate-800">
+                          {h}
+                        </li>
+                      ))}
+                    </ul>
                   )}
                 </div>
               );
@@ -233,24 +251,32 @@ export function ResumeHtmlPreview({
       return (
         <section key={key} className={isCompact ? 'mb-2.5' : 'mb-3.5'}>
           {headingNode}
-          <div className="space-y-1">
+          <ul className="space-y-0.5 pl-4">
             {selectedCertifications.map((cert) => (
-              <div key={cert.id} className="flex flex-wrap items-baseline justify-between gap-2">
-                <span className="text-slate-800">
-                  <span className="font-bold text-slate-900">{cert.title}</span> — {cert.issuer}
-                  {cert.credentialUrl ? ` (${cleanDisplayUrl(cert.credentialUrl)})` : ''}
-                </span>
-                {cert.issueDate && (
-                  <span
-                    className="text-slate-600"
-                    style={{ fontSize: ptToPx(fontScale.meta) }}
-                  >
-                    {formatResumeDate(cert.issueDate, rule.dateFormat)}
-                  </span>
-                )}
-              </div>
+              <li key={cert.id} className="list-disc text-slate-800">
+                {cert.title} — {cert.issuer}
+                {cert.issueDate
+                  ? ` (${formatResumeDate(cert.issueDate, rule.dateFormat)})`
+                  : ''}
+              </li>
             ))}
-          </div>
+          </ul>
+        </section>
+      );
+    }
+
+    if (key === 'achievements' && selectedAchievements.length > 0) {
+      return (
+        <section key={key} className={isCompact ? 'mb-2.5' : 'mb-3.5'}>
+          {headingNode}
+          <ul className="space-y-0.5 pl-4">
+            {selectedAchievements.map((ach) => (
+              <li key={ach.id} className="list-disc text-slate-800">
+                <span className="font-bold text-slate-900">{ach.title}</span>
+                {ach.description ? ` — ${ach.description}` : ''}
+              </li>
+            ))}
+          </ul>
         </section>
       );
     }
@@ -293,16 +319,11 @@ export function ResumeHtmlPreview({
             transform: `scale(${scale})`,
           }}
         >
-          <header
-            className="mb-3.5 border-b pb-2.5"
-            style={{
-              borderColor: style.templateKey === 'modern' ? templateMeta.accentHex : '#111827',
-            }}
-          >
+          <header className="mb-4 text-center">
             <h1
-              className="font-bold tracking-tight"
+              className="font-bold uppercase tracking-wide"
               style={{
-                fontSize: ptToPx(fontScale.name),
+                fontSize: ptToPx(fontScale.name + 1),
                 color: style.templateKey === 'modern' ? templateMeta.accentHex : '#111827',
               }}
             >
@@ -310,7 +331,7 @@ export function ResumeHtmlPreview({
             </h1>
             {content.header.headline && (
               <p
-                className="mt-0.5 font-medium text-slate-700"
+                className="mt-1 text-slate-700"
                 style={{ fontSize: ptToPx(fontScale.subheading) }}
               >
                 {content.header.headline}
@@ -318,7 +339,7 @@ export function ResumeHtmlPreview({
             )}
             {contactItems.length > 0 && (
               <p
-                className="mt-1 text-slate-700"
+                className="mt-1 text-slate-600"
                 style={{ fontSize: ptToPx(fontScale.meta) }}
               >
                 {contactItems.join('  |  ')}

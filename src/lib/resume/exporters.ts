@@ -323,12 +323,33 @@ export async function renderResumeDocxBuffer(
           new Paragraph({
             children: [
               new TextRun({
-                text: `- ${cert.title} — ${cert.issuer}${issued}`,
+                text: `• ${cert.title} — ${cert.issuer}${issued}`,
                 size: 20,
                 font: 'Calibri',
               }),
             ],
             spacing: { after: 40 },
+          }),
+        );
+      }
+    }
+
+    if (key === 'achievements') {
+      const items = (content.achievements ?? []).filter((a) => a.selected);
+      if (items.length === 0) return;
+      pushHeading(heading);
+      for (const ach of items) {
+        children.push(
+          new Paragraph({
+            children: [
+              new TextRun({ text: '• ', size: 20, font: 'Calibri' }),
+              new TextRun({ text: ach.title, bold: true, size: 20, font: 'Calibri' }),
+              ...(ach.description
+                ? [new TextRun({ text: ` — ${ach.description}`, size: 20, font: 'Calibri' })]
+                : []),
+            ],
+            spacing: { after: 40 },
+            indent: { left: 240, hanging: 140 },
           }),
         );
       }
@@ -489,6 +510,14 @@ export function renderResumePlainText(
           ? ` (${formatResumeDate(cert.issueDate, rule.dateFormat)})`
           : '';
         lines.push(`- ${cert.title} — ${cert.issuer}${issued}`);
+      }
+      lines.push('');
+    } else if (key === 'achievements') {
+      const items = (content.achievements ?? []).filter((a) => a.selected);
+      if (items.length === 0) continue;
+      lines.push(heading, '-'.repeat(heading.length));
+      for (const ach of items) {
+        lines.push(`- ${ach.title}${ach.description ? ` — ${ach.description}` : ''}`);
       }
       lines.push('');
     } else if (

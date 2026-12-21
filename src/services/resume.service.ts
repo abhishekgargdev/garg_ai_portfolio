@@ -49,6 +49,7 @@ import type {
   JdAnalyzeInput,
   JdEvidenceSuggestion,
   RenderResumeInput,
+  ResumeAchievementItem,
   ResumeBulletItem,
   ResumeCertificationItem,
   ResumeEducationItem,
@@ -332,6 +333,29 @@ function findSocialUrl(profile: ProfileData, platformKey: string): string {
   return found?.url ?? '';
 }
 
+function extractEducationHonors(description: string | undefined): string[] {
+  if (!description || !description.trim()) return [];
+  const sentences = description
+    .split(/(?<=[.!?])\s+|\n+/)
+    .map((s) => s.trim().replace(/^[-•*]\s*/, '').replace(/\.$/, ''))
+    .filter((s) => s.length >= 10);
+  if (sentences.length > 1 && /^completed (postgraduate|undergraduate|senior secondary)/i.test(sentences[0])) {
+    return sentences.slice(1, 4);
+  }
+  return sentences.slice(0, 3);
+}
+
+function trimSummaryAtBoundary(raw: string, maxLen = 1150): string {
+  const normalized = raw.replace(/\s+/g, ' ').trim();
+  if (normalized.length <= maxLen) return normalized;
+  const slice = normalized.slice(0, maxLen);
+  const lastPeriod = slice.lastIndexOf('.');
+  if (lastPeriod > maxLen * 0.55) {
+    return slice.slice(0, lastPeriod + 1).trim();
+  }
+  return slice.trim();
+}
+
 function isCloudinaryConfigured(): boolean {
   const env = getEnv();
   return Boolean(
@@ -532,7 +556,7 @@ Return JSON with keys:
           title: proj.title,
           tagline: proj.tagline,
           url: proj.projectUrl || proj.repoUrl || '',
-          techStack: techNames.slice(0, 8),
+          techStack: techNames.slice(0, 14),
           bullets,
           selected: true,
           relevanceScore,
@@ -541,7 +565,7 @@ Return JSON with keys:
       .sort((a, b) => b.relevanceScore - a.relevanceScore)
       .map((proj, idx) => ({
         ...proj,
-        selected: isOnePage ? idx < 2 : idx < 4,
+        selected: isOnePage ? idx < 2 : idx < 6,
       }));
 
     // 3. Score and rank skills
@@ -573,7 +597,10 @@ Return JSON with keys:
       startDate: edu.start,
       endDate: edu.end,
       grade: edu.grade || '',
-      selected: true,
+      honors: extractEducationHonors(edu.description),
+      selected: !/senior secondary|secondary school|high school|class\s*(x|xii)\b|matric/i.test(
+        edu.degree,
+      ),
     }));
 
     // 5. Certifications
@@ -593,7 +620,24 @@ Return JSON with keys:
       .sort((a, b) => b.relevanceScore - a.relevanceScore)
       .map((c, idx) => ({
         ...c,
-        selected: isOnePage ? idx < 2 : idx < 4,
+        selected: isOnePage ? idx < 3 : idx < 12,
+      }));
+
+    // 5b. Achievements & Awards
+    const achievements: ResumeAchievementItem[] = evidence.achievements
+      .map((ach) => ({
+        id: ach.id,
+        title: ach.title,
+        description: ach.description,
+        metric: ach.metric ? `${ach.metric.value} ${ach.metric.label}`.trim() : '',
+        date: ach.date,
+        selected: true,
+        relevanceScore: scoreTextRelevance(`${ach.title} ${ach.description}`, targetTerms),
+      }))
+      .sort((a, b) => b.relevanceScore - a.relevanceScore)
+      .map((a, idx) => ({
+        ...a,
+        selected: isOnePage ? idx < 3 : idx < 8,
       }));
 
     // 6. Verified matched keywords ONLY (never add missing skills!)
@@ -617,10 +661,12 @@ Return JSON with keys:
     ).slice(0, 20);
 
     // Default summary before optional AI tailoring
-    let summary = `${input.target.targetJobTitle} with ${input.target.yearsOfExperience}+ years of experience building production full-stack applications and LLM-powered systems. ${evidence.about.summary}`
-      .replace(/\s+/g, ' ')
-      .trim()
-      .slice(0, 480);
+    const aboutSummary = evidence.about.summary.replace(/\s+/g, ' ').trim();
+    const rawSummary =
+      aboutSummary.length >= 220 || /\bexperience\b/i.test(aboutSummary.slice(0, 120))
+        ? aboutSummary
+        : `${input.target.targetJobTitle} with ${input.target.yearsOfExperience}+ years of experience building production full-stack applications and LLM-powered systems. ${aboutSummary}`;
+    let summary = trimSummaryAtBoundary(rawSummary, 1150);
 
     // 7. Optional AI rewriting of summary (3 lines) and selected bullets
     if (input.rewriteWithAi) {
@@ -705,13 +751,21 @@ HARD FACTUAL RULES:
       }
     }
 
+    const generalHeadline =
+      evidence.profile.roles.length >= 2
+        ? evidence.profile.roles.join(' | ')
+        : evidence.profile.headline || input.target.targetJobTitle;
+
     return {
       header: {
         fullName: evidence.profile.fullName,
-        headline: input.target.targetJobTitle || evidence.profile.headline,
-        email: env.ADMIN_EMAIL || 'abhishekgarg959@gmail.com',
+        headline:
+          input.target.mode === 'general'
+            ? generalHeadline
+            : input.target.targetJobTitle || evidence.profile.headline,
+        email: env.ADMIN_EMAIL || 'abhishekgargdev959@gmail.com',
         phone: '+91-8708292063',
-        location: evidence.about.location || 'Kaithal, Haryana, India (Working in Pune · Open to Relocation)',
+        location: evidence.about.location || 'Pune, Maharashtra, India (Open to Relocation)',
         linkedinUrl: findSocialUrl(evidence.profile, 'linkedin'),
         githubUrl: findSocialUrl(evidence.profile, 'github'),
         portfolioUrl:
@@ -728,6 +782,7 @@ HARD FACTUAL RULES:
       skills,
       education,
       certifications,
+      achievements,
       matchedKeywords: verifiedMatchedKeywords,
     };
   },

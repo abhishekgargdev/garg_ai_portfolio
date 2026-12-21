@@ -101,6 +101,7 @@ export const resumeEducationItemSchema = z.object({
   startDate: z.string().trim().max(40).optional().default(''),
   endDate: z.string().trim().max(40).nullable().default(null),
   grade: z.string().trim().max(60).optional().default(''),
+  honors: z.array(z.string().trim().min(1).max(300)).optional().default([]),
   selected: z.boolean().default(true),
 });
 
@@ -110,6 +111,16 @@ export const resumeCertificationItemSchema = z.object({
   issuer: z.string().trim().min(1).max(120),
   issueDate: z.string().trim().max(40).optional().default(''),
   credentialUrl: z.string().trim().max(300).optional().default(''),
+  selected: z.boolean().default(true),
+  relevanceScore: z.number().min(0).max(100).default(50),
+});
+
+export const resumeAchievementItemSchema = z.object({
+  id: z.string().trim().min(1).max(120),
+  title: z.string().trim().min(1).max(160),
+  description: z.string().trim().max(500).optional().default(''),
+  metric: z.string().trim().max(80).optional().default(''),
+  date: z.string().trim().max(40).optional().default(''),
   selected: z.boolean().default(true),
   relevanceScore: z.number().min(0).max(100).default(50),
 });
@@ -138,6 +149,7 @@ export const resumeSelectedContentSchema = z.object({
   skills: z.array(resumeSkillGroupSchema).default([]),
   education: z.array(resumeEducationItemSchema).default([]),
   certifications: z.array(resumeCertificationItemSchema).default([]),
+  achievements: z.array(resumeAchievementItemSchema).optional().default([]),
   matchedKeywords: z.array(z.string().trim().min(1).max(80)).max(35).default([]),
 });
 

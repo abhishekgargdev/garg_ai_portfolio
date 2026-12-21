@@ -10,6 +10,7 @@ import type {
   jdAnalyzeInputSchema,
   jdEvidenceSuggestionSchema,
   renderResumeInputSchema,
+  resumeAchievementItemSchema,
   resumeBulletItemSchema,
   resumeCertificationItemSchema,
   resumeEducationItemSchema,
@@ -33,6 +34,7 @@ export type ResumeProjectItem = z.infer<typeof resumeProjectItemSchema>;
 export type ResumeSkillGroup = z.infer<typeof resumeSkillGroupSchema>;
 export type ResumeEducationItem = z.infer<typeof resumeEducationItemSchema>;
 export type ResumeCertificationItem = z.infer<typeof resumeCertificationItemSchema>;
+export type ResumeAchievementItem = z.infer<typeof resumeAchievementItemSchema>;
 export type ResumePersonalHeader = z.infer<typeof resumePersonalHeaderSchema>;
 export type ResumeSelectedContent = z.infer<typeof resumeSelectedContentSchema>;
 export type ResumeStyleConfig = z.infer<typeof resumeStyleConfigSchema>;

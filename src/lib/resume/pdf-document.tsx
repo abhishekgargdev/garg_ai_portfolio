@@ -66,49 +66,52 @@ export function ResumePdfDocument({
       paddingRight: marginPt,
     },
     headerBlock: {
-      marginBottom: isCompact ? 8 : 12,
-      borderBottomWidth: isModern ? 1.5 : 1,
-      borderBottomColor: isModern ? accentColor : '#111827',
-      paddingBottom: isCompact ? 6 : 8,
+      marginBottom: isCompact ? 10 : 14,
+      alignItems: 'center',
     },
     name: {
       fontFamily: 'Helvetica-Bold',
-      fontSize: scale.name,
-      color: isModern ? accentColor : '#0F172A',
-      marginBottom: 3,
-      letterSpacing: 0.3,
+      fontSize: scale.name + 1,
+      color: isModern ? accentColor : '#111827',
+      textTransform: 'uppercase',
+      textAlign: 'center',
+      marginBottom: 4,
+      letterSpacing: 0.6,
     },
     headline: {
-      fontFamily: 'Helvetica-Bold',
+      fontFamily: 'Helvetica',
       fontSize: scale.subheading,
-      color: '#334155',
-      marginBottom: 4,
+      color: '#374151',
+      textAlign: 'center',
+      marginBottom: 3,
     },
     contactLine: {
       fontSize: scale.meta,
-      color: '#374151',
+      color: '#4B5563',
+      textAlign: 'center',
       marginBottom: 2,
     },
     section: {
-      marginBottom: isCompact ? 7 : 10,
+      marginBottom: isCompact ? 8 : 11,
     },
     sectionHeading: {
       fontFamily: 'Helvetica-Bold',
       fontSize: scale.heading,
-      color: isModern ? accentColor : '#0F172A',
+      color: isModern ? accentColor : '#111827',
       textTransform: 'uppercase',
-      letterSpacing: 0.8,
-      borderBottomWidth: 0.75,
-      borderBottomColor: isModern ? accentColor : '#CBD5E1',
-      paddingBottom: 2,
-      marginBottom: isCompact ? 4 : 6,
+      letterSpacing: 0.7,
+      borderBottomWidth: 0.85,
+      borderBottomColor: isModern ? accentColor : '#374151',
+      paddingBottom: 2.5,
+      marginBottom: isCompact ? 5 : 7,
     },
     paragraph: {
       fontSize: scale.body,
       color: '#1F2937',
+      textAlign: 'left',
     },
     itemBlock: {
-      marginBottom: isCompact ? 5 : 7,
+      marginBottom: isCompact ? 6 : 8,
     },
     itemRow: {
       flexDirection: 'row',
@@ -119,52 +122,67 @@ export function ResumePdfDocument({
     itemTitle: {
       fontFamily: 'Helvetica-Bold',
       fontSize: scale.subheading,
-      color: '#0F172A',
+      color: '#111827',
+      flex: 1,
+      paddingRight: 10,
     },
     itemDate: {
+      fontFamily: 'Helvetica-Bold',
       fontSize: scale.meta,
-      color: '#475569',
+      color: '#1F2937',
+      flexShrink: 0,
     },
     itemSubtitle: {
+      fontFamily: 'Helvetica-Oblique',
       fontSize: scale.meta,
-      color: '#334155',
+      color: '#4B5563',
+      marginBottom: 3,
+    },
+    projectTitleLine: {
+      fontSize: scale.body,
+      color: '#1F2937',
       marginBottom: 2.5,
     },
-    bulletLine: {
+    bulletRow: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      marginBottom: isCompact ? 2 : 2.5,
+      paddingLeft: 4,
+    },
+    bulletSymbol: {
+      width: 10,
       fontSize: scale.body,
       color: '#1F2937',
-      marginBottom: isCompact ? 1.5 : 2.5,
-      paddingLeft: 8,
-      textIndent: -8,
     },
-    skillRow: {
+    bulletBody: {
+      flex: 1,
       fontSize: scale.body,
       color: '#1F2937',
-      marginBottom: isCompact ? 2 : 3,
     },
-    skillLabel: {
+    boldText: {
       fontFamily: 'Helvetica-Bold',
-      color: '#0F172A',
+      color: '#111827',
     },
     refereesBlock: {
       marginTop: 6,
       fontSize: scale.meta,
-      color: '#475569',
+      color: '#4B5563',
     },
   });
 
   const locationDisplay = formatLocationForCountry(content.header.location, country);
-  const contactPrimaryParts = [
-    locationDisplay,
-    content.header.phone.trim(),
-    content.header.email.trim(),
-  ].filter(Boolean);
-
-  const contactLinkParts = [
-    content.header.linkedinUrl ? `LinkedIn: ${cleanDisplayUrl(content.header.linkedinUrl)}` : '',
-    content.header.githubUrl ? `GitHub: ${cleanDisplayUrl(content.header.githubUrl)}` : '',
-    content.header.portfolioUrl ? `Portfolio: ${cleanDisplayUrl(content.header.portfolioUrl)}` : '',
-  ].filter(Boolean);
+  const contactParts = Array.from(
+    new Set(
+      [
+        locationDisplay,
+        content.header.phone.trim(),
+        content.header.email.trim(),
+        cleanDisplayUrl(content.header.portfolioUrl),
+        cleanDisplayUrl(content.header.linkedinUrl),
+        cleanDisplayUrl(content.header.githubUrl),
+      ].filter(Boolean),
+    ),
+  );
 
   const uaeExtraParts =
     country === 'uae_gulf'
@@ -173,6 +191,13 @@ export function ResumePdfDocument({
           content.header.visaStatus ? `Visa Status: ${content.header.visaStatus}` : '',
         ].filter(Boolean)
       : [];
+
+  const renderBullet = (key: string, node: React.ReactNode) => (
+    <View key={key} style={styles.bulletRow}>
+      <Text style={styles.bulletSymbol}>•</Text>
+      <Text style={styles.bulletBody}>{node}</Text>
+    </View>
+  );
 
   const renderSection = (key: ResumeSectionKey): React.ReactNode => {
     const heading = countryRule.sectionHeadings[key];
@@ -197,22 +222,17 @@ export function ResumePdfDocument({
             const startFmt = formatResumeDate(exp.startDate, countryRule.dateFormat);
             const endFmt = formatResumeDate(exp.endDate, countryRule.dateFormat);
             const visibleBullets = exp.bullets.filter((b) => b.selected && b.text.trim());
+            const companyLine = [exp.company, exp.location].filter(Boolean).join(' · ');
             return (
               <View key={exp.id} style={styles.itemBlock}>
                 <View style={styles.itemRow}>
-                  <Text style={styles.itemTitle}>
-                    {exp.role} — {exp.company}
-                  </Text>
+                  <Text style={styles.itemTitle}>{exp.role}</Text>
                   <Text style={styles.itemDate}>
-                    {startFmt} - {endFmt}
+                    {startFmt} – {endFmt}
                   </Text>
                 </View>
-                {exp.location ? <Text style={styles.itemSubtitle}>{exp.location}</Text> : null}
-                {visibleBullets.map((b) => (
-                  <Text key={b.id} style={styles.bulletLine}>
-                    - {b.text.trim()}
-                  </Text>
-                ))}
+                {companyLine ? <Text style={styles.itemSubtitle}>{companyLine}</Text> : null}
+                {visibleBullets.map((b) => renderBullet(b.id, b.text.trim()))}
               </View>
             );
           })}
@@ -231,20 +251,12 @@ export function ResumePdfDocument({
             const urlText = cleanDisplayUrl(proj.url);
             return (
               <View key={proj.id} style={styles.itemBlock}>
-                <View style={styles.itemRow}>
-                  <Text style={styles.itemTitle}>{proj.title}</Text>
-                  {urlText ? <Text style={styles.itemDate}>{urlText}</Text> : null}
-                </View>
-                {proj.techStack.length > 0 ? (
-                  <Text style={styles.itemSubtitle}>
-                    Stack: {proj.techStack.join(', ')}
-                  </Text>
-                ) : null}
-                {visibleBullets.map((b) => (
-                  <Text key={b.id} style={styles.bulletLine}>
-                    - {b.text.trim()}
-                  </Text>
-                ))}
+                <Text style={styles.projectTitleLine}>
+                  <Text style={styles.boldText}>{proj.title}</Text>
+                  {proj.techStack.length > 0 ? ` | ${proj.techStack.join(', ')}` : ''}
+                  {urlText ? `  (${urlText})` : ''}
+                </Text>
+                {visibleBullets.map((b) => renderBullet(b.id, b.text.trim()))}
               </View>
             );
           })}
@@ -258,12 +270,15 @@ export function ResumePdfDocument({
       return (
         <View key={key} style={styles.section}>
           <Text style={styles.sectionHeading}>{heading}</Text>
-          {selectedSkills.map((group) => (
-            <Text key={group.id} style={styles.skillRow}>
-              <Text style={styles.skillLabel}>{group.category}: </Text>
-              {group.items.join(', ')}
-            </Text>
-          ))}
+          {selectedSkills.map((group) =>
+            renderBullet(
+              group.id,
+              <>
+                <Text style={styles.boldText}>{group.category}: </Text>
+                {group.items.join(', ')}
+              </>,
+            ),
+          )}
         </View>
       );
     }
@@ -280,7 +295,9 @@ export function ResumePdfDocument({
               edu.endDate ? formatResumeDate(edu.endDate, countryRule.dateFormat) : '',
             ]
               .filter(Boolean)
-              .join(' - ');
+              .join(' – ');
+            const honors = (edu.honors ?? []).filter((h) => h.trim());
+            const subLine = [edu.institution, edu.grade].filter(Boolean).join(' · ');
             return (
               <View key={edu.id} style={styles.itemBlock}>
                 <View style={styles.itemRow}>
@@ -290,10 +307,8 @@ export function ResumePdfDocument({
                   </Text>
                   {dateRange ? <Text style={styles.itemDate}>{dateRange}</Text> : null}
                 </View>
-                <Text style={styles.itemSubtitle}>
-                  {edu.institution}
-                  {edu.grade ? ` | ${edu.grade}` : ''}
-                </Text>
+                <Text style={styles.itemSubtitle}>{subLine}</Text>
+                {honors.map((h, idx) => renderBullet(`${edu.id}-h-${idx}`, h.trim()))}
               </View>
             );
           })}
@@ -311,13 +326,30 @@ export function ResumePdfDocument({
             const issueFmt = cert.issueDate
               ? formatResumeDate(cert.issueDate, countryRule.dateFormat)
               : '';
-            return (
-              <Text key={cert.id} style={styles.bulletLine}>
-                - {cert.title} — {cert.issuer}
-                {issueFmt ? ` (${issueFmt})` : ''}
-              </Text>
+            return renderBullet(
+              cert.id,
+              `${cert.title} — ${cert.issuer}${issueFmt ? ` (${issueFmt})` : ''}`,
             );
           })}
+        </View>
+      );
+    }
+
+    if (key === 'achievements') {
+      const selectedAchievements = (content.achievements ?? []).filter((a) => a.selected);
+      if (selectedAchievements.length === 0) return null;
+      return (
+        <View key={key} style={styles.section}>
+          <Text style={styles.sectionHeading}>{heading}</Text>
+          {selectedAchievements.map((ach) =>
+            renderBullet(
+              ach.id,
+              <>
+                <Text style={styles.boldText}>{ach.title}</Text>
+                {ach.description ? ` — ${ach.description}` : ''}
+              </>,
+            ),
+          )}
         </View>
       );
     }
@@ -348,14 +380,11 @@ export function ResumePdfDocument({
           {content.header.headline ? (
             <Text style={styles.headline}>{content.header.headline}</Text>
           ) : null}
-          {contactPrimaryParts.length > 0 ? (
-            <Text style={styles.contactLine}>{contactPrimaryParts.join(' | ')}</Text>
-          ) : null}
-          {contactLinkParts.length > 0 ? (
-            <Text style={styles.contactLine}>{contactLinkParts.join(' | ')}</Text>
+          {contactParts.length > 0 ? (
+            <Text style={styles.contactLine}>{contactParts.join('  |  ')}</Text>
           ) : null}
           {uaeExtraParts.length > 0 ? (
-            <Text style={styles.contactLine}>{uaeExtraParts.join(' | ')}</Text>
+            <Text style={styles.contactLine}>{uaeExtraParts.join('  |  ')}</Text>
           ) : null}
         </View>
 

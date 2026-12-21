@@ -29,6 +29,7 @@ export const RESUME_SECTION_KEYS = [
   'projects',
   'education',
   'certifications',
+  'achievements',
   'keywords',
 ] as const;
 export type ResumeSectionKey = (typeof RESUME_SECTION_KEYS)[number];
@@ -147,10 +148,11 @@ export const MARGIN_PT_MAP: Record<ResumeMarginPreset, number> = {
 
 export const RESUME_DEFAULT_SECTION_ORDER: ResumeSectionKey[] = [
   'summary',
+  'skills',
   'experience',
   'projects',
-  'skills',
   'education',
   'certifications',
+  'achievements',
   'keywords',
 ];

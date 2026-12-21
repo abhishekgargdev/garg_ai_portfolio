@@ -211,6 +211,8 @@ export function runAtsCheck(params: {
       expectedHeadings.push(countryRule.sectionHeadings.education);
     } else if (key === 'certifications' && content.certifications.some((c) => c.selected)) {
       expectedHeadings.push(countryRule.sectionHeadings.certifications);
+    } else if (key === 'achievements' && (content.achievements ?? []).some((a) => a.selected)) {
+      expectedHeadings.push(countryRule.sectionHeadings.achievements);
     } else if (key === 'keywords' && style.showKeywordsSection && content.matchedKeywords.length > 0) {
       expectedHeadings.push(countryRule.sectionHeadings.keywords);
     }
