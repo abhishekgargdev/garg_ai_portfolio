@@ -61,8 +61,15 @@ export function RepeaterField({
     onChange(next);
   };
 
-  const updateItemField = (idx: number, subName: string, nextVal: unknown) => {
-    const next = items.map((row, i) => (i === idx ? { ...row, [subName]: nextVal } : row));
+  const updateItemField = (
+    idx: number,
+    subName: string,
+    nextVal: unknown,
+    extraPatch?: Record<string, unknown>,
+  ) => {
+    const next = items.map((row, i) =>
+      i === idx ? { ...row, [subName]: nextVal, ...(extraPatch ?? {}) } : row,
+    );
     onChange(next);
   };
 
@@ -185,7 +192,24 @@ export function RepeaterField({
                             }}
                             value={row[sub.name]}
                             draft={row}
-                            onChange={(nextVal) => updateItemField(idx, sub.name, nextVal)}
+                            onChange={(nextVal, meta) => {
+                              if (sub.type === 'image' && typeof nextVal === 'string') {
+                                const hasAltField = (field.subFields ?? []).some((f) => f.name === 'alt');
+                                const currentAlt = typeof row.alt === 'string' ? row.alt.trim() : '';
+                                const extra: Record<string, unknown> = {};
+                                if (meta?.publicId !== undefined) {
+                                  extra.publicId = meta.publicId;
+                                } else if (!nextVal.trim() && 'publicId' in row) {
+                                  extra.publicId = '';
+                                }
+                                if (nextVal.trim() && hasAltField && !currentAlt) {
+                                  extra.alt = `Gallery photo #${idx + 1}`;
+                                }
+                                updateItemField(idx, sub.name, nextVal, extra);
+                              } else {
+                                updateItemField(idx, sub.name, nextVal);
+                              }
+                            }}
                             disabled={disabled}
                           />
                         </div>

@@ -81,7 +81,9 @@ export async function invalidateSectionPublicCaches(sectionKey: string): Promise
       keys.add('cache:public:journey');
       break;
     case 'beyond':
+    case 'beyond-the-code':
       keys.add('cache:public:beyond');
+      keys.add(CACHE_KEYS.publicSectionPrefix('beyond-the-code'));
       break;
     case 'experience':
       keys.add(CACHE_KEYS.publicExperience());

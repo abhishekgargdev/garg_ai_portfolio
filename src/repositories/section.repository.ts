@@ -3,6 +3,13 @@ import { connectDB } from '@/lib/db';
 import { escapeRegex } from '@/lib/utils';
 import { AppError } from '@/lib/errors';
 import { buildNextVersionHistory, SectionItemModel, type SectionItemDocument } from '@/models';
+import {
+  syncDomainBulkAction,
+  syncDomainDelete,
+  syncDomainDeleteAll,
+  syncDomainReorder,
+  syncDomainUpsert,
+} from '@/repositories/section-domain-sync';
 import type { ContentStatus, SectionDocumentBase, VersionSnapshot } from '@/types/section';
 
 export interface ListSectionOptions {
@@ -120,7 +127,9 @@ export const sectionRepository = {
       versions: [],
     });
 
-    return serializeDoc(created.toObject() as SectionItemDocument);
+    const createdDoc = serializeDoc(created.toObject() as SectionItemDocument);
+    await syncDomainUpsert(sectionKey, createdDoc);
+    return createdDoc;
   },
 
   async update(
@@ -148,6 +157,8 @@ export const sectionRepository = {
       },
     );
 
+    const previousDoc = serializeDoc(existing.toObject() as SectionItemDocument);
+
     existing.payload = payload;
     if (meta.status !== undefined) existing.status = meta.status;
     if (meta.visible !== undefined) existing.visible = meta.visible;
@@ -156,7 +167,9 @@ export const sectionRepository = {
     existing.versions = nextVersions;
 
     await existing.save();
-    return serializeDoc(existing.toObject() as SectionItemDocument);
+    const updatedDoc = serializeDoc(existing.toObject() as SectionItemDocument);
+    await syncDomainUpsert(sectionKey, updatedDoc, previousDoc);
+    return updatedDoc;
   },
 
   async revertToVersion(
@@ -202,10 +215,12 @@ export const sectionRepository = {
   async delete(sectionKey: string, id: string): Promise<void> {
     assertValidObjectId(id);
     await connectDB();
-    const res = await SectionItemModel.deleteOne({ _id: id, sectionKey });
-    if (res.deletedCount === 0) {
+    const existing = await SectionItemModel.findOne({ _id: id, sectionKey }).lean<SectionItemDocument | null>();
+    if (!existing) {
       throw AppError.notFound('Item not found');
     }
+    await SectionItemModel.deleteOne({ _id: id, sectionKey });
+    await syncDomainDelete(sectionKey, serializeDoc(existing), id);
   },
 
   async bulkUpdate(
@@ -217,8 +232,13 @@ export const sectionRepository = {
     if (validIds.length === 0) return 0;
     await connectDB();
 
+    const targetDocs = (
+      await SectionItemModel.find({ sectionKey, _id: { $in: validIds } }).lean<SectionItemDocument[]>()
+    ).map(serializeDoc);
+
     if (action === 'delete') {
       const res = await SectionItemModel.deleteMany({ sectionKey, _id: { $in: validIds } });
+      await syncDomainBulkAction(sectionKey, targetDocs, action);
       return res.deletedCount;
     }
 
@@ -235,6 +255,7 @@ export const sectionRepository = {
       { sectionKey, _id: { $in: validIds } },
       { $set: updateFields },
     );
+    await syncDomainBulkAction(sectionKey, targetDocs, action);
     return res.modifiedCount;
   },
 
@@ -251,6 +272,15 @@ export const sectionRepository = {
         },
       })),
     );
+
+    const docs = await SectionItemModel.find({ sectionKey, _id: { $in: validIds } }).lean<
+      SectionItemDocument[]
+    >();
+    const byId = new Map(docs.map((doc) => [String(doc._id), serializeDoc(doc)]));
+    const orderedDocs = validIds
+      .map((id) => byId.get(id))
+      .filter((doc): doc is SectionDocumentBase => Boolean(doc));
+    await syncDomainReorder(sectionKey, orderedDocs);
   },
 
   async exportAll(sectionKey: string): Promise<SectionDocumentBase[]> {
@@ -290,6 +320,7 @@ export const sectionRepository = {
   async deleteAll(sectionKey: string): Promise<number> {
     await connectDB();
     const res = await SectionItemModel.deleteMany({ sectionKey });
+    await syncDomainDeleteAll(sectionKey);
     return res.deletedCount;
   },
 

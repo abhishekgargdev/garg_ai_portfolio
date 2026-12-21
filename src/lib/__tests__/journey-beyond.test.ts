@@ -11,6 +11,9 @@ import {
 } from '@/lib/journey-beyond';
 import { beyondItemSchema } from '@/lib/validators/beyond';
 import { journeyItemSchema } from '@/lib/validators/journey';
+import { BeyondItemModel } from '@/models/beyond.model';
+import { JourneyItemModel } from '@/models/journey.model';
+import { syncDomainUpsert } from '@/repositories/section-domain-sync';
 import type { BeyondItemData } from '@/types/beyond';
 import type { JourneyItemData } from '@/types/journey';
 
@@ -116,4 +119,128 @@ test('isSafeHttpUrl allows http/https and rejects javascript/data URIs', () => {
   assert.equal(isSafeHttpUrl(''), false);
 });
 
-process.stdout.write(`journey-beyond tests passed: ${passed}/8\n`);
+async function runSyncTests(): Promise<void> {
+  const updatedPayloads: Array<{ filter: unknown; update: unknown }> = [];
+  const origBeyondFindById = BeyondItemModel.findById;
+  const origBeyondFindOne = BeyondItemModel.findOne;
+  const origBeyondUpdateOne = BeyondItemModel.updateOne;
+  const origJourneyFindById = JourneyItemModel.findById;
+  const origJourneyFindOne = JourneyItemModel.findOne;
+  const origJourneyUpdateOne = JourneyItemModel.updateOne;
+
+  try {
+    (BeyondItemModel as unknown as Record<string, unknown>).findById = () => ({
+      select: () => ({ lean: async () => null }),
+    });
+    (BeyondItemModel as unknown as Record<string, unknown>).findOne = () => ({
+      select: () => ({ lean: async () => ({ _id: 'domain-beyond-id' }) }),
+    });
+    (BeyondItemModel as unknown as Record<string, unknown>).updateOne = async (
+      filter: unknown,
+      update: unknown,
+    ) => {
+      updatedPayloads.push({ filter, update });
+      return { modifiedCount: 1 };
+    };
+
+    (JourneyItemModel as unknown as Record<string, unknown>).findById = () => ({
+      select: () => ({ lean: async () => null }),
+    });
+    (JourneyItemModel as unknown as Record<string, unknown>).findOne = () => ({
+      select: () => ({ lean: async () => ({ _id: 'domain-journey-id' }) }),
+    });
+    (JourneyItemModel as unknown as Record<string, unknown>).updateOne = async (
+      filter: unknown,
+      update: unknown,
+    ) => {
+      updatedPayloads.push({ filter, update });
+      return { modifiedCount: 1 };
+    };
+
+    await syncDomainUpsert(
+      'beyond',
+      {
+        _id: '507f1f77bcf86cd799439011',
+        sectionKey: 'beyond',
+        status: 'published',
+        visible: true,
+        order: 5,
+        version: 2,
+        versions: [],
+        createdAt: '2026-12-01T00:00:00.000Z',
+        updatedAt: '2026-12-21T00:00:00.000Z',
+        category: 'hobby',
+        title: 'AI Prototyping, Side Builds & Desk Craft',
+        description: 'Building open-source NestJS/FastAPI boilerplates.',
+        images: [
+          {
+            url: 'https://res.cloudinary.com/demo/image/upload/v1/desk.png',
+            publicId: 'portfolio/beyond/desk',
+            alt: 'Desk setup',
+            caption: 'Warm desk lighting',
+            aspectRatio: 'wide',
+          },
+        ],
+        link: '',
+        featured: false,
+      },
+      { title: 'AI Prototyping, Side Builds & Desk Craft' },
+    );
+
+    await syncDomainUpsert(
+      'journey',
+      {
+        _id: '507f1f77bcf86cd799439012',
+        sectionKey: 'journey',
+        status: 'published',
+        visible: true,
+        order: 4,
+        version: 2,
+        versions: [],
+        createdAt: '2026-12-01T00:00:00.000Z',
+        updatedAt: '2026-12-21T00:00:00.000Z',
+        period: 'Jan 2022 – Dec 2025',
+        title: '5-Level Progression at Talentelgia Technologies',
+        story: 'Progressed from Intern to Senior SE L1.',
+        milestoneType: 'promotion',
+        image: {
+          url: 'https://res.cloudinary.com/demo/image/upload/v1/journey.png',
+          publicId: 'portfolio/journey/img1',
+          alt: 'Workspace',
+          caption: 'Engineering milestone',
+        },
+        tags: ['Next.js'],
+      },
+      { title: '5-Level Progression at Talentelgia Technologies', period: 'Jan 2022 – Dec 2025' },
+    );
+
+    assert.equal(updatedPayloads.length, 2);
+    const beyondUpdate = updatedPayloads[0].update as { $set: Record<string, unknown> };
+    const journeyUpdate = updatedPayloads[1].update as { $set: Record<string, unknown> };
+    assert.equal(
+      (beyondUpdate.$set.images as Array<{ url: string }>)[0].url,
+      'https://res.cloudinary.com/demo/image/upload/v1/desk.png',
+    );
+    assert.equal(
+      (journeyUpdate.$set.image as { url: string }).url,
+      'https://res.cloudinary.com/demo/image/upload/v1/journey.png',
+    );
+    passed += 1;
+  } finally {
+    BeyondItemModel.findById = origBeyondFindById;
+    BeyondItemModel.findOne = origBeyondFindOne;
+    BeyondItemModel.updateOne = origBeyondUpdateOne;
+    JourneyItemModel.findById = origJourneyFindById;
+    JourneyItemModel.findOne = origJourneyFindOne;
+    JourneyItemModel.updateOne = origJourneyUpdateOne;
+  }
+}
+
+runSyncTests()
+  .then(() => {
+    process.stdout.write(`journey-beyond tests passed: ${passed}/9\n`);
+  })
+  .catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });

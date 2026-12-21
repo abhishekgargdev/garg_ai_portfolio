@@ -37,6 +37,7 @@ export type FieldType =
   | 'tags'
   | 'switch'
   | 'image'
+  | 'image-meta'
   | 'video'
   | 'file'
   | 'icon'

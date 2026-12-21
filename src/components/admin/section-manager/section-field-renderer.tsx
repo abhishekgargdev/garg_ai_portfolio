@@ -24,7 +24,7 @@ import { RepeaterField } from '@/components/admin/section-manager/repeater-field
 export interface SectionFieldRendererProps {
   field: FieldConfig;
   value: unknown;
-  onChange: (next: unknown) => void;
+  onChange: (next: unknown, meta?: { publicId?: string }) => void;
   draft?: Record<string, unknown>;
   sectionKey?: string;
   itemId?: string;
@@ -130,10 +130,87 @@ export function SectionFieldRenderer({
       ) : field.type === 'image' ? (
         <ImageUploader
           value={typeof value === 'string' ? value : ''}
-          onChange={(url) => onChange(url)}
+          onChange={(url, publicId) => onChange(url, { publicId })}
           folder={field.folder}
           disabled={disabled}
         />
+      ) : field.type === 'image-meta' ? (
+        (() => {
+          const metaVal =
+            value && typeof value === 'object' && !Array.isArray(value)
+              ? (value as { url?: unknown; publicId?: unknown; alt?: unknown; caption?: unknown })
+              : null;
+          const imgUrl = typeof metaVal?.url === 'string' ? metaVal.url : '';
+          const imgPublicId = typeof metaVal?.publicId === 'string' ? metaVal.publicId : '';
+          const imgAlt = typeof metaVal?.alt === 'string' ? metaVal.alt : '';
+          const imgCaption = typeof metaVal?.caption === 'string' ? metaVal.caption : '';
+          const fallbackAlt =
+            typeof draft?.title === 'string' && draft.title.trim()
+              ? draft.title.trim()
+              : 'Milestone photo';
+
+          return (
+            <div className="space-y-3 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/30 p-3.5">
+              <ImageUploader
+                value={imgUrl}
+                onChange={(nextUrl, nextPublicId) => {
+                  const trimmed = nextUrl.trim();
+                  if (!trimmed) {
+                    onChange(null);
+                    return;
+                  }
+                  onChange({
+                    url: trimmed,
+                    publicId: nextPublicId ?? imgPublicId,
+                    alt: imgAlt.trim() || fallbackAlt,
+                    caption: imgCaption,
+                  });
+                }}
+                folder={field.folder}
+                disabled={disabled}
+              />
+
+              {imgUrl && (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <FormField label="Alt Text" htmlFor={`${fieldId}-alt`} required>
+                    <Input
+                      id={`${fieldId}-alt`}
+                      type="text"
+                      value={imgAlt}
+                      onChange={(e) =>
+                        onChange({
+                          url: imgUrl,
+                          publicId: imgPublicId,
+                          alt: e.target.value,
+                          caption: imgCaption,
+                        })
+                      }
+                      placeholder="Describe this photo for accessibility"
+                      disabled={disabled}
+                    />
+                  </FormField>
+                  <FormField label="Caption (optional)" htmlFor={`${fieldId}-caption`}>
+                    <Input
+                      id={`${fieldId}-caption`}
+                      type="text"
+                      value={imgCaption}
+                      onChange={(e) =>
+                        onChange({
+                          url: imgUrl,
+                          publicId: imgPublicId,
+                          alt: imgAlt,
+                          caption: e.target.value,
+                        })
+                      }
+                      placeholder="Short editorial caption"
+                      disabled={disabled}
+                    />
+                  </FormField>
+                </div>
+              )}
+            </div>
+          );
+        })()
       ) : field.type === 'video' || field.type === 'file' ? (
         <MediaFileUploader
           kind={field.type}

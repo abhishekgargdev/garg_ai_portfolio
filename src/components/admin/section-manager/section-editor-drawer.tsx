@@ -40,7 +40,9 @@ function buildInitialDraft(
             ? []
             : field.type === 'switch'
               ? false
-              : '';
+              : field.type === 'image-meta'
+                ? null
+                : '';
     }
     return next;
   }
@@ -56,7 +58,9 @@ function buildInitialDraft(
         ? []
         : field.type === 'switch'
           ? false
-          : field.type === 'select' || field.type === 'icon'
+          : field.type === 'image-meta'
+            ? null
+            : field.type === 'select' || field.type === 'icon'
             ? (field.options?.[0]?.value ?? '')
             : '';
   }
