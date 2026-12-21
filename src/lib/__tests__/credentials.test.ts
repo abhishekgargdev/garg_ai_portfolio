@@ -121,4 +121,26 @@ test('getInitials generates clean 2-letter monograms', () => {
   assert.equal(getInitials('MongoDB'), 'MO');
 });
 
-process.stdout.write(`credentials tests passed: ${passed}/7\n`);
+test('experienceItemSchema allows blank, null, Present, or omitted end date for current roles', () => {
+  const base = { ...sampleExperienceRaw[0] };
+  delete (base as Record<string, unknown>).id;
+  const schema = experienceItemSchema.omit({ id: true });
+
+  for (const endVal of ['', '   ', null, 'Present', 'current', undefined]) {
+    const candidate = { ...base } as Record<string, unknown>;
+    if (endVal === undefined) {
+      delete candidate.end;
+    } else {
+      candidate.end = endVal;
+    }
+    const parsed = schema.safeParse(candidate);
+    assert.equal(parsed.success, true, `Expected end=${String(endVal)} to succeed`);
+    if (parsed.success) {
+      assert.equal(parsed.data.end, null);
+    }
+  }
+
+  assert.equal(schema.safeParse({ ...base, end: 'not-a-date' }).success, false);
+});
+
+process.stdout.write(`credentials tests passed: ${passed}/8\n`);

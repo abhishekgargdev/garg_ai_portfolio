@@ -36,6 +36,21 @@ const isoDateStringSchema = z
   .trim()
   .refine((val) => !Number.isNaN(Date.parse(val)), 'Must be a valid date string');
 
+const optionalNullableIsoDateSchema = z.preprocess(
+  (value) => {
+    if (value === null || value === undefined) return null;
+    if (typeof value === 'string') {
+      const trimmed = value.trim();
+      if (trimmed === '' || /^(present|current|ongoing|now)$/i.test(trimmed)) {
+        return null;
+      }
+      return trimmed;
+    }
+    return value;
+  },
+  isoDateStringSchema.nullable().optional().default(null),
+);
+
 export const experiencePromotionSchema = z.object({
   level: z.string().trim().min(1).max(80),
   date: z.string().trim().min(2).max(40),
@@ -55,7 +70,7 @@ export const experienceItemSchema = z.object({
   employmentType: z.enum(EXPERIENCE_EMPLOYMENT_TYPES).default('full-time'),
   location: z.string().trim().min(2).max(100),
   start: isoDateStringSchema,
-  end: isoDateStringSchema.nullable().default(null),
+  end: optionalNullableIsoDateSchema,
   summary: z.string().trim().min(10).max(1200),
   achievements: z.array(z.string().trim().min(4).max(320)).min(1).max(12),
   technologies: z.array(experienceTechnologySchema).max(20).default([]),
@@ -71,7 +86,7 @@ export const educationItemSchema = z.object({
   degree: z.string().trim().min(2).max(120),
   field: z.string().trim().min(2).max(120),
   start: isoDateStringSchema,
-  end: isoDateStringSchema.nullable().default(null),
+  end: optionalNullableIsoDateSchema,
   grade: z.string().trim().max(60).optional().default(''),
   description: z.string().trim().min(6).max(1000),
   logo: optionalSafeImageUrlSchema,
@@ -85,7 +100,7 @@ export const certificationItemSchema = z.object({
   issuer: z.string().trim().min(2).max(100),
   issuerLogo: optionalSafeImageUrlSchema,
   issueDate: isoDateStringSchema,
-  expiryDate: isoDateStringSchema.nullable().optional().default(null),
+  expiryDate: optionalNullableIsoDateSchema,
   credentialId: z.string().trim().max(120).optional().default(''),
   credentialUrl: optionalSafeUrlSchema,
   image: optionalSafeImageUrlSchema,

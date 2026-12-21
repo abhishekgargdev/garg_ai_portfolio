@@ -34,12 +34,13 @@ function buildInitialDraft(
     };
     for (const field of config.fields) {
       next[field.name] =
-        item[field.name] ??
-        (field.type === 'tags' || field.type === 'repeater'
-          ? []
-          : field.type === 'switch'
-            ? false
-            : '');
+        item[field.name] !== undefined
+          ? item[field.name]
+          : field.type === 'tags' || field.type === 'repeater'
+            ? []
+            : field.type === 'switch'
+              ? false
+              : '';
     }
     return next;
   }
