@@ -4,8 +4,9 @@ import { useEffect, useMemo, useRef, type PointerEvent as ReactPointerEvent } fr
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'motion/react';
 import { Download, MessageCircle, Search, X } from 'lucide-react';
-import { API_ROUTES } from '@/constants/routes';
+import { useToast } from '@/components/ui';
 import { groupNavItems } from '@/lib/navigation/filter';
+import { downloadResumePdfClient } from '@/lib/resume/client-pdf-download';
 import { cn } from '@/lib/utils';
 import type { ResolvedNavItem } from '@/types/navigation';
 import { resolveNavIcon } from './nav-icons';
@@ -41,6 +42,7 @@ export function MobileSheet({
   onOpenCommandPalette,
 }: MobileSheetProps) {
   const sheetRef = useRef<HTMLDivElement | null>(null);
+  const { toast } = useToast();
   const swipeStartYRef = useRef<number | null>(null);
 
   const grouped = useMemo(() => groupNavItems([...items]), [items]);
@@ -219,14 +221,23 @@ export function MobileSheet({
 
             {/* Quick Actions Row */}
             <div className="grid grid-cols-3 gap-2 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/80 px-4 pt-3">
-              <a
-                href={API_ROUTES.PUBLIC_RESUME_DOWNLOAD}
-                onClick={onClose}
-                className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 text-xs font-medium text-[var(--text-primary)]"
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  void downloadResumePdfClient().catch((err) => {
+                    toast({
+                      variant: 'error',
+                      title: 'Resume unavailable',
+                      description: err instanceof Error ? err.message : 'Unable to generate PDF.',
+                    });
+                  });
+                }}
+                className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 text-xs font-medium text-[var(--text-primary)] cursor-pointer"
               >
                 <Download className="h-3.5 w-3.5 text-[var(--accent-teal)]" aria-hidden="true" />
                 <span>Resume</span>
-              </a>
+              </button>
 
               {showCommandPalette ? (
                 <button

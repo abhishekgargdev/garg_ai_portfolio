@@ -326,3 +326,17 @@ test('generatePublicResumeDownload generates live PDF, DOCX, and TXT resumes via
     if (prevUri !== undefined) process.env.MONGODB_URI = prevUri;
   }
 });
+
+test('getPublicResumeDocumentData returns clean client-renderable payload without server PDFKit', async () => {
+  const prevUri = process.env.MONGODB_URI;
+  delete process.env.MONGODB_URI;
+  try {
+    const payload = await resumeService.getPublicResumeDocumentData();
+    assert.ok(payload.content.header.fullName.length > 0);
+    assert.ok(payload.style.sectionOrder.length > 0);
+    assert.equal(payload.country, 'india');
+    assert.match(payload.filename, /\.pdf$/i);
+  } finally {
+    if (prevUri !== undefined) process.env.MONGODB_URI = prevUri;
+  }
+});

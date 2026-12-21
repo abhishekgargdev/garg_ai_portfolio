@@ -11,9 +11,11 @@ import {
   Twitter,
   Youtube,
 } from 'lucide-react';
-import { API_ROUTES } from '@/constants/routes';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
-import { HttpClientError } from '@/lib/http';
+import {
+  downloadResumePdfClient,
+  type ClientResumeDocumentData,
+} from '@/lib/resume/client-pdf-download';
 import { sanitizeUrl } from '@/lib/utils';
 import { MagneticButton } from '@/components/motion';
 import { Button, useToast } from '@/components/ui';
@@ -23,6 +25,7 @@ interface HeroActionsProps {
   ctaPrimary: ProfileCta;
   ctaSecondary: ProfileCta;
   resume: ProfileResume;
+  resumeData?: ClientResumeDocumentData | null;
   socials: ProfileSocial[];
 }
 
@@ -47,7 +50,13 @@ function renderSocialIcon(platform: ProfileSocial['platform']) {
  * Hero CTA button group (magnetic tracked Resume Download + Contact scroll button)
  * paired with circular social icon actions.
  */
-export function HeroActions({ ctaPrimary, ctaSecondary, resume, socials }: HeroActionsProps) {
+export function HeroActions({
+  ctaPrimary,
+  ctaSecondary,
+  resume,
+  resumeData,
+  socials,
+}: HeroActionsProps) {
   const { toast } = useToast();
   const reducedMotion = useReducedMotion();
   const [downloading, setDownloading] = useState(false);
@@ -56,46 +65,7 @@ export function HeroActions({ ctaPrimary, ctaSecondary, resume, socials }: HeroA
     if (downloading) return;
     setDownloading(true);
     try {
-      const targetEndpoint = ctaPrimary.href.startsWith('/api/')
-        ? ctaPrimary.href
-        : API_ROUTES.PUBLIC_RESUME_DOWNLOAD;
-      const separator = targetEndpoint.includes('?') ? '&' : '?';
-      const downloadEndpoint = `${targetEndpoint}${separator}format=pdf&source=hero`;
-
-      const response = await fetch(downloadEndpoint, {
-        method: 'GET',
-        credentials: 'same-origin',
-        cache: 'no-store',
-      });
-
-      if (!response.ok) {
-        let errorMessage = 'Unable to generate resume right now.';
-        const contentType = response.headers.get('content-type') ?? '';
-        if (contentType.includes('application/json')) {
-          const errJson = (await response.json().catch(() => null)) as {
-            error?: { message?: string };
-          } | null;
-          if (errJson?.error?.message) {
-            errorMessage = errJson.error.message;
-          }
-        }
-        throw new HttpClientError(errorMessage, response.status);
-      }
-
-      const disposition = response.headers.get('content-disposition') ?? '';
-      const filenameMatch = /filename="?([^";\n]+)"?/i.exec(disposition);
-      const filename = filenameMatch?.[1]?.trim() || 'Abhishek-Garg-Resume.pdf';
-
-      const blob = await response.blob();
-      const objectUrl = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = objectUrl;
-      link.download = filename;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1_000);
-
+      const filename = await downloadResumePdfClient(resumeData);
       toast({
         variant: 'success',
         title: 'Resume downloaded',
@@ -103,9 +73,9 @@ export function HeroActions({ ctaPrimary, ctaSecondary, resume, socials }: HeroA
       });
     } catch (error) {
       const message =
-        error instanceof HttpClientError
+        error instanceof Error && error.message
           ? error.message
-          : 'Unable to download the resume right now.';
+          : 'Unable to generate resume PDF right now.';
       toast({
         variant: 'error',
         title: 'Resume unavailable',

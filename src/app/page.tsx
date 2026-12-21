@@ -25,6 +25,7 @@ import type { PortfolioSectionKey } from '@/constants/sections';
 import { aboutService } from '@/services/about.service';
 import { profileService } from '@/services/profile.service';
 import { publicPortfolioService } from '@/services/public-portfolio.service';
+import { resumeService } from '@/services/resume.service';
 import { systemSettingsService } from '@/services/system-settings.service';
 
 export const dynamic = 'force-dynamic';
@@ -49,11 +50,12 @@ export default async function HomePage() {
     );
   }
 
-  const [{ settings }, profileRes, aboutRes, careerClockRes] = await Promise.all([
+  const [{ settings }, profileRes, aboutRes, careerClockRes, initialResumeData] = await Promise.all([
     publicPortfolioService.getHomePageData(),
     profileService.getPublicProfile(),
     aboutService.getPublicAbout(),
     aboutService.getPublicCareerClock(),
+    resumeService.getPublicResumeDocumentData().catch(() => null),
   ]);
   const firstVisibleSection = settings.sectionOrder.find(
     (sectionKey) => settings.sectionVisibility[sectionKey],
@@ -151,6 +153,7 @@ export default async function HomePage() {
         <Suspense fallback={<SectionFallback />}>
           <HeroContainer
             initialProfile={profileRes.profile}
+            initialResumeData={initialResumeData}
             firstSectionKey={firstVisibleSection}
           />
         </Suspense>

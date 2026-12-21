@@ -25,6 +25,7 @@ import { usePwa } from '@/components/pwa';
 import { useApi } from '@/hooks/use-api';
 import { useTheme } from '@/hooks/use-theme';
 import { filterCommandPaletteItems } from '@/lib/navigation/filter';
+import { downloadResumePdfClient } from '@/lib/resume/client-pdf-download';
 import { cn } from '@/lib/utils';
 import type {
   CommandItemCategory,
@@ -258,7 +259,7 @@ export default function CommandPalette({
       onClose();
 
       if (cmd.actionId === 'download-resume') {
-        window.location.assign(API_ROUTES.PUBLIC_RESUME_DOWNLOAD);
+        void downloadResumePdfClient();
         return;
       }
       if (cmd.actionId === 'open-chatbot') {

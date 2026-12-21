@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowRight, Download, FileText, Mail } from 'lucide-react';
-import { API_ROUTES, PUBLIC_ROUTES } from '@/constants/routes';
+import { ArrowRight, Mail } from 'lucide-react';
+import { PUBLIC_ROUTES } from '@/constants/routes';
 import { SectionHeader } from '@/components/ui/section-header';
 import { BackToTopButton } from '@/components/public/back-to-top';
 import { PublicFooter } from '@/components/public/footer';
 import { PageViewTracker } from '@/components/public/page-view-tracker';
+import { ResumeDownloadActions } from '@/components/public/resume/resume-download-actions';
 import { publicPortfolioService } from '@/services/public-portfolio.service';
 import { profileService } from '@/services/profile.service';
 import { resumeService } from '@/services/resume.service';
@@ -19,15 +20,12 @@ export const metadata: Metadata = {
 };
 
 export default async function ResumePage() {
-  const [{ settings }, { profile }, defaultResume] = await Promise.all([
+  const [{ settings }, { profile }, defaultResume, resumeData] = await Promise.all([
     publicPortfolioService.getPublicSettings(),
     profileService.getPublicProfile(),
     resumeService.getDefaultVersion().catch(() => null),
+    resumeService.getPublicResumeDocumentData().catch(() => null),
   ]);
-
-  const downloadPdfUrl = `${API_ROUTES.PUBLIC_RESUME_DOWNLOAD}?format=pdf`;
-  const downloadDocxUrl = `${API_ROUTES.PUBLIC_RESUME_DOWNLOAD}?format=docx`;
-  const downloadTxtUrl = `${API_ROUTES.PUBLIC_RESUME_DOWNLOAD}?format=txt`;
 
   return (
     <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
@@ -66,29 +64,10 @@ export default async function ResumePage() {
               </div>
             )}
 
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <a
-                href={downloadPdfUrl}
-                className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-md)] accent-gradient-bg px-5 text-sm font-semibold text-[var(--text-on-accent)]"
-              >
-                <Download className="h-4 w-4" aria-hidden="true" />
-                <span>Download PDF</span>
-              </a>
-              <a
-                href={downloadDocxUrl}
-                className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 text-sm font-medium text-[var(--text-primary)] hover:border-[var(--border-accent)]"
-              >
-                <FileText className="h-4 w-4" aria-hidden="true" />
-                <span>DOCX</span>
-              </a>
-              <a
-                href={downloadTxtUrl}
-                className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 text-sm font-medium text-[var(--text-primary)] hover:border-[var(--border-accent)]"
-              >
-                <FileText className="h-4 w-4" aria-hidden="true" />
-                <span>Plain Text</span>
-              </a>
-            </div>
+            <ResumeDownloadActions
+              resumeData={resumeData}
+              resumeEnabled={profile.resume.enabled}
+            />
           </div>
 
           <aside className="space-y-4 rounded-[var(--radius-xl)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 lg:col-span-4">

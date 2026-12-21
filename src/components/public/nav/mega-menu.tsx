@@ -4,9 +4,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'motion/react';
 import { Download, MessageCircle, Search, Smartphone, X } from 'lucide-react';
-import { API_ROUTES } from '@/constants/routes';
 import { usePwa } from '@/components/pwa';
+import { useToast } from '@/components/ui';
 import { computeRovingIndex, groupNavItems } from '@/lib/navigation/filter';
+import { downloadResumePdfClient } from '@/lib/resume/client-pdf-download';
 import { cn } from '@/lib/utils';
 import type { ResolvedNavItem } from '@/types/navigation';
 import { resolveNavIcon } from './nav-icons';
@@ -47,6 +48,7 @@ export function MegaMenu({
   const itemRefs = useRef<Array<HTMLAnchorElement | null>>([]);
   const [focusedIndex, setFocusedIndex] = useState(0);
   const pwa = usePwa();
+  const { toast } = useToast();
 
   const grouped = useMemo(() => groupNavItems([...items]), [items]);
   const flatItems = useMemo(() => grouped.flatMap((group) => group.items), [grouped]);
@@ -257,14 +259,23 @@ export function MegaMenu({
           {/* Quick Actions Row */}
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/75 px-5 py-3">
             <div className="flex flex-wrap items-center gap-2">
-              <a
-                href={API_ROUTES.PUBLIC_RESUME_DOWNLOAD}
-                onClick={onClose}
-                className="inline-flex h-9 items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-accent)] hover:text-[var(--accent-teal)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-sky)]"
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  void downloadResumePdfClient().catch((err) => {
+                    toast({
+                      variant: 'error',
+                      title: 'Resume unavailable',
+                      description: err instanceof Error ? err.message : 'Unable to generate PDF.',
+                    });
+                  });
+                }}
+                className="inline-flex h-9 items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-accent)] hover:text-[var(--accent-teal)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-sky)]"
               >
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Download Resume</span>
-              </a>
+              </button>
 
               <button
                 type="button"

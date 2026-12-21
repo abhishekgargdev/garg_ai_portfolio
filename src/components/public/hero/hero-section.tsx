@@ -6,10 +6,12 @@ import { TechOrbit } from '@/components/public/hero/tech-orbit';
 import { HeroActions } from '@/components/public/hero/hero-actions';
 import { ScrollIndicator } from '@/components/public/hero/scroll-indicator';
 import { cn } from '@/lib/utils';
+import type { ClientResumeDocumentData } from '@/lib/resume/client-pdf-download';
 import type { ProfileData } from '@/types/profile';
 
 interface HeroSectionProps {
   profile: ProfileData;
+  resumeData?: ClientResumeDocumentData | null;
   firstSectionKey?: PortfolioSectionKey;
 }
 
@@ -21,7 +23,7 @@ interface HeroSectionProps {
  *   cycling Typewriter lines, magnetic Download Resume CTA, Contact CTA, socials,
  *   and bottom mouse scroll indicator.
  */
-export function HeroSection({ profile, firstSectionKey }: HeroSectionProps) {
+export function HeroSection({ profile, resumeData, firstSectionKey }: HeroSectionProps) {
   const isOpen = profile.availability.status === 'open';
   const roleLine = profile.roles.join(' · ');
 
@@ -108,6 +110,7 @@ export function HeroSection({ profile, firstSectionKey }: HeroSectionProps) {
                 ctaPrimary={profile.ctaPrimary}
                 ctaSecondary={profile.ctaSecondary}
                 resume={profile.resume}
+                resumeData={resumeData}
                 socials={profile.socials}
               />
             </SlideUp>

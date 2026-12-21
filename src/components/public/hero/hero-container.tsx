@@ -6,10 +6,12 @@ import type { PortfolioSectionKey } from '@/constants/sections';
 import { useApi } from '@/hooks/use-api';
 import { EmptyState, ErrorState, HeroSkeleton } from '@/components/ui';
 import { HeroSection } from '@/components/public/hero/hero-section';
+import type { ClientResumeDocumentData } from '@/lib/resume/client-pdf-download';
 import type { ProfileData } from '@/types/profile';
 
 interface HeroContainerProps {
   initialProfile?: ProfileData | null;
+  initialResumeData?: ClientResumeDocumentData | null;
   firstSectionKey?: PortfolioSectionKey;
 }
 
@@ -17,7 +19,11 @@ interface HeroContainerProps {
  * Data-connected Hero container hydrating from SSR `initialProfile` and syncing
  * with GET /api/public/profile via `useApi`, with built-in loading, error, and empty states.
  */
-export function HeroContainer({ initialProfile, firstSectionKey }: HeroContainerProps) {
+export function HeroContainer({
+  initialProfile,
+  initialResumeData,
+  firstSectionKey,
+}: HeroContainerProps) {
   const { data, error, isLoading, mutate } = useApi<ProfileData>(API_ROUTES.PUBLIC_PROFILE, {
     fallbackData: initialProfile ? { data: initialProfile, meta: null } : undefined,
     revalidateOnFocus: false,
@@ -56,5 +62,11 @@ export function HeroContainer({ initialProfile, firstSectionKey }: HeroContainer
     );
   }
 
-  return <HeroSection profile={profile} firstSectionKey={firstSectionKey} />;
+  return (
+    <HeroSection
+      profile={profile}
+      resumeData={initialResumeData}
+      firstSectionKey={firstSectionKey}
+    />
+  );
 }

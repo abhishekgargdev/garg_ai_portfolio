@@ -61,6 +61,24 @@ import type {
 } from '@/types/resume';
 import type { SkillCategoryData } from '@/types/skills';
 
+export interface PublicResumeDocumentPayload {
+  content: ResumeSelectedContent;
+  style: ResumeStyleConfig;
+  country: ResumeCountryCode;
+  filename: string;
+}
+
+function defaultPublicStyleConfig(): ResumeStyleConfig {
+  return {
+    templateKey: 'classic',
+    fontSize: 'md',
+    margins: 'normal',
+    sectionOrder: RESUME_DEFAULT_SECTION_ORDER,
+    showKeywordsSection: true,
+    euStyle: 'standard',
+  };
+}
+
 export interface PortfolioEvidenceBundle {
   profile: ProfileData;
   about: AboutData;
@@ -862,6 +880,64 @@ HARD FACTUAL RULES:
   },
 
   /**
+   * Resolves the active public resume document data (content, style, country, filename)
+   * without running server-side PDF rendering, so the browser can build the PDF via
+   * client-side `@react-pdf/renderer`.
+   */
+  async getPublicResumeDocumentData(): Promise<PublicResumeDocumentPayload> {
+    const { profile } = await profileService.getPublicProfile();
+    if (!profile.resume.enabled) {
+      throw AppError.notFound('Resume download is currently disabled.');
+    }
+
+    const versions = isDatabaseConfigured()
+      ? await resumeRepository.list().catch(() => [] as ResumeVersionRecord[])
+      : [];
+    const explicitDefault = versions.find((v) => v.isDefault) ?? null;
+
+    if (explicitDefault) {
+      const targetRole =
+        explicitDefault.targetRole || profile.roles[0] || profile.headline || 'Resume';
+      const company = explicitDefault.company || '';
+      return {
+        content: explicitDefault.selectedContent,
+        style: explicitDefault.style,
+        country: explicitDefault.country,
+        filename: buildResumeFilename(targetRole, company, 'pdf'),
+      };
+    }
+
+    const targetRole =
+      profile.roles[0] || profile.headline || 'Senior AI & Full Stack Engineer';
+    const country: ResumeCountryCode = 'india';
+    const content = await this.generateTailoredContent({
+      target: {
+        mode: 'general',
+        targetJobTitle: targetRole,
+        company: '',
+        country,
+        seniority: 'senior',
+        yearsOfExperience: 4,
+        pageLimit: 2,
+        roleTemplateId: 'senior-ai-fullstack',
+        euStyle: 'standard',
+        jdText: '',
+        jdUrl: '',
+      },
+      jdAnalysis: null,
+      addedEvidenceKeywords: [],
+      rewriteWithAi: false,
+    });
+
+    return {
+      content,
+      style: defaultPublicStyleConfig(),
+      country,
+      filename: buildResumeFilename(targetRole, '', 'pdf'),
+    };
+  },
+
+  /**
    * Generates the public resume file on-the-fly using our server-side exporters
    * (@react-pdf/renderer for PDF, `docx` for DOCX, or plain text for TXT),
    * drawing from an explicit `isDefault` saved version if one exists or live portfolio data.
@@ -872,78 +948,26 @@ HARD FACTUAL RULES:
     referrer: string | null;
     source?: string;
   }): Promise<{ buffer: Buffer; filename: string; mimeType: string; tracked: boolean }> {
-    const { profile } = await profileService.getPublicProfile();
-    if (!profile.resume.enabled) {
-      throw AppError.notFound('Resume download is currently disabled.');
-    }
-
+    const docData = await this.getPublicResumeDocumentData();
     const format: ResumeExportFormat =
       opts.format === 'docx' || opts.format === 'txt' ? opts.format : 'pdf';
-
-    const versions = isDatabaseConfigured()
-      ? await resumeRepository.list().catch(() => [] as ResumeVersionRecord[])
-      : [];
-    const explicitDefault = versions.find((v) => v.isDefault) ?? null;
-
-    let selectedContent: ResumeSelectedContent;
-    let style: ResumeStyleConfig;
-    let country: ResumeCountryCode;
-    let targetRole: string;
-    let company: string;
-
-    if (explicitDefault) {
-      selectedContent = explicitDefault.selectedContent;
-      style = explicitDefault.style;
-      country = explicitDefault.country;
-      targetRole = explicitDefault.targetRole || profile.roles[0] || profile.headline || 'Resume';
-      company = explicitDefault.company || '';
-    } else {
-      targetRole = profile.roles[0] || profile.headline || 'Senior AI & Full Stack Engineer';
-      company = '';
-      country = 'india';
-      style = {
-        templateKey: 'classic',
-        fontSize: 'md',
-        margins: 'normal',
-        sectionOrder: RESUME_DEFAULT_SECTION_ORDER,
-        showKeywordsSection: true,
-        euStyle: 'standard',
-      };
-      selectedContent = await this.generateTailoredContent({
-        target: {
-          mode: 'general',
-          targetJobTitle: targetRole,
-          company: '',
-          country,
-          seniority: 'senior',
-          yearsOfExperience: 4,
-          pageLimit: 2,
-          roleTemplateId: 'senior-ai-fullstack',
-          euStyle: 'standard',
-          jdText: '',
-          jdUrl: '',
-        },
-        jdAnalysis: null,
-        addedEvidenceKeywords: [],
-        rewriteWithAi: false,
-      });
-    }
 
     let buffer: Buffer;
     let mimeType: string;
     if (format === 'docx') {
-      buffer = await renderResumeDocxBuffer(selectedContent, style, country);
+      buffer = await renderResumeDocxBuffer(docData.content, docData.style, docData.country);
       mimeType = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
     } else if (format === 'txt') {
-      const txt = renderResumePlainText(selectedContent, style, country);
+      const txt = renderResumePlainText(docData.content, docData.style, docData.country);
       buffer = Buffer.from(txt, 'utf-8');
       mimeType = 'text/plain; charset=utf-8';
     } else {
-      buffer = await renderResumePdfBuffer(selectedContent, style, country);
+      buffer = await renderResumePdfBuffer(docData.content, docData.style, docData.country);
       mimeType = 'application/pdf';
     }
 
-    const filename = buildResumeFilename(targetRole, company, format);
+    const baseRole = docData.content.header.headline || 'Resume';
+    const filename = buildResumeFilename(baseRole, '', format);
 
     let tracked = false;
     if (!isBotUserAgent(opts.userAgent) && isDatabaseConfigured()) {

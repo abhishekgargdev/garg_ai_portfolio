@@ -30,12 +30,20 @@ export async function GET(req: NextRequest) {
     }
 
     const rawFormat = req.nextUrl.searchParams.get('format')?.toLowerCase() ?? 'pdf';
+    const source = req.nextUrl.searchParams.get('source')?.slice(0, 40) || 'hero';
+
+    if (rawFormat === 'data') {
+      const data = await resumeService.getPublicResumeDocumentData();
+      const res = ok(data, null, 200);
+      res.headers.set('Cache-Control', 'no-store');
+      return res;
+    }
+
     const format: ResumeExportFormat = (RESUME_EXPORT_FORMATS as readonly string[]).includes(
       rawFormat,
     )
       ? (rawFormat as ResumeExportFormat)
       : 'pdf';
-    const source = req.nextUrl.searchParams.get('source')?.slice(0, 40) || 'hero';
 
     const generated = await resumeService.generatePublicResumeDownload({
       format,
