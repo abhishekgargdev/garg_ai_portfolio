@@ -1,6 +1,7 @@
 export * from './badge';
 export * from './button';
 export * from './card';
+export * from './card-carousel';
 export * from './code-block';
 export * from './confirm-dialog';
 export * from './data-table';

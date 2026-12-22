@@ -11,7 +11,12 @@ import { usePrefersReducedMotion } from '@/hooks/use-reduced-motion';
 import { filterAndSortCertifications, getUniqueIssuers } from '@/lib/credentials';
 import { cn } from '@/lib/utils';
 import { ScrollReveal } from '@/components/motion';
-import { SectionHeader } from '@/components/ui';
+import {
+  CardCarouselControls,
+  CardCarouselViewport,
+  SectionHeader,
+  useCardCarousel,
+} from '@/components/ui';
 import { CertificationCard } from '@/components/public/certifications/certification-card';
 import { CertificationModal } from '@/components/public/certifications/certification-modal';
 import type { CertificationItemData } from '@/types/credentials';
@@ -22,7 +27,7 @@ interface CertificationsSectionProps {
 
 /**
  * Certifications showcase with issuer filter controls, newest/oldest date sorting,
- * responsive grid, and fullscreen certificate inspection modal.
+ * shared responsive horizontal/swipeable carousel, and fullscreen inspection modal.
  */
 export function CertificationsSection({ items }: CertificationsSectionProps) {
   const reduced = usePrefersReducedMotion();
@@ -36,20 +41,29 @@ export function CertificationsSection({ items }: CertificationsSectionProps) {
     [items, selectedIssuer, sortBy],
   );
 
+  const carousel = useCardCarousel({
+    itemCount: visibleItems.length,
+    resetKey: `${selectedIssuer}-${sortBy}`,
+  });
+
   return (
     <section
       id="certifications"
       aria-label="Certifications"
-      className="border-t border-[var(--border-subtle)] py-[var(--space-section)]"
+      className="scroll-mt-24 border-t border-[var(--border-subtle)] py-[var(--space-section)]"
     >
       <div className="container-page space-y-10">
-        <ScrollReveal>
-          <SectionHeader
-            eyebrow={CERTIFICATIONS_SECTION_COPY.eyebrow}
-            title={CERTIFICATIONS_SECTION_COPY.title}
-            subtitle={CERTIFICATIONS_SECTION_COPY.subtitle}
-          />
-        </ScrollReveal>
+        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+          <ScrollReveal>
+            <SectionHeader
+              eyebrow={CERTIFICATIONS_SECTION_COPY.eyebrow}
+              title={CERTIFICATIONS_SECTION_COPY.title}
+              subtitle={CERTIFICATIONS_SECTION_COPY.subtitle}
+            />
+          </ScrollReveal>
+
+          <CardCarouselControls carousel={carousel} itemLabel="certifications" />
+        </div>
 
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div
@@ -119,15 +133,17 @@ export function CertificationsSection({ items }: CertificationsSectionProps) {
           </button>
         </div>
 
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {visibleItems.map((cert) => (
-            <CertificationCard
-              key={cert.id}
-              item={cert}
-              onInspect={setInspectItem}
-            />
-          ))}
-        </div>
+        <CardCarouselViewport
+          items={visibleItems}
+          carousel={carousel}
+          getKey={(cert) => cert.id}
+          getTitle={(cert) => cert.title}
+          renderCard={(cert) => (
+            <CertificationCard item={cert} onInspect={setInspectItem} />
+          )}
+          singularLabel="certification"
+          pluralLabel="Certifications"
+        />
       </div>
 
       <CertificationModal item={inspectItem} onClose={() => setInspectItem(null)} />

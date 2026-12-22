@@ -297,7 +297,7 @@ export async function uploadImageAssetToLinkedin(params: {
   mediaUrl: string;
   apiVersion?: string;
 }): Promise<string> {
-  const apiVersion = params.apiVersion || getEnv().LINKEDIN_API_VERSION || '202502';
+  const apiVersion = params.apiVersion || getEnv().LINKEDIN_API_VERSION || '202611';
   const imageUrn = await uploadImageToLinkedin(
     params.accessToken,
     params.authorUrn,
