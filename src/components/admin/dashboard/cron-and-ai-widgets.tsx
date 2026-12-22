@@ -69,28 +69,31 @@ const HEALTH_META: Record<
 export function CronStatusWidget({ cron }: CronStatusWidgetProps) {
   const isHealthy = cron.status === 'success' && cron.errorCount === 0;
   const isIdle = cron.status === 'idle';
+  const errorLabel = cron.errorCount === 1 ? '1 error' : `${cron.errorCount} errors`;
 
   return (
-    <article className="surface-glass flex flex-col justify-between rounded-[var(--radius-lg)] border border-[var(--border-subtle)] p-5">
-      <div>
-        <div className="mb-4 flex items-start justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <ServerCog className="h-4 w-4 text-[var(--accent-solid)]" aria-hidden="true" />
-            <div>
-              <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+    <article className="surface-glass flex h-full flex-col justify-between gap-4 rounded-[var(--radius-lg)] border border-[var(--border-subtle)] p-5">
+      <div className="space-y-4">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--accent-soft)] text-[var(--accent-solid)]">
+              <ServerCog className="h-4 w-4" aria-hidden="true" />
+            </div>
+            <div className="min-w-0">
+              <h2 className="truncate text-sm font-semibold text-[var(--text-primary)]">
                 Cron Job Status
               </h2>
-              <p className="text-xs text-[var(--text-muted)]">{cron.jobName}</p>
+              <p className="truncate text-xs text-[var(--text-muted)]">{cron.jobName}</p>
             </div>
           </div>
 
           <span
-            className={`inline-flex items-center gap-1 text-xs font-medium ${
+            className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${
               isIdle
-                ? 'text-[var(--text-muted)]'
+                ? 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-muted)]'
                 : isHealthy
-                  ? 'text-[var(--status-success)]'
-                  : 'text-[var(--status-danger)]'
+                  ? 'border-[var(--status-success)]/30 bg-[var(--status-success)]/10 text-[var(--status-success)]'
+                  : 'border-[var(--status-danger)]/30 bg-[var(--status-danger)]/10 text-[var(--status-danger)]'
             }`}
           >
             {isIdle ? (
@@ -100,28 +103,28 @@ export function CronStatusWidget({ cron }: CronStatusWidgetProps) {
             ) : (
               <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
             )}
-            {isIdle ? 'Idle' : isHealthy ? 'Healthy' : `${cron.errorCount} errors`}
+            <span>{isIdle ? 'Idle' : isHealthy ? 'Healthy' : errorLabel}</span>
           </span>
         </div>
 
         {/* Summary metrics row */}
-        <div className="grid grid-cols-3 gap-3 border-y border-[var(--border-subtle)] py-3 text-xs">
-          <div>
-            <p className="text-[var(--text-muted)]">Last run</p>
-            <p className="mt-0.5 font-medium text-[var(--text-primary)] tabular-nums">
+        <div className="grid grid-cols-3 gap-2">
+          <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 p-2.5">
+            <p className="text-[11px] text-[var(--text-muted)]">Last run</p>
+            <p className="mt-0.5 truncate text-xs font-semibold text-[var(--text-primary)] tabular-nums">
               {formatRunTime(cron.lastRunAt)}
             </p>
           </div>
-          <div>
-            <p className="text-[var(--text-muted)]">Deleted</p>
-            <p className="mt-0.5 font-semibold text-[var(--text-primary)] tabular-nums">
+          <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 p-2.5">
+            <p className="text-[11px] text-[var(--text-muted)]">Deleted</p>
+            <p className="mt-0.5 text-xs font-semibold text-[var(--text-primary)] tabular-nums">
               {cron.totalDeleted.toLocaleString()}
             </p>
           </div>
-          <div>
-            <p className="text-[var(--text-muted)]">Errors</p>
+          <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 p-2.5">
+            <p className="text-[11px] text-[var(--text-muted)]">Errors</p>
             <p
-              className={`mt-0.5 font-semibold tabular-nums ${
+              className={`mt-0.5 text-xs font-semibold tabular-nums ${
                 cron.errorCount > 0 ? 'text-[var(--status-danger)]' : 'text-[var(--status-success)]'
               }`}
             >
@@ -134,19 +137,19 @@ export function CronStatusWidget({ cron }: CronStatusWidgetProps) {
         {cron.mailboxes.length === 0 ? (
           <EmptyState
             title="No mailbox runs recorded"
-            description="Automated mailbox cleanup results appear after the first scheduled execution."
-            className="py-6"
+            description="Scheduled mailbox cleanup summaries will appear here after the next run."
+            className="py-4"
           />
         ) : (
-          <ul className="mt-3 divide-y divide-[var(--border-subtle)]">
+          <ul className="space-y-2">
             {cron.mailboxes.map((mb) => (
               <li
                 key={mb.mailbox}
-                className="flex items-center justify-between gap-3 py-2.5 text-xs first:pt-0 last:pb-0"
+                className="flex items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/40 px-3 py-2 text-xs"
               >
                 <div className="min-w-0">
                   <p className="truncate font-medium text-[var(--text-primary)]">{mb.mailbox}</p>
-                  <p className="text-[11px] text-[var(--text-muted)]">
+                  <p className="truncate text-[11px] text-[var(--text-muted)]">
                     {mb.provider}
                     {mb.error ? ` · ${mb.error}` : ''}
                   </p>
@@ -158,16 +161,24 @@ export function CronStatusWidget({ cron }: CronStatusWidgetProps) {
             ))}
           </ul>
         )}
+
+        {cron.lastError && (
+          <p
+            role="alert"
+            className="rounded-[var(--radius-sm)] border border-[var(--status-danger)]/35 bg-[var(--status-danger-bg)] px-3 py-2 text-xs text-[var(--status-danger)]"
+          >
+            {cron.lastError}
+          </p>
+        )}
       </div>
 
-      {cron.lastError && (
-        <p
-          role="alert"
-          className="mt-3 rounded-[var(--radius-sm)] border border-[var(--status-danger)]/35 bg-[var(--status-danger-bg)] px-3 py-2 text-xs text-[var(--status-danger)]"
-        >
-          {cron.lastError}
-        </p>
-      )}
+      <Link
+        href={ADMIN_ROUTES.MAILBOXES}
+        className="inline-flex min-h-10 items-center justify-between rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/40 px-3 py-2 text-xs font-medium text-[var(--accent-solid)] transition-colors hover:border-[var(--border-accent)] hover:bg-[var(--accent-soft)]"
+      >
+        <span>Manage Mailboxes &amp; Cleanup Rules</span>
+        <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+      </Link>
     </article>
   );
 }
@@ -179,64 +190,78 @@ export function AiUsageHealthWidget({ providers }: AiUsageHealthWidgetProps) {
   const totalRequests = providers.reduce((sum, p) => sum + p.requestsToday, 0);
 
   return (
-    <article className="surface-glass flex flex-col justify-between rounded-[var(--radius-lg)] border border-[var(--border-subtle)] p-5">
-      <div>
-        <div className="mb-4 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Bot className="h-4 w-4 text-[var(--accent-solid)]" aria-hidden="true" />
-            <div>
-              <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+    <article className="surface-glass flex h-full flex-col justify-between gap-4 rounded-[var(--radius-lg)] border border-[var(--border-subtle)] p-5">
+      <div className="space-y-4">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--accent-soft)] text-[var(--accent-solid)]">
+              <Bot className="h-4 w-4" aria-hidden="true" />
+            </div>
+            <div className="min-w-0">
+              <h2 className="truncate text-sm font-semibold text-[var(--text-primary)]">
                 AI Usage Today &amp; Key Health
               </h2>
-              <p className="text-xs text-[var(--text-muted)] tabular-nums">
+              <p className="truncate text-xs text-[var(--text-muted)] tabular-nums">
                 {totalRequests.toLocaleString()} requests across {providers.length} providers
               </p>
             </div>
           </div>
+
           <Link
             href={ADMIN_ROUTES.AI_USAGE}
-            className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent-solid)] hover:underline whitespace-nowrap shrink-0"
+            className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-[var(--accent-solid)] hover:underline whitespace-nowrap"
           >
             <span>Routing</span>
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         </div>
 
-        <ul className="divide-y divide-[var(--border-subtle)]">
+        <ul className="space-y-2">
           {providers.map((item) => {
             const meta = HEALTH_META[item.health];
             const HealthIcon = meta.Icon;
 
             return (
-              <li key={item.provider} className="py-3 first:pt-0 last:pb-0">
-                <div className="flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="text-xs font-semibold text-[var(--text-primary)]">{item.label}</p>
-                    <p className="mt-0.5 text-[11px] text-[var(--text-muted)] tabular-nums">
-                      {item.requestsToday} req · {item.tokensToday.toLocaleString()} tokens
-                      {item.avgLatencyMs > 0 ? ` · ${item.avgLatencyMs}ms avg` : ''}
-                    </p>
-                  </div>
+              <li
+                key={item.provider}
+                className="flex items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 px-3 py-2.5"
+              >
+                <div className="min-w-0">
+                  <p className="truncate text-xs font-semibold text-[var(--text-primary)]">
+                    {item.label}
+                  </p>
+                  <p className="mt-0.5 truncate text-[11px] text-[var(--text-muted)] tabular-nums">
+                    {item.requestsToday} req · {item.tokensToday.toLocaleString()} tokens
+                    {item.avgLatencyMs > 0 ? ` · ${item.avgLatencyMs}ms avg` : ''}
+                  </p>
+                </div>
 
-                  <div className="shrink-0 text-right">
-                    <span
-                      className={`inline-flex items-center gap-1 text-xs font-medium ${meta.colorClass}`}
-                    >
-                      <HealthIcon className="h-3.5 w-3.5" aria-hidden="true" />
-                      {meta.label}
-                    </span>
-                    <p className="mt-0.5 text-[11px] text-[var(--text-muted)] tabular-nums">
-                      {item.totalKeys > 0
-                        ? `${item.healthyKeys}/${item.totalKeys} keys active`
-                        : `${item.successRatePct}% ok`}
-                    </p>
-                  </div>
+                <div className="shrink-0 text-right">
+                  <span
+                    className={`inline-flex items-center gap-1 text-xs font-medium whitespace-nowrap ${meta.colorClass}`}
+                  >
+                    <HealthIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                    {meta.label}
+                  </span>
+                  <p className="mt-0.5 text-[11px] text-[var(--text-muted)] tabular-nums whitespace-nowrap">
+                    {item.totalKeys > 0
+                      ? `${item.healthyKeys}/${item.totalKeys} keys active`
+                      : `${item.successRatePct}% ok`}
+                  </p>
                 </div>
               </li>
             );
           })}
         </ul>
       </div>
+
+      <Link
+        href={ADMIN_ROUTES.AI_USAGE}
+        className="inline-flex min-h-10 items-center justify-between rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/40 px-3 py-2 text-xs font-medium text-[var(--accent-solid)] transition-colors hover:border-[var(--border-accent)] hover:bg-[var(--accent-soft)]"
+      >
+        <span>Open AI Routing &amp; Key Pool</span>
+        <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+      </Link>
     </article>
   );
 }

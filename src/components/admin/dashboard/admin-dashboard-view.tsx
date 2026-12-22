@@ -102,16 +102,29 @@ export function AdminDashboardView() {
         </div>
       </section>
 
-      {/* Operational Widgets Row 2: Connection Health, Cron Status, AI Key Health, Checklist, Learning */}
+      {/* Operational Widgets Row 2: Connections, Cron Status & AI Health */}
       <section
-        aria-label="Connections, automation, content health, and daily learning"
-        className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-5"
+        aria-label="Connections, cron automation, and AI health"
+        className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3"
       >
         <ConnectionHealthWidget />
         <CronStatusWidget cron={data.cronStatus} />
-        <AiUsageHealthWidget providers={data.aiUsageToday} />
-        <ContentChecklistWidget items={data.contentChecklist} />
-        <LearningTodayWidget learning={data.learningToday} />
+        <div className="md:col-span-2 xl:col-span-1">
+          <AiUsageHealthWidget providers={data.aiUsageToday} />
+        </div>
+      </section>
+
+      {/* Operational Widgets Row 3: Content Completeness & Daily Learning */}
+      <section
+        aria-label="Content health and daily learning"
+        className="grid grid-cols-1 gap-5 lg:grid-cols-12"
+      >
+        <div className="lg:col-span-7">
+          <ContentChecklistWidget items={data.contentChecklist} />
+        </div>
+        <div className="lg:col-span-5">
+          <LearningTodayWidget learning={data.learningToday} />
+        </div>
       </section>
     </div>
   );

@@ -90,7 +90,7 @@ export function useCardCarousel({
         behavior: reduced ? 'auto' : 'smooth',
       });
     },
-    [cardStepPx, itemCount, reduced],
+    [cardStepPx, itemCount, reduced, setActiveIndex],
   );
 
   const handleDesktopStep = useCallback(
@@ -125,7 +125,7 @@ export function useCardCarousel({
         behavior: reduced ? 'auto' : 'smooth',
       });
     },
-    [cardStepPx, itemCount, reduced, safeIdx, scrollToCard],
+    [cardStepPx, itemCount, reduced, safeIdx, scrollToCard, setActiveIndex],
   );
 
   const handleTrackScroll = useCallback(() => {
@@ -139,7 +139,7 @@ export function useCardCarousel({
     const approx = Math.round(track.scrollLeft / cardStepPx);
     const bounded = Math.max(0, Math.min(itemCount - 1, approx));
     if (bounded !== safeIdx) setActiveIndex(bounded);
-  }, [cardStepPx, itemCount, safeIdx]);
+  }, [cardStepPx, itemCount, safeIdx, setActiveIndex]);
 
   useEffect(() => {
     if (reduced || desktopPaused || userPaused || itemCount < 2) return;
@@ -155,14 +155,14 @@ export function useCardCarousel({
       const next = getNextGalleryIndexFromSwipe(safeIdx, itemCount, info.offset.x, info.velocity.x);
       if (next !== safeIdx) setActiveIndex(next);
     },
-    [itemCount, safeIdx],
+    [itemCount, safeIdx, setActiveIndex],
   );
 
   const stepMobile = useCallback(
     (delta: number) => {
       setActiveIndex((prev) => wrapGalleryIndex(prev, delta, itemCount));
     },
-    [itemCount],
+    [itemCount, setActiveIndex],
   );
 
   const toggleUserPause = useCallback(() => {

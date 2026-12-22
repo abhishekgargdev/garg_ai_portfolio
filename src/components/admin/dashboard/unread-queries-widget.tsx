@@ -86,7 +86,7 @@ export function UnreadQueriesWidget({ queries, onReplied }: UnreadQueriesWidgetP
   };
 
   return (
-    <article className="surface-glass flex flex-col rounded-[var(--radius-lg)] border border-[var(--border-subtle)] p-5">
+    <article className="surface-glass flex h-full flex-col rounded-[var(--radius-lg)] border border-[var(--border-subtle)] p-5">
       <div className="mb-4 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Inbox className="h-4 w-4 text-[var(--accent-solid)]" aria-hidden="true" />
